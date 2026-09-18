@@ -16,13 +16,21 @@ export const de: Copy = {
   themeToDark: 'Zum dunklen Design wechseln',
 
   home: {
-    title: 'Wie lautet der Code',
-    titleAccent: 'der Station?',
-    hint: 'Er steht unter dem QR-Code, oben an der Station. Zum Beispiel SL-001.',
-    fieldLabel: 'Code der Station',
-    submit: 'Weiter',
+    title: 'Eine Station finden',
+    hint: 'Suchen Sie nach Name, Ort oder dem Code unter dem QR-Code, oben an der Station.',
     hasLoan: 'Sie haben etwas ausgeliehen.',
     hasLoanLink: 'Zurückgeben',
+  },
+
+  recherche: {
+    label: 'Name, Ort oder Code der Station',
+    placeholder: 'Z. B. St-Jean, Places Dorées, SL-001',
+    plusProches: 'Am nächsten bei Ihnen',
+    toutes: 'Alle Stationen',
+    localisation: 'Ihr Standort wird ermittelt…',
+    aucune: (requete) => `Keine Station passt zu „${requete}“.`,
+    ouvrirCode: (code) => `Die Station mit dem Code ${code} öffnen`,
+    sansPosition: 'Standort unbekannt',
   },
 
   kiosk: {

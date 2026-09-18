@@ -14,13 +14,21 @@ export const en: Copy = {
   themeToDark: 'Switch to dark theme',
 
   home: {
-    title: 'What is the code',
-    titleAccent: 'on the station?',
-    hint: 'It is printed under the QR code, at the top of the station. It looks like SL-001.',
-    fieldLabel: 'Station code',
-    submit: 'Continue',
+    title: 'Find a station',
+    hint: 'Search by name, by place, or by the code printed under the QR code at the top of the station.',
     hasLoan: 'You have an item on loan.',
     hasLoanLink: 'Return it',
+  },
+
+  recherche: {
+    label: 'Station name, place or code',
+    placeholder: 'E.g. St-Jean, Places Dorées, SL-001',
+    plusProches: 'Closest to you',
+    toutes: 'All stations',
+    localisation: 'Finding your position…',
+    aucune: (requete) => `No station matches “${requete}”.`,
+    ouvrirCode: (code) => `Open the station with code ${code}`,
+    sansPosition: 'location unknown',
   },
 
   kiosk: {

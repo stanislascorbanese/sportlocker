@@ -13,13 +13,21 @@ export const fr: Copy = {
   themeToDark: 'Passer en thème sombre',
 
   home: {
-    title: 'Quel est le code',
-    titleAccent: 'de la borne ?',
-    hint: 'Il est imprimé sous le QR code, en haut de la borne. Il ressemble à SL-001.',
-    fieldLabel: 'Code de la borne',
-    submit: 'Continuer',
+    title: 'Trouver une borne',
+    hint: 'Cherchez par nom, par lieu ou par le code imprimé sous le QR, en haut de la borne.',
     hasLoan: 'Vous avez un article emprunté.',
     hasLoanLink: 'Le rendre',
+  },
+
+  recherche: {
+    label: 'Nom, lieu ou code de la borne',
+    placeholder: 'Ex. : St-Jean, Places Dorées, SL-001',
+    plusProches: 'Les plus proches de vous',
+    toutes: 'Toutes les bornes',
+    localisation: 'Recherche de votre position…',
+    aucune: (requete) => `Aucune borne ne correspond à « ${requete} ».`,
+    ouvrirCode: (code) => `Ouvrir la borne dont le code est ${code}`,
+    sansPosition: 'emplacement inconnu',
   },
 
   kiosk: {

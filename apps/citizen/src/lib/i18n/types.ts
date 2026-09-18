@@ -38,14 +38,29 @@ export interface Copy {
   themeToLight: string
   themeToDark: string
 
+  /** L'accueil : la carte publique et la recherche de borne, avant toute identification. */
   home: {
     title: string
-    titleAccent: string
     hint: string
-    fieldLabel: string
-    submit: string
     hasLoan: string
     hasLoanLink: string
+  }
+
+  /** Recherche de borne par nom, lieu ou code, classee par distance. */
+  recherche: {
+    label: string
+    placeholder: string
+    /** En-tete de la liste quand rien n'est tape et que la position est connue. */
+    plusProches: string
+    /** En-tete de la liste quand rien n'est tape et que la position est inconnue. */
+    toutes: string
+    localisation: string
+    /** Aucune borne ne correspond a ce qui est tape. */
+    aucune: (requete: string) => string
+    /** Ouvrir quand meme la page de la borne avec ce qui est tape, pris pour un code. */
+    ouvrirCode: (code: string) => string
+    /** Borne dont on ne connait pas l'emplacement. */
+    sansPosition: string
   }
 
   kiosk: {

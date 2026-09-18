@@ -17,13 +17,21 @@ export const nl: Copy = {
   themeToDark: 'Naar donker thema',
 
   home: {
-    title: 'Wat is de code',
-    titleAccent: 'van het uitleenpunt?',
-    hint: 'De code staat onder de QR-code, boven aan het uitleenpunt. Bijvoorbeeld SL-001.',
-    fieldLabel: 'Code van het uitleenpunt',
-    submit: 'Verder',
+    title: 'Een uitleenpunt vinden',
+    hint: 'Zoek op naam, op plaats of op de code onder de QR-code, boven aan het uitleenpunt.',
     hasLoan: 'U heeft iets geleend.',
     hasLoanLink: 'Terugbrengen',
+  },
+
+  recherche: {
+    label: 'Naam, plaats of code van het uitleenpunt',
+    placeholder: 'Bijv. St-Jean, Places Dorées, SL-001',
+    plusProches: 'Het dichtst bij u',
+    toutes: 'Alle uitleenpunten',
+    localisation: 'Uw positie wordt bepaald…',
+    aucune: (requete) => `Geen uitleenpunt komt overeen met “${requete}”.`,
+    ouvrirCode: (code) => `Het uitleenpunt met code ${code} openen`,
+    sansPosition: 'locatie onbekend',
   },
 
   kiosk: {

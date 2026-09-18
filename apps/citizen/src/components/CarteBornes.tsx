@@ -5,7 +5,7 @@ import 'maplibre-gl/dist/maplibre-gl.css'
 import type { Route } from 'next'
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
-import { estPlacee, listerBornes, type BornePlacee } from '@/lib/bornes'
+import { estPlacee, type Borne, type BornePlacee } from '@/lib/bornes'
 import { CENTRE_DEFAUT, EMPRISE_TUILES, styleCarte } from '@/lib/carte-style'
 import { useLang } from '@/lib/i18n'
 import { useTheme } from '@/lib/theme'
@@ -50,19 +50,27 @@ function chargerMapLibre() {
  *
  * Les tuiles sont un fichier .pmtiles unique sur R2, lu par requetes HTTP
  * partielles (`Range`). Pas de serveur de tuiles, pas de cout a la requete.
+ *
+ * La liste des bornes vient du parent : la recherche au-dessus lit la meme
+ * liste, et une API injoignable ne doit pas effacer le fond de plan — c'est la
+ * liste qui dit qu'elle n'a pas pu se remplir, pas la carte.
  */
-export function CarteBornes() {
+export function CarteBornes({ bornes }: { bornes: Borne[] }) {
   const conteneur = useRef<HTMLDivElement>(null)
   const router = useRouter()
   const { t } = useLang()
   const { theme } = useTheme()
   const [etat, setEtat] = useState<'chargement' | 'prete' | 'erreur'>('chargement')
-  const [bornesDispo, setBornesDispo] = useState(true)
   const [cause, setCause] = useState<string | null>(null)
+  // L'instance vivante, pour l'effet des marqueurs. `version` change quand
+  // une nouvelle carte remplace l'ancienne (changement de theme), pour que
+  // les marqueurs soient reposes dessus.
+  const carteRef = useRef<CarteVivante | null>(null)
+  const [version, setVersion] = useState(0)
 
-  // Depend de `t` et `router` sans risque : `t` sort d'un useMemo de
-  // LangProvider et `router` est stable. Mesure en dev le 17/09 avec un
-  // `console.count` en tete d'effet : un passage par montage, pas de boucle.
+  // Depend de `theme` seulement : la carte se reconstruit pour changer de
+  // palette. Mesure en dev le 17/09 avec un `console.count` en tete d'effet :
+  // un passage par montage, pas de boucle.
   useEffect(() => {
     if (!conteneur.current) return
     let carte: { remove: () => void } | null = null
@@ -71,24 +79,10 @@ export function CarteBornes() {
     let annule = false
 
     ;(async () => {
-      // Le fond de plan et la liste des bornes sont deux echecs distincts :
-      // une API injoignable ne doit pas effacer la carte. On les separe donc,
-      // au lieu de les enfermer dans un try commun.
-      let bornes: Awaited<ReturnType<typeof listerBornes>> = []
-      let bornesOk = true
       try {
-        bornes = await listerBornes()
-      } catch {
-        bornesOk = false
-      }
-      if (annule) return
-      setBornesDispo(bornesOk)
-
-      try {
-        const { Map, Marker, NavigationControl } = await chargerMapLibre()
+        const { Map, NavigationControl } = await chargerMapLibre()
         if (annule || !conteneur.current) return
 
-        const placees = bornes.filter(estPlacee)
         const m = new Map({
           container: conteneur.current,
           style: styleCarte(URL_TUILES, theme === 'dark' ? 'sombre' : 'clair'),
@@ -113,28 +107,8 @@ export function CarteBornes() {
         observateur = new ResizeObserver(() => m.resize())
         observateur.observe(conteneur.current)
 
-        for (const b of placees) {
-          const el = document.createElement('button')
-          el.type = 'button'
-          el.className = 'marqueur-borne'
-          el.dataset.vide = b.idleLockers === 0 ? '1' : '0'
-          el.textContent = String(b.idleLockers)
-          el.setAttribute('aria-label', etiquette(b, t.carte.disponibles, t.carte.vide))
-          el.addEventListener('click', () => {
-            router.push(`/b/${encodeURIComponent(b.serialNumber)}` as Route)
-          })
-          new Marker({ element: el }).setLngLat([b.longitude, b.latitude]).addTo(m)
-        }
-
-        // Si des bornes existent, on cadre dessus plutot que sur un centre fixe.
-        if (placees.length > 0) {
-          const lons = placees.map((b) => b.longitude)
-          const lats = placees.map((b) => b.latitude)
-          m.fitBounds(
-            [[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]],
-            { padding: 64, maxZoom: 14, animate: false },
-          )
-        }
+        carteRef.current = { carte: m, marqueurs: [], cadree: false }
+        setVersion((v) => v + 1)
 
         // `termine` : la carte a repondu, en bien ou en mal. Une erreur qui
         // arrive apres `load` (un glyphe qui manque en se deplacant) se
@@ -173,14 +147,67 @@ export function CarteBornes() {
       }
     })()
 
-    return () => { annule = true; clearTimeout(delai); observateur?.disconnect(); carte?.remove() }
-  }, [router, theme, t])
+    return () => {
+      annule = true
+      clearTimeout(delai)
+      observateur?.disconnect()
+      carteRef.current = null
+      carte?.remove()
+    }
+  }, [theme])
+
+  // Les marqueurs suivent la liste : poses quand elle arrive, reposes quand
+  // la carte change de theme, retires si la liste change.
+  useEffect(() => {
+    const vivante = carteRef.current
+    if (!vivante) return
+    let annule = false
+
+    ;(async () => {
+      const { Marker } = await chargerMapLibre()
+      if (annule || carteRef.current !== vivante) return
+
+      for (const ancien of vivante.marqueurs) ancien.remove()
+      vivante.marqueurs = []
+
+      const placees = bornes.filter(estPlacee)
+      for (const b of placees) {
+        const el = document.createElement('button')
+        el.type = 'button'
+        el.className = 'marqueur-borne'
+        el.dataset.vide = b.idleLockers === 0 ? '1' : '0'
+        el.textContent = String(b.idleLockers)
+        el.setAttribute('aria-label', etiquette(b, t.carte.disponibles, t.carte.vide))
+        el.addEventListener('click', () => {
+          router.push(`/b/${encodeURIComponent(b.serialNumber)}` as Route)
+        })
+        vivante.marqueurs.push(
+          new Marker({ element: el }).setLngLat([b.longitude, b.latitude]).addTo(vivante.carte),
+        )
+      }
+
+      // Si des bornes existent, on cadre dessus plutot que sur un centre fixe
+      // — une fois : pas a chaque rafraichissement de la liste, la personne
+      // a peut-etre deja deplace la carte.
+      if (placees.length > 0 && !vivante.cadree) {
+        vivante.cadree = true
+        const lons = placees.map((b) => b.longitude)
+        const lats = placees.map((b) => b.latitude)
+        vivante.carte.fitBounds(
+          [[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]],
+          { padding: 64, maxZoom: 14, animate: false },
+        )
+      }
+    })()
+
+    return () => { annule = true }
+  }, [bornes, version, router, t])
 
   return (
     <div className="relative flex-1">
-      <div ref={conteneur} className="h-[70vh] min-h-[26rem] w-full overflow-hidden rounded-card" />
+      <div ref={conteneur} className="h-[60vh] min-h-[22rem] w-full overflow-hidden rounded-card" />
       {etat !== 'prete' && (
-        <div className="absolute inset-0 grid place-items-center bg-surface-2 px-6 text-center">
+        <div className="absolute inset-0 grid place-items-center rounded-card bg-surface-2 px-6 text-center">
           <div>
             <p className="text-ink-muted">
               {etat === 'erreur' ? t.carte.erreur : t.carte.chargement}
@@ -193,13 +220,15 @@ export function CarteBornes() {
           </div>
         </div>
       )}
-      {etat === 'prete' && !bornesDispo && (
-        <p className="absolute inset-x-3 top-3 rounded-card bg-surface px-3 py-2 text-center text-meta text-ink-muted shadow">
-          {t.carte.bornesIndispo}
-        </p>
-      )}
     </div>
   )
+}
+
+interface CarteVivante {
+  carte: import('maplibre-gl').Map
+  marqueurs: import('maplibre-gl').Marker[]
+  /** Deja cadree sur les bornes : on ne le refait pas dans le dos de la personne. */
+  cadree: boolean
 }
 
 function etiquette(b: BornePlacee, dispo: string, vide: string): string {
