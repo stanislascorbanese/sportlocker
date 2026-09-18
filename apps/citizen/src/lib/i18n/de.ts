@@ -65,8 +65,59 @@ export const de: Copy = {
     emptyTitle: 'Die Station ist leer',
     emptyHint: 'Momentan ist alles ausgeliehen. Im Laufe des Tages kommt das Material zurück — schauen Sie später noch einmal vorbei oder fragen Sie an der Rezeption.',
     emptyAgain: 'Erneut prüfen',
+    caution: (montant) => `Kaution ${montant}`,
+    tarif: (montant) => `${montant} pro Ausleihe, bezahlt mit Ihrer hinterlegten Karte.`,
     footer:
       'Ein Artikel nach dem anderen. Bringen Sie ihn zurück, wenn Sie fertig sind — jemand wartet vielleicht darauf.',
+  },
+
+  connexion: {
+    title: 'Anmelden',
+    hint: 'Ein Konto dient dazu, Ihnen das Ausgeliehene zuzuordnen — und es zu belasten, wenn es nicht zurückkommt. Sonst nichts.',
+    google: 'Mit Google fortfahren',
+    email: 'Anmeldelink per E-Mail erhalten',
+    emailLabel: 'Ihre E-Mail-Adresse',
+    emailSubmit: 'Link senden',
+    emailBusy: 'Wird gesendet…',
+    emailSent: (email) => `Ein Anmeldelink ist unterwegs an ${email}. Öffnen Sie ihn auf diesem Telefon.`,
+    emailMissing: 'Dieser Link wurde auf einem anderen Gerät geöffnet. Fordern Sie von diesem Gerät aus einen neuen an.',
+    back: 'Zurück',
+    busy: 'Anmeldung…',
+    nonConfigure: 'Die Anmeldung ist bei dieser Installation nicht verfügbar. Nutzen Sie Ihre Aufenthaltsnummer oder sagen Sie an der Rezeption Bescheid.',
+    terms: 'Wenn Sie fortfahren, akzeptieren Sie die Nutzungsbedingungen von SportLocker.',
+  },
+
+  libre: {
+    title: 'Hier ausleihen, ohne Gast zu sein',
+    hint: 'Diese Station steht allen offen. So funktioniert es.',
+    etapeCompte: 'Sie melden sich an, mit Google oder einem Link per E-Mail.',
+    etapeCarte: (heures) =>
+      `Sie hinterlegen einmal eine Bankkarte. Sie wird nur belastet, wenn der Artikel nicht innerhalb von ${heures} Std. zurückkommt.`,
+    etapeCaution: (min, max) => (min === max ? `Kaution: ${min} pro Artikel.` : `Kaution: ${min} bis ${max}, je nach Artikel.`),
+    tarifGratuit: 'Das Ausleihen ist kostenlos.',
+    tarifPayant: (prix) => `Eine Ausleihe kostet ${prix}, bezahlt mit der hinterlegten Karte.`,
+    continuer: 'Weiter',
+    sejour: 'Ich bin Gast: ich habe eine Aufenthaltsnummer',
+    connecte: 'Angemeldet',
+    changerCompte: 'Konto wechseln',
+    sessionExpiree: 'Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an, um fortzufahren.',
+  },
+
+  carteBancaire: {
+    title: 'Ihre Bankkarte',
+    hint: (heures) =>
+      `Sie dient als Kaution, einmal für alle Ihre Ausleihen. Auf Ihrem Konto wird nichts gesperrt: Sie wird nur belastet, wenn ein Artikel nicht innerhalb von ${heures} Std. zurückkommt.`,
+    submit: 'Karte hinterlegen',
+    busy: 'Prüfung…',
+    simulee: 'Eine Testkarte hinterlegen',
+    simuleeHint: 'Demo-Installation: es wird keine Bank angesprochen.',
+    enregistree: (last4) => `Karte hinterlegt: •••• ${last4}`,
+    nonConfigure: 'Zahlungen sind bei dieser Installation nicht verfügbar. Sagen Sie an der Rezeption Bescheid.',
+  },
+
+  presence: {
+    demande: 'Wir prüfen, ob Sie an der Station stehen…',
+    refus: 'Ohne Ihren Standort: Scannen Sie den QR-Code an der Station, um fortzufahren.',
   },
 
   opened: {

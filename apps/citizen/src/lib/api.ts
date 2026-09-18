@@ -36,7 +36,10 @@ async function call<T>(schema: z.ZodType<T>, path: string, init?: RequestInit): 
     res = await fetch(`${BASE}${path}`, {
       ...init,
       headers: {
-        'content-type': 'application/json',
+        // Pas de content-type sans corps : Fastify refuse un JSON vide (400
+        // FST_ERR_CTP_EMPTY_JSON_BODY), et les POST « rendre » ou « carte »
+        // n'envoient rien.
+        ...(init?.body ? { 'content-type': 'application/json' } : {}),
         ...(session ? { authorization: `Bearer ${session}` } : {}),
         ...(init?.headers ?? {}),
       },

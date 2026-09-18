@@ -66,8 +66,59 @@ export const nl: Copy = {
     emptyTitle: 'Het uitleenpunt is leeg',
     emptyHint: 'Alles is momenteel uitgeleend. Materiaal komt gedurende de dag terug — kom straks nog eens langs, of vraag het bij de receptie.',
     emptyAgain: 'Opnieuw kijken',
+    caution: (montant) => `borg ${montant}`,
+    tarif: (montant) => `${montant} per lening, betaald met uw opgeslagen kaart.`,
     footer:
       'Eén stuk tegelijk. Breng het terug als u klaar bent — iemand anders wacht er misschien op.',
+  },
+
+  connexion: {
+    title: 'Aanmelden',
+    hint: 'Een account dient om terug te brengen wat u leende — en om af te schrijven als het niet terugkomt. Verder niets.',
+    google: 'Doorgaan met Google',
+    email: 'Een aanmeldlink per e-mail ontvangen',
+    emailLabel: 'Uw e-mailadres',
+    emailSubmit: 'Link versturen',
+    emailBusy: 'Versturen…',
+    emailSent: (email) => `Er is een aanmeldlink onderweg naar ${email}. Open die op deze telefoon.`,
+    emailMissing: 'Deze link is op een ander apparaat geopend. Vraag een nieuwe link aan vanaf dit apparaat.',
+    back: 'Terug',
+    busy: 'Aanmelden…',
+    nonConfigure: 'Aanmelden is op deze installatie niet beschikbaar. Gebruik uw verblijfsnummer of waarschuw de receptie.',
+    terms: 'Door verder te gaan aanvaardt u de gebruiksvoorwaarden van SportLocker.',
+  },
+
+  libre: {
+    title: 'Hier lenen, zonder gast te zijn',
+    hint: 'Dit uitleenpunt staat open voor iedereen. Zo werkt het.',
+    etapeCompte: 'U meldt zich aan, met Google of met een link per e-mail.',
+    etapeCarte: (heures) =>
+      `U slaat één keer een bankkaart op. Er wordt alleen afgeschreven als het artikel niet binnen ${heures} u terug is.`,
+    etapeCaution: (min, max) => (min === max ? `Borg: ${min} per artikel.` : `Borg: van ${min} tot ${max}, afhankelijk van het artikel.`),
+    tarifGratuit: 'Lenen is gratis.',
+    tarifPayant: (prix) => `Een lening kost ${prix}, betaald met de opgeslagen kaart.`,
+    continuer: 'Verder',
+    sejour: 'Ik ben gast: ik heb een verblijfsnummer',
+    connecte: 'Aangemeld',
+    changerCompte: 'Ander account',
+    sessionExpiree: 'Uw sessie is verlopen. Meld u opnieuw aan om verder te gaan.',
+  },
+
+  carteBancaire: {
+    title: 'Uw bankkaart',
+    hint: (heures) =>
+      `Ze dient als borg, één keer voor al uw leningen. Er wordt niets geblokkeerd op uw rekening: er wordt alleen afgeschreven als een artikel niet binnen ${heures} u terug is.`,
+    submit: 'Kaart opslaan',
+    busy: 'Controleren…',
+    simulee: 'Een testkaart opslaan',
+    simuleeHint: 'Demo-installatie: er wordt geen bank aangesproken.',
+    enregistree: (last4) => `Kaart opgeslagen: •••• ${last4}`,
+    nonConfigure: 'Betalen is op deze installatie niet beschikbaar. Waarschuw de receptie.',
+  },
+
+  presence: {
+    demande: 'We controleren of u bij het uitleenpunt staat…',
+    refus: 'Zonder uw locatie: scan de QR-code op het uitleenpunt om verder te gaan.',
   },
 
   opened: {
