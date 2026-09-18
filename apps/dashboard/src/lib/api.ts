@@ -279,10 +279,15 @@ export const Commune = z.object({
   monthlyFeeCents: z.number().int().nonnegative(),
   contactEmail: z.string().nullable(),
   contactPhone: z.string().nullable(),
+  // Libre-service : qui peut emprunter, délai de débit de la caution, tarif.
+  accessRegime: z.enum(['clients', 'ouvert']),
+  chargeDelayHours: z.number().int().min(1).max(168),
+  loanFeeCents: z.number().int().nonnegative(),
   distributorCount: z.number().int().nonnegative(),
 })
 
 export type Commune = z.infer<typeof Commune>
+export type AccessRegime = Commune['accessRegime']
 
 export const CommuneCreateInput = z.object({
   inseeCode:       z.string().regex(/^\d{5}$/),
@@ -296,6 +301,9 @@ export const CommuneCreateInput = z.object({
   monthlyFeeCents: z.number().int().nonnegative().max(1_000_000),
   contactEmail:    z.string().email().max(180).nullable().optional(),
   contactPhone:    z.string().min(6).max(20).nullable().optional(),
+  accessRegime:    z.enum(['clients', 'ouvert']).optional(),
+  chargeDelayHours: z.number().int().min(1).max(168).optional(),
+  loanFeeCents:    z.number().int().nonnegative().max(10_000).optional(),
 })
 
 export type CommuneCreateInput = z.infer<typeof CommuneCreateInput>
@@ -311,6 +319,9 @@ export const CommuneUpdateInput = z.object({
   monthlyFeeCents: z.number().int().nonnegative().max(1_000_000).optional(),
   contactEmail:    z.string().email().max(180).nullable().optional(),
   contactPhone:    z.string().min(6).max(20).nullable().optional(),
+  accessRegime:    z.enum(['clients', 'ouvert']).optional(),
+  chargeDelayHours: z.number().int().min(1).max(168).optional(),
+  loanFeeCents:    z.number().int().nonnegative().max(10_000).optional(),
 }).refine((d) => Object.keys(d).length > 0, { message: 'at_least_one_field_required' })
 
 export type CommuneUpdateInput = z.infer<typeof CommuneUpdateInput>

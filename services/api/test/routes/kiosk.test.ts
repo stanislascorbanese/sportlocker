@@ -26,6 +26,7 @@ const SCHEMA_PATH = join(REPO_ROOT, 'database', 'schema.sql')
 const MIGRATIONS = [
   join(REPO_ROOT, 'database', 'migrations', '0001_fn_locker_is_available.sql'),
   join(REPO_ROOT, 'database', 'migrations', '0021_stays_and_loans.sql'),
+  join(REPO_ROOT, 'database', 'migrations', '0022_libre_service.sql'),
 ]
 
 let pgContainer: StartedPostgreSqlContainer | undefined
@@ -163,6 +164,30 @@ describe('GET /v1/kiosk/:serial', () => {
     const ballon = body.items.find((i: { itemTypeId: string }) => i.itemTypeId === foot)
     expect(ballon.available).toBe(2)
     expect(ballon.kind).toBe('ballon')
+  })
+
+  it('porte le régime, le tarif et le délai de l\'établissement, et la caution par article', async () => {
+    const communeId = await seedCommune()
+    const kiosk = await seedKiosk(communeId)
+    const l0 = await seedLocker(kiosk.id, 0)
+    const foot = await seedItemType('Ballon de football', 'ballon-foot')
+    await seedItemInLocker(foot, l0)
+    await pgSql`UPDATE item_types SET caution_cents = 2500 WHERE id = ${foot}`
+
+    // Le défaut d'un établissement : réservé à ses clients, sans tarif, 24 h.
+    let body = (await app.inject({ method: 'GET', url: `/v1/kiosk/${kiosk.serial}` })).json()
+    expect(body.regime).toBe('clients')
+    expect(body.feeCents).toBe(0)
+    expect(body.chargeDelayHours).toBe(24)
+    expect(body.items.find((i: { itemTypeId: string }) => i.itemTypeId === foot).cautionCents).toBe(2500)
+
+    // Passé en libre-service dans le dashboard : la borne le dit à l'app.
+    await pgSql`UPDATE communes SET access_regime = 'ouvert', loan_fee_cents = 300, charge_delay_hours = 48
+      WHERE id = ${communeId}`
+    body = (await app.inject({ method: 'GET', url: `/v1/kiosk/${kiosk.serial}` })).json()
+    expect(body.regime).toBe('ouvert')
+    expect(body.feeCents).toBe(300)
+    expect(body.chargeDelayHours).toBe(48)
   })
 
   it('renvoie les types épuisés avec available: 0 plutôt que de les cacher', async () => {

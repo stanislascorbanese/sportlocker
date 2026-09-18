@@ -25,6 +25,7 @@ import { Identity, Kiosk, Loan, ReturnResult } from '@sportlocker/types'
 
 import { db } from '../db/client.js'
 import {
+  communes,
   distributors,
   itemTypes,
   items,
@@ -120,8 +121,18 @@ export async function kioskRoutes(app: FastifyInstance): Promise<void> {
     const { serial } = req.params as { serial: string }
 
     const [kiosk] = await db
-      .select({ id: distributors.id, serial: distributors.serialNumber, name: distributors.name })
+      .select({
+        id: distributors.id,
+        serial: distributors.serialNumber,
+        name: distributors.name,
+        // Le régime, le tarif et le délai sont ceux de l'établissement : la
+        // borne n'a pas de réglage à elle (décision du 15/09, point 6).
+        regime: communes.accessRegime,
+        feeCents: communes.loanFeeCents,
+        chargeDelayHours: communes.chargeDelayHours,
+      })
       .from(distributors)
+      .innerJoin(communes, eq(communes.id, distributors.communeId))
       .where(eq(distributors.serialNumber, serial))
       .limit(1)
 
@@ -137,6 +148,7 @@ export async function kioskRoutes(app: FastifyInstance): Promise<void> {
         itemTypeId: itemTypes.id,
         label: itemTypes.name,
         slug: itemTypes.slug,
+        cautionCents: itemTypes.cautionCents,
         available: sql<number>`count(${items.id})::int`,
       })
       .from(itemTypes)
@@ -147,17 +159,21 @@ export async function kioskRoutes(app: FastifyInstance): Promise<void> {
           sql`${items.currentLockerId} IN (SELECT id FROM lockers WHERE distributor_id = ${kiosk.id})`,
         ),
       )
-      .groupBy(itemTypes.id, itemTypes.name, itemTypes.slug)
+      .groupBy(itemTypes.id, itemTypes.name, itemTypes.slug, itemTypes.cautionCents)
       .orderBy(itemTypes.name)
 
     return {
       serial: kiosk.serial,
       siteName: kiosk.name,
+      regime: kiosk.regime,
+      feeCents: kiosk.feeCents,
+      chargeDelayHours: kiosk.chargeDelayHours,
       items: rows.map((r) => ({
         itemTypeId: r.itemTypeId,
         label: r.label,
         kind: kindOf(r.slug, r.label),
         available: r.available,
+        cautionCents: r.cautionCents,
       })),
     }
   })

@@ -25,6 +25,9 @@ export type CommuneInitial = {
   monthlyFeeCents?: number
   contactEmail?: string | null
   contactPhone?: string | null
+  accessRegime?: 'clients' | 'ouvert'
+  chargeDelayHours?: number
+  loanFeeCents?: number
 }
 
 export function CommuneForm({
@@ -48,6 +51,10 @@ export function CommuneForm({
 
   const v = initial ?? {}
   const monthlyFeeEuros = v.monthlyFeeCents != null ? (v.monthlyFeeCents / 100).toString() : ''
+  const loanFeeEuros = ((v.loanFeeCents ?? 0) / 100).toString()
+  // Le régime est contrôlé : le délai et le tarif n'ont de sens qu'en libre-
+  // service, on les montre seulement quand il est choisi.
+  const [regime, setRegime] = useState<'clients' | 'ouvert'>(v.accessRegime ?? 'clients')
 
   // État contrôlé pour les 6 champs administratifs auto-remplissables via
   // CommuneAutocomplete. Les champs contrat/contact restent uncontrolled
@@ -188,6 +195,68 @@ export function CommuneForm({
             placeholder="+33 1 53 27 11 00"
             defaultValue={v.contactPhone ?? ''}
             error={state.fieldErrors?.['contactPhone']}
+          />
+        </div>
+      </fieldset>
+
+      <fieldset className="rounded-lg border bg-gray-50 p-4 dark:border-white/10 dark:bg-navy-900/50">
+        <legend className="px-2 text-eyebrow text-gray-500 dark:text-white/50">{t.fieldsetAccess}</legend>
+        <p className="mb-3 text-sm text-gray-600 dark:text-white/55">{t.fieldsetAccessHint}</p>
+        <div className="space-y-2">
+          {(['clients', 'ouvert'] as const).map((value) => (
+            <label
+              key={value}
+              className={cn(
+                'flex cursor-pointer items-start gap-3 rounded-lg border bg-white p-3 transition-colors duration-base ease-out-soft',
+                'dark:bg-navy-800',
+                regime === value
+                  ? 'border-emerald-500 ring-1 ring-emerald-500/40'
+                  : 'border-gray-200 hover:border-gray-400 dark:border-white/10 dark:hover:border-white/30',
+              )}
+            >
+              <input
+                type="radio"
+                name="accessRegime"
+                value={value}
+                checked={regime === value}
+                onChange={() => setRegime(value)}
+                className="mt-1 accent-emerald-600"
+              />
+              <span>
+                <span className="block text-sm font-medium text-navy-900 dark:text-white">
+                  {value === 'clients' ? t.regimeClients : t.regimeOuvert}
+                </span>
+                <span className="block text-xs text-gray-600 dark:text-white/55">
+                  {value === 'clients' ? t.regimeClientsHint : t.regimeOuvertHint}
+                </span>
+              </span>
+            </label>
+          ))}
+        </div>
+        {/* Toujours envoyés, même masqués : le régime peut repasser à « ouvert »
+            plus tard, et le délai réglé une fois doit survivre à l'aller-retour. */}
+        <div className={cn('mt-4 grid grid-cols-2 gap-4', regime !== 'ouvert' && 'hidden')}>
+          <Field
+            name="chargeDelayHours"
+            label={t.fieldChargeDelay}
+            hint={t.fieldChargeDelayHint}
+            type="number"
+            min={1}
+            max={168}
+            step="1"
+            defaultValue={String(v.chargeDelayHours ?? 24)}
+            error={state.fieldErrors?.['chargeDelayHours']}
+          />
+          <Field
+            name="loanFeeEuros"
+            label={t.fieldLoanFee}
+            hint={t.fieldLoanFeeHint}
+            type="number"
+            min={0}
+            max={100}
+            step="0.5"
+            defaultValue={loanFeeEuros}
+            error={state.fieldErrors?.['loanFeeEuros']}
           />
         </div>
       </fieldset>

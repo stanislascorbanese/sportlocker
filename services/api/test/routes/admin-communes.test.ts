@@ -39,28 +39,42 @@ vi.mock('firebase-admin', () => {
 const HERE = dirname(fileURLToPath(import.meta.url))
 const REPO_ROOT = join(HERE, '..', '..', '..', '..')
 const SCHEMA_PATH = join(REPO_ROOT, 'database', 'schema.sql')
-const MIGRATION_PATH = join(REPO_ROOT, 'database', 'migrations', '0001_fn_locker_is_available.sql')
+const MIGRATIONS = [
+  join(REPO_ROOT, 'database', 'migrations', '0001_fn_locker_is_available.sql'),
+  join(REPO_ROOT, 'database', 'migrations', '0022_libre_service.sql'),
+]
 
-let pgContainer: StartedPostgreSqlContainer
-let redisContainer: StartedTestContainer
+// `TEST_PG_URL` / `TEST_REDIS_URL` visent des services déjà lancés plutôt que
+// d'en démarrer : c'est ce qui permet de jouer la suite sur une machine sans
+// Docker (même mécanisme que kiosk.test.ts).
+let pgContainer: StartedPostgreSqlContainer | undefined
+let redisContainer: StartedTestContainer | undefined
 let pgSql: ReturnType<typeof postgres>
 let redisClient: IORedis
 let app: FastifyInstance
 
 beforeAll(async () => {
-  pgContainer = await new PostgreSqlContainer('postgres:16-alpine')
-    .withDatabase('sportlocker_test')
-    .withUsername('test')
-    .withPassword('test')
-    .start()
+  let databaseUrl = process.env.TEST_PG_URL
+  if (!databaseUrl) {
+    pgContainer = await new PostgreSqlContainer('postgres:16-alpine')
+      .withDatabase('sportlocker_test')
+      .withUsername('test')
+      .withPassword('test')
+      .start()
+    databaseUrl = pgContainer.getConnectionUri()
+  }
 
-  redisContainer = await new GenericContainer('redis:7-alpine')
-    .withExposedPorts(6379)
-    .start()
+  let redisUrl = process.env.TEST_REDIS_URL
+  if (!redisUrl) {
+    redisContainer = await new GenericContainer('redis:7-alpine')
+      .withExposedPorts(6379)
+      .start()
+    redisUrl = `redis://${redisContainer.getHost()}:${redisContainer.getMappedPort(6379)}`
+  }
 
   process.env.NODE_ENV = 'test'
-  process.env.DATABASE_URL = pgContainer.getConnectionUri()
-  process.env.REDIS_URL = `redis://${redisContainer.getHost()}:${redisContainer.getMappedPort(6379)}`
+  process.env.DATABASE_URL = databaseUrl
+  process.env.REDIS_URL = redisUrl
   process.env.JWT_SESSION_SECRET = 'a'.repeat(64)
   process.env.JWT_DEVICE_SECRET = 'b'.repeat(64)
   process.env.FIREBASE_PROJECT_ID = 'sportlocker-test'
@@ -70,7 +84,7 @@ beforeAll(async () => {
 
   pgSql = postgres(process.env.DATABASE_URL!, { onnotice: () => {} })
   await pgSql.unsafe(readFileSync(SCHEMA_PATH, 'utf-8'))
-  await pgSql.unsafe(readFileSync(MIGRATION_PATH, 'utf-8'))
+  for (const m of MIGRATIONS) await pgSql.unsafe(readFileSync(m, 'utf-8'))
 
   redisClient = new IORedis(process.env.REDIS_URL!)
 
@@ -375,6 +389,35 @@ describe('PUT /v1/admin/communes/:id', () => {
     expect(rows[0]!.name).toBe('Nouveau Nom')
     expect(rows[0]!.monthly_fee_cents).toBe(59900)
     expect(rows[0]!.contact_email).toBe('mairie@example.fr')
+  })
+
+  it('libre-service : régime, délai et tarif se règlent, et naissent au défaut « clients »', async () => {
+    const id = await seedCommune(pgSql, 'Camping des Dunes')
+    const su = await seedUser(pgSql, { role: 'super_admin' })
+    const headers = { authorization: signSession(app, su.id, 'super_admin') }
+
+    const avant = (await app.inject({ method: 'GET', url: `/v1/admin/communes/${id}`, headers })).json()
+    expect(avant.accessRegime).toBe('clients')
+    expect(avant.chargeDelayHours).toBe(24)
+    expect(avant.loanFeeCents).toBe(0)
+
+    const res = await app.inject({
+      method: 'PUT',
+      url: `/v1/admin/communes/${id}`,
+      headers,
+      payload: { accessRegime: 'ouvert', chargeDelayHours: 48, loanFeeCents: 300 },
+    })
+    expect(res.statusCode).toBe(200)
+    expect(res.json()).toMatchObject({ accessRegime: 'ouvert', chargeDelayHours: 48, loanFeeCents: 300 })
+
+    const rows = await pgSql`SELECT access_regime, charge_delay_hours, loan_fee_cents FROM communes WHERE id = ${id}`
+    expect(rows[0]).toMatchObject({ access_regime: 'ouvert', charge_delay_hours: 48, loan_fee_cents: 300 })
+
+    // Hors bornes : une semaine de délai au plus, pas de tarif négatif.
+    for (const payload of [{ chargeDelayHours: 0 }, { chargeDelayHours: 500 }, { loanFeeCents: -1 }, { accessRegime: 'libre' }]) {
+      const bad = await app.inject({ method: 'PUT', url: `/v1/admin/communes/${id}`, headers, payload })
+      expect(bad.statusCode, JSON.stringify(payload)).toBe(400)
+    }
   })
 
   it('admin scoped sur SA commune → 200', async () => {

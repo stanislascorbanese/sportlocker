@@ -51,12 +51,32 @@ export const AvailableItem = z.object({
   /** Exemplaires présents dans la borne. À 0 l'article reste affiché, mais grisé. */
   available: z.number().int().min(0),
   kind: ItemKind,
+  /**
+   * Caution débitée si l'article ne revient pas, en centimes. Ne concerne que
+   * le libre-service (régime « ouvert ») ; sous le régime « clients », c'est
+   * la caution que le camping détient déjà qui garantit, et l'app ne l'affiche
+   * pas.
+   */
+  cautionCents: z.number().int().min(0),
 })
 export type AvailableItem = z.infer<typeof AvailableItem>
+
+/**
+ * Qui peut emprunter sur cette borne — décision de l'établissement (15/09).
+ *   clients : ses clients seulement, avec leur numéro de séjour.
+ *   ouvert  : n'importe qui, avec un compte et une carte enregistrée.
+ */
+export const AccessRegime = z.enum(['clients', 'ouvert'])
+export type AccessRegime = z.infer<typeof AccessRegime>
 
 export const Kiosk = z.object({
   serial: z.string(),
   siteName: z.string(),
+  regime: AccessRegime,
+  /** Ce que coûte un emprunt en libre-service, en centimes. 0 = gratuit. */
+  feeCents: z.number().int().min(0),
+  /** Heures entre l'emprunt et le débit automatique de la caution. */
+  chargeDelayHours: z.number().int().positive(),
   items: z.array(AvailableItem),
 })
 export type Kiosk = z.infer<typeof Kiosk>

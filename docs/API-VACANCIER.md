@@ -41,11 +41,20 @@ imprimé sur la machine.
 {
   "serial": "SL-001",
   "siteName": "Camping des Dunes",
+  "regime": "clients",
+  "feeCents": 0,
+  "chargeDelayHours": 24,
   "items": [
-    { "itemTypeId": "uuid", "label": "Ballon de football", "kind": "ballon", "available": 2 }
+    { "itemTypeId": "uuid", "label": "Ballon de football", "kind": "ballon", "available": 2, "cautionCents": 2500 }
   ]
 }
 ```
+
+`regime` est le choix de l'établissement (décision du 15/09) : `clients`, seuls
+ses clients empruntent avec leur numéro de séjour ; `ouvert`, n'importe qui,
+avec un compte et une carte enregistrée. `feeCents` (tarif d'un emprunt, 0 =
+gratuit), `chargeDelayHours` (délai avant débit de la caution) et
+`cautionCents` (par article) ne servent qu'en régime `ouvert`.
 
 `kind` ∈ `ballon | basket | volley | raquette | disque | plot | corde | boule | autre`.
 Il ne pilote que le pictogramme ; un type inconnu tombe sur `autre`.
