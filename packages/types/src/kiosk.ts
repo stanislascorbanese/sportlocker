@@ -111,6 +111,56 @@ export const ReturnResult = z.object({
 })
 export type ReturnResult = z.infer<typeof ReturnResult>
 
+// ─── Libre-service (décisions du 15 et du 18/09) ───────────────────────────
+
+/** La carte enregistrée, telle qu'on l'affiche : jamais le numéro. */
+export const Carte = z.object({
+  brand: z.string(),
+  last4: z.string().length(4),
+})
+export type Carte = z.infer<typeof Carte>
+
+/** Le compte du vacancier connecté, vu depuis la borne. */
+export const Compte = z.object({
+  email: z.string(),
+  displayName: z.string().nullable(),
+  carte: Carte.nullable(),
+  /** Renseigné si le compte a déjà un article dehors — l'app propose de rendre. */
+  activeLoan: Loan.nullable(),
+})
+export type Compte = z.infer<typeof Compte>
+
+/** Ce qu'il faut pour enregistrer une carte : un SetupIntent Stripe côté client. */
+export const CarteASaisir = z.object({
+  provider: z.enum(['stripe', 'simulate']),
+  setupIntentId: z.string(),
+  /** Nul en mode simulé : il n'y a pas d'étape bancaire. */
+  clientSecret: z.string().nullable(),
+})
+export type CarteASaisir = z.infer<typeof CarteASaisir>
+
+/**
+ * Comment on prouve qu'on est devant la borne sans numéro de séjour.
+ *   qrSecret : le secret imprimé dans le QR code de la borne — une URL se
+ *              devine, un QR non ;
+ *   position : à défaut, la position du téléphone, à moins de 150 m.
+ */
+export const PreuvePresence = z.object({
+  qrSecret: z.string().min(8).max(64).optional(),
+  position: z
+    .object({
+      latitude: z.number().min(-90).max(90),
+      longitude: z.number().min(-180).max(180),
+      /** Rayon d'incertitude annoncé par le téléphone, en mètres. */
+      precision: z.number().min(0).optional(),
+    })
+    .optional(),
+})
+export type PreuvePresence = z.infer<typeof PreuvePresence>
+
+/** Rayon accepté pour la preuve par position, en mètres. */
+export const RAYON_PRESENCE_M = 150
+
 /**
  * Codes d'erreur du contrat. Le serveur ne renvoie jamais de message
  * utilisateur — seulement un de ces codes, dans `{ "error": "<code>" }`. Les
@@ -125,14 +175,34 @@ export const KIOSK_ERROR_CODES = [
   'loan_not_found',
   'locker_stuck',
   'no_free_locker',
+  // Libre-service
+  'account_required',   // pas de séjour et pas de compte connecté
+  'regime_clients',     // l'établissement réserve ses bornes à ses clients
+  'card_required',      // compte sans carte enregistrée
+  'card_not_saved',     // l'enregistrement de la carte n'a pas abouti
+  'presence_required',  // ni QR ni position à moins de 150 m
+  'payment_failed',     // le tarif de l'emprunt n'a pas pu être encaissé
+  'payment_unavailable', // tarif fixé mais aucun compte Stripe pour l'encaisser
 ] as const
 export type KioskErrorCode = typeof KIOSK_ERROR_CODES[number]
 
-/** Signature du client, implémentée par le vrai HTTP comme par le mode démo. */
+/**
+ * Signature du client, implémentée par le vrai HTTP comme par le mode démo.
+ *
+ * Les cinq premiers appels sont le parcours par séjour, inchangé. Les quatre
+ * suivants sont le libre-service : ils supposent un compte connecté (jeton de
+ * session en `Authorization`), et `borrowAsUser` remplace `borrow` quand le
+ * régime de l'établissement est « ouvert ».
+ */
 export interface VacancierApi {
   getKiosk(serial: string): Promise<Kiosk>
   identify(serial: string, stayRef: string, lastName: string): Promise<Identity>
   borrow(serial: string, stayId: string, itemTypeId: string): Promise<Loan>
   getLoan(loanId: string): Promise<Loan>
   returnLoan(loanId: string): Promise<ReturnResult>
+
+  getCompte(): Promise<Compte>
+  demanderCarte(): Promise<CarteASaisir>
+  confirmerCarte(setupIntentId: string): Promise<Carte>
+  borrowAsUser(serial: string, itemTypeId: string, preuve: PreuvePresence): Promise<Loan>
 }

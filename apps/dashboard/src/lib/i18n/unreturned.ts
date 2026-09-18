@@ -17,6 +17,9 @@ type Key =
   | 'spot' | 'guest' | 'item' | 'kiosk' | 'locker' | 'since' | 'leaves'
   | 'charged' | 'chargedYes' | 'chargedNo' | 'chargeFailed'
   | 'hours' | 'days' | 'billHint'
+  // Libre-service
+  | 'account' | 'cautionScheduled' | 'cautionReminded' | 'cautionCharged'
+  | 'cautionFailed' | 'cautionWaived' | 'cautionNone' | 'cautionDue'
 
 const STRINGS: Record<Lang, Record<Key, string>> = {
   fr: {
@@ -39,6 +42,14 @@ const STRINGS: Record<Lang, Record<Key, string>> = {
     hours:          'h',
     days:           'j',
     billHint:       'Portez la ligne sur son compte séjour, comme pour un vélo.',
+    account:        'Compte',
+    cautionScheduled: 'Caution programmée',
+    cautionReminded: 'Rappel envoyé',
+    cautionCharged: 'Caution débitée',
+    cautionFailed:  'Débit refusé',
+    cautionWaived:  'Caution levée',
+    cautionNone:    'Sans caution',
+    cautionDue:     'débit le',
   },
   en: {
     title:          'Not returned',
@@ -60,6 +71,14 @@ const STRINGS: Record<Lang, Record<Key, string>> = {
     hours:          'h',
     days:           'd',
     billHint:       'Add the line to their folio, same as a bike rental.',
+    account:        'Account',
+    cautionScheduled: 'Deposit scheduled',
+    cautionReminded: 'Reminder sent',
+    cautionCharged: 'Deposit charged',
+    cautionFailed:  'Charge declined',
+    cautionWaived:  'Deposit waived',
+    cautionNone:    'No deposit',
+    cautionDue:     'charge on',
   },
 }
 

@@ -1,5 +1,8 @@
 import {
   ApiError,
+  Carte,
+  CarteASaisir,
+  Compte,
   Identity,
   Kiosk,
   Loan,
@@ -8,6 +11,7 @@ import {
   type VacancierApi,
 } from './contract'
 import { demoApi, isDemo } from './demo'
+import { getSessionToken } from './session'
 import type { z } from 'zod'
 
 /**
@@ -24,11 +28,18 @@ import type { z } from 'zod'
 const BASE = process.env.NEXT_PUBLIC_API_URL ?? ''
 
 async function call<T>(schema: z.ZodType<T>, path: string, init?: RequestInit): Promise<T> {
+  // Le jeton de session du compte, quand il y en a un. Les routes du parcours
+  // par séjour l'ignorent ; celles du libre-service en ont besoin.
+  const session = getSessionToken()
   let res: Response
   try {
     res = await fetch(`${BASE}${path}`, {
       ...init,
-      headers: { 'content-type': 'application/json', ...(init?.headers ?? {}) },
+      headers: {
+        'content-type': 'application/json',
+        ...(session ? { authorization: `Bearer ${session}` } : {}),
+        ...(init?.headers ?? {}),
+      },
       cache: 'no-store',
     })
   } catch {
@@ -67,6 +78,23 @@ const httpApi: VacancierApi = {
 
   returnLoan: (loanId) =>
     call(ReturnResult, `/v1/kiosk/loans/${encodeURIComponent(loanId)}/return`, { method: 'POST' }),
+
+  // ─── Libre-service ───────────────────────────────────────────────────────
+  getCompte: () => call(Compte, '/v1/kiosk/me'),
+
+  demanderCarte: () => call(CarteASaisir, '/v1/kiosk/me/carte', { method: 'POST' }),
+
+  confirmerCarte: (setupIntentId) =>
+    call(Carte, '/v1/kiosk/me/carte/confirmer', {
+      method: 'POST',
+      body: JSON.stringify({ setupIntentId }),
+    }),
+
+  borrowAsUser: (serial, itemTypeId, preuve) =>
+    call(Loan, `/v1/kiosk/${encodeURIComponent(serial)}/loans`, {
+      method: 'POST',
+      body: JSON.stringify({ itemTypeId, preuve }),
+    }),
 }
 
 /**

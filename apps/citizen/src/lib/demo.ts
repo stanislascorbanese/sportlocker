@@ -1,4 +1,15 @@
-import { ApiError, type Identity, type Kiosk, type Loan, type ReturnResult, type VacancierApi } from './contract'
+import {
+  ApiError,
+  type Carte,
+  type CarteASaisir,
+  type Compte,
+  type Identity,
+  type Kiosk,
+  type Loan,
+  type PreuvePresence,
+  type ReturnResult,
+  type VacancierApi,
+} from './contract'
 
 /**
  * Mode démo.
@@ -32,11 +43,14 @@ const CATALOGUE = [
 interface DemoState {
   items: typeof CATALOGUE
   loan: Loan | null
+  /** Libre-service en démo : la carte « enregistrée », sans banque. */
+  carte: Carte | null
 }
 
 const state: DemoState = {
   items: CATALOGUE.map((i) => ({ ...i })),
   loan: null,
+  carte: null,
 }
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
@@ -102,5 +116,30 @@ export const demoApi: VacancierApi = {
     if (item) item.available += 1
     state.loan = null
     return { lockerNumber: 7 }
+  },
+
+  // ─── Libre-service ───────────────────────────────────────────────────────
+  // Le camping de démo est « réservé à ses clients », donc l'app ne passe pas
+  // par ici en démo ; ces quatre appels existent pour que le contrat soit
+  // complet, et pour un stand qui voudrait montrer le parcours par compte.
+  async getCompte(): Promise<Compte> {
+    await wait(200)
+    return { email: 'camille@example.fr', displayName: 'Camille', carte: state.carte, activeLoan: state.loan }
+  },
+
+  async demanderCarte(): Promise<CarteASaisir> {
+    await wait(300)
+    return { provider: 'simulate', setupIntentId: 'seti_sim_4242_demo', clientSecret: null }
+  },
+
+  async confirmerCarte(_setupIntentId: string): Promise<Carte> {
+    await wait(400)
+    state.carte = { brand: 'visa', last4: '4242' }
+    return state.carte
+  },
+
+  async borrowAsUser(serial: string, itemTypeId: string, _preuve: PreuvePresence): Promise<Loan> {
+    if (!state.carte) throw new ApiError('', 'card_required')
+    return demoApi.borrow(serial, 'demo-compte', itemTypeId)
   },
 }

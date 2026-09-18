@@ -114,7 +114,9 @@ ALTER TABLE loans
   ADD COLUMN IF NOT EXISTS charge_status            loan_charge_status NOT NULL DEFAULT 'none',
   ADD COLUMN IF NOT EXISTS charge_payment_intent_id VARCHAR(255),
   ADD COLUMN IF NOT EXISTS charge_error             TEXT,
-  ADD COLUMN IF NOT EXISTS reminded_at              TIMESTAMPTZ;
+  -- Les deux rappels avant le débit : à mi-chemin, puis une heure avant.
+  ADD COLUMN IF NOT EXISTS reminded_at              TIMESTAMPTZ,
+  ADD COLUMN IF NOT EXISTS final_reminder_at        TIMESTAMPTZ;
 
 DO $$ BEGIN
   ALTER TABLE loans

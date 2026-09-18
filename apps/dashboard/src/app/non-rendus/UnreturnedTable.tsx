@@ -37,7 +37,7 @@ export function UnreturnedTable({ rows, lang }: { rows: LoanRow[]; lang: Lang })
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="truncate font-semibold text-navy-900 dark:text-white">
-                    {t.spot} {row.stay.stayRef} · {guestName(row)}
+                    {row.stay ? `${t.spot} ${row.stay.stayRef} · ` : `${t.account} · `}{guestName(row)}
                   </p>
                   <p className="truncate text-sm text-gray-600 dark:text-white/55">
                     {row.item.label}
@@ -46,10 +46,10 @@ export function UnreturnedTable({ rows, lang }: { rows: LoanRow[]; lang: Lang })
                 <ElapsedBadge row={row} lang={lang} />
               </div>
               <p className="text-meta text-gray-500 dark:text-white/45">
-                {t.kiosk} {row.distributor.name} · {t.locker} {row.lockerNumber} · {t.leaves}{' '}
-                {formatDay(row.stay.departsOn, lang)}
+                {t.kiosk} {row.distributor.name} · {t.locker} {row.lockerNumber}
+                {row.stay && <> · {t.leaves} {formatDay(row.stay.departsOn, lang)}</>}
               </p>
-              <ChargeToggle row={row} lang={lang} />
+              {row.caution ? <CautionBadge row={row} lang={lang} /> : <ChargeToggle row={row} lang={lang} />}
             </Card>
           </li>
         ))}
@@ -73,7 +73,7 @@ export function UnreturnedTable({ rows, lang }: { rows: LoanRow[]; lang: Lang })
             {rows.map((row) => (
               <tr key={row.id}>
                 <td className="px-4 py-3 font-semibold tabular-nums text-navy-900 dark:text-white">
-                  {row.stay.stayRef}
+                  {row.stay ? row.stay.stayRef : <span className="font-normal text-gray-500 dark:text-white/45">{t.account}</span>}
                 </td>
                 <td className="px-4 py-3 font-medium text-navy-900 dark:text-white">
                   {guestName(row)}
@@ -89,10 +89,10 @@ export function UnreturnedTable({ rows, lang }: { rows: LoanRow[]; lang: Lang })
                   <ElapsedBadge row={row} lang={lang} />
                 </td>
                 <td className="px-4 py-3 tabular-nums text-gray-600 dark:text-white/55">
-                  {formatDay(row.stay.departsOn, lang)}
+                  {row.stay ? formatDay(row.stay.departsOn, lang) : '—'}
                 </td>
                 <td className="px-4 py-3">
-                  <ChargeToggle row={row} lang={lang} />
+                  {row.caution ? <CautionBadge row={row} lang={lang} /> : <ChargeToggle row={row} lang={lang} />}
                 </td>
               </tr>
             ))}
@@ -104,7 +104,49 @@ export function UnreturnedTable({ rows, lang }: { rows: LoanRow[]; lang: Lang })
 }
 
 function guestName(row: LoanRow): string {
-  return [row.stay.firstName, row.stay.lastName].filter(Boolean).join(' ')
+  if (row.stay) return [row.stay.firstName, row.stay.lastName].filter(Boolean).join(' ')
+  return row.user?.displayName ?? row.user?.email ?? ''
+}
+
+/**
+ * Libre-service : la caution suit son cours toute seule (rappels, puis débit
+ * à l'échéance). L'accueil n'a rien à cocher ; il voit où elle en est, et
+ * surtout un débit refusé — c'est là qu'il reprend la main.
+ */
+function CautionBadge({ row, lang }: { row: LoanRow; lang: Lang }) {
+  const t = unreturnedStrings(lang)
+  const c = row.caution
+  if (!c) return null
+  const montant = new Intl.NumberFormat(lang === 'en' ? 'en-GB' : 'fr-FR', {
+    style: 'currency', currency: 'EUR', maximumFractionDigits: 0,
+  }).format(c.cents / 100)
+  const echeance = c.dueAt
+    ? new Date(c.dueAt).toLocaleString(lang === 'en' ? 'en-GB' : 'fr-FR', {
+      day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
+    })
+    : null
+  switch (c.status) {
+    case 'charged':
+      return <Badge tone="danger">{t.cautionCharged} · {montant}</Badge>
+    case 'failed':
+      return (
+        <span className="inline-flex flex-col gap-0.5">
+          <Badge tone="danger">{t.cautionFailed} · {montant}</Badge>
+          {c.error && <span className="text-meta text-rose-700 dark:text-rose-300">{c.error}</span>}
+        </span>
+      )
+    case 'waived':
+      return <Badge tone="neutral">{t.cautionWaived}</Badge>
+    case 'none':
+      return <Badge tone="neutral">{t.cautionNone}</Badge>
+    default:
+      return (
+        <span className="inline-flex flex-col gap-0.5">
+          <Badge tone="warning">{c.status === 'reminded' ? t.cautionReminded : t.cautionScheduled} · {montant}</Badge>
+          {echeance && <span className="text-meta text-gray-500 dark:text-white/45">{t.cautionDue} {echeance}</span>}
+        </span>
+      )
+  }
 }
 
 /**

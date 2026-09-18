@@ -16,11 +16,17 @@
 import { fr } from './i18n/fr'
 
 export {
+  AccessRegime,
   AvailableItem,
+  Carte,
+  CarteASaisir,
+  Compte,
   Identity,
   ItemKind,
   Kiosk,
   Loan,
+  PreuvePresence,
+  RAYON_PRESENCE_M,
   ReturnResult,
   type VacancierApi,
 } from '@sportlocker/types'

@@ -19,10 +19,13 @@ import type { FastifyInstance } from 'fastify'
 const HERE = dirname(fileURLToPath(import.meta.url))
 const REPO_ROOT = join(HERE, '..', '..', '..', '..')
 const SCHEMA_PATH = join(REPO_ROOT, 'database', 'schema.sql')
-const MIGRATION_PATH = join(REPO_ROOT, 'database', 'migrations', '0001_fn_locker_is_available.sql')
+const MIGRATIONS = [
+  join(REPO_ROOT, 'database', 'migrations', '0001_fn_locker_is_available.sql'),
+  join(REPO_ROOT, 'database', 'migrations', '0022_libre_service.sql'),
+]
 
-let pgContainer: StartedPostgreSqlContainer
-let redisContainer: StartedTestContainer
+let pgContainer: StartedPostgreSqlContainer | undefined
+let redisContainer: StartedTestContainer | undefined
 let pgSql: ReturnType<typeof postgres>
 let redisClient: IORedis
 let app: FastifyInstance
@@ -76,26 +79,35 @@ function authHeader(userId: string, role: Role, communeId?: string): string {
 }
 
 beforeAll(async () => {
-  pgContainer = await new PostgreSqlContainer('postgres:16-alpine')
-    .withDatabase('sportlocker_test')
-    .withUsername('test')
-    .withPassword('test')
-    .start()
-
-  redisContainer = await new GenericContainer('redis:7-alpine')
-    .withExposedPorts(6379)
-    .start()
+  // `TEST_PG_URL` / `TEST_REDIS_URL` : des services déjà lancés plutôt que des
+  // conteneurs — la suite tourne alors sans Docker (cf. kiosk.test.ts).
+  let databaseUrl = process.env.TEST_PG_URL
+  if (!databaseUrl) {
+    pgContainer = await new PostgreSqlContainer('postgres:16-alpine')
+      .withDatabase('sportlocker_test')
+      .withUsername('test')
+      .withPassword('test')
+      .start()
+    databaseUrl = pgContainer.getConnectionUri()
+  }
+  let redisUrl = process.env.TEST_REDIS_URL
+  if (!redisUrl) {
+    redisContainer = await new GenericContainer('redis:7-alpine')
+      .withExposedPorts(6379)
+      .start()
+    redisUrl = `redis://${redisContainer.getHost()}:${redisContainer.getMappedPort(6379)}`
+  }
 
   process.env.NODE_ENV = 'test'
-  process.env.DATABASE_URL = pgContainer.getConnectionUri()
-  process.env.REDIS_URL = `redis://${redisContainer.getHost()}:${redisContainer.getMappedPort(6379)}`
+  process.env.DATABASE_URL = databaseUrl
+  process.env.REDIS_URL = redisUrl
   process.env.JWT_SESSION_SECRET = 'a'.repeat(64)
   process.env.JWT_DEVICE_SECRET = 'b'.repeat(64)
   process.env.LOG_LEVEL = 'fatal'
 
   pgSql = postgres(process.env.DATABASE_URL!, { onnotice: () => {} })
   await pgSql.unsafe(readFileSync(SCHEMA_PATH, 'utf-8'))
-  await pgSql.unsafe(readFileSync(MIGRATION_PATH, 'utf-8'))
+  for (const m of MIGRATIONS) await pgSql.unsafe(readFileSync(m, 'utf-8'))
 
   redisClient = new IORedis(process.env.REDIS_URL!)
 
@@ -136,6 +148,41 @@ beforeEach(async () => {
     maintenance_tickets, push_tokens, notification_logs, reviews
     RESTART IDENTITY CASCADE`
   await redisClient.flushdb()
+})
+
+describe('GET /v1/admin/distributors/:id/qr', () => {
+  it("donne l'adresse du QR avec le secret de la borne, à son admin seulement", async () => {
+    const communeId = await seedCommune()
+    const autreCommune = await seedCommune()
+    const distributorId = await seedDistributor(communeId)
+    await pgSql`UPDATE distributors SET serial_number = 'SL-QR 01', qr_secret = 'secret-qr-de-test' WHERE id = ${distributorId}`
+
+    const sansToken = await app.inject({ method: 'GET', url: `/v1/admin/distributors/${distributorId}/qr` })
+    expect(sansToken.statusCode).toBe(401)
+
+    const admin = await seedUser('admin', communeId)
+    const ok = await app.inject({
+      method: 'GET',
+      url: `/v1/admin/distributors/${distributorId}/qr`,
+      headers: { authorization: authHeader(admin, 'admin', communeId) },
+    })
+    expect(ok.statusCode).toBe(200)
+    expect(ok.json().serialNumber).toBe('SL-QR 01')
+    // Le code est encodé dans le chemin, le secret en paramètre.
+    expect(ok.json().url).toMatch(/\/b\/SL-QR%2001\?k=secret-qr-de-test$/)
+
+    const autreAdmin = await seedUser('admin', autreCommune)
+    const ailleurs = await app.inject({
+      method: 'GET',
+      url: `/v1/admin/distributors/${distributorId}/qr`,
+      headers: { authorization: authHeader(autreAdmin, 'admin', autreCommune) },
+    })
+    expect(ailleurs.statusCode).toBe(404)
+
+    // La route publique, elle, ne dit rien du secret.
+    const publique = await app.inject({ method: 'GET', url: `/v1/distributors/${distributorId}` })
+    expect(JSON.stringify(publique.json())).not.toContain('secret-qr-de-test')
+  })
 })
 
 describe('GET /v1/admin/distributors/:id/health', () => {

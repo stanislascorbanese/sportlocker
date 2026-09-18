@@ -15,6 +15,7 @@ type DistributorsKey =
   // Page détail /distributors/[id]
   | 'detailMetaTitle'
   | 'backToList' | 'btnEdit' | 'never'
+  | 'qrTitle' | 'qrHint' | 'qrPrint' | 'qrCopy' | 'qrCopied' | 'qrUnavailable'
   | 'emptyCount' | 'loadedSuffix' | 'inCirculation' | 'faultSuffix'
   | 'kpiFreeForLoad' | 'kpiLoadedIdle' | 'kpiActiveReservations'
   | 'kpiBatteryLastSeen'
@@ -81,6 +82,12 @@ const STRINGS: Record<Lang, Record<DistributorsKey, string>> = {
 
     detailMetaTitle:        'Distributeur · SportLocker ops',
     backToList:             '← Distributeurs',
+    qrTitle:                'QR code à coller sur la borne',
+    qrHint:                 'Il contient un secret propre à cette borne : scanner le QR dispense le vacancier de la vérification de position. Ne le publiez pas ailleurs que sur la machine.',
+    qrPrint:                'Imprimer',
+    qrCopy:                 'Copier l’adresse',
+    qrCopied:               'Copiée',
+    qrUnavailable:          'QR code indisponible (droits ou API).',
     btnEdit:                'Modifier',
     never:                  'jamais',
     emptyCount:             'vides',
@@ -197,6 +204,12 @@ const STRINGS: Record<Lang, Record<DistributorsKey, string>> = {
 
     detailMetaTitle:        'Distributor · SportLocker ops',
     backToList:             '← Distributors',
+    qrTitle:                'QR code to stick on the station',
+    qrHint:                 'It carries a secret unique to this station: scanning it spares the guest the location check. Do not publish it anywhere but on the machine.',
+    qrPrint:                'Print',
+    qrCopy:                 'Copy address',
+    qrCopied:               'Copied',
+    qrUnavailable:          'QR code unavailable (permissions or API).',
     btnEdit:                'Edit',
     never:                  'never',
     emptyCount:             'empty',

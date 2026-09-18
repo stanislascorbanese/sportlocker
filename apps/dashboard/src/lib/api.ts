@@ -413,6 +413,19 @@ export async function fetchDistributor(id: string): Promise<DistributorDetail> {
   return DistributorDetail.parse(await res.json())
 }
 
+/** L'adresse à imprimer dans le QR code de la borne, secret compris — admins seulement. */
+export const DistributorQr = z.object({ serialNumber: z.string(), url: z.string().url() })
+export type DistributorQr = z.infer<typeof DistributorQr>
+
+export async function fetchDistributorQr(id: string): Promise<DistributorQr> {
+  const res = await fetch(`${API_URL}/v1/admin/distributors/${id}/qr`, {
+    headers: { ...(await authHeaders()) },
+    cache: 'no-store',
+  })
+  if (!res.ok) await throwApiError(res)
+  return DistributorQr.parse(await res.json())
+}
+
 export async function fetchItemTypes(): Promise<ItemType[]> {
   const res = await fetch(`${API_URL}/v1/item-types`, {
     headers: { ...(await authHeaders()) },
@@ -1372,13 +1385,28 @@ export const LoanRow = z.object({
   chargedAt: z.string().nullable(),
   /** Heures écoulées depuis la sortie, calculées côté serveur. */
   hoursOut: z.number(),
+  /** Le séjour, pour un emprunt par numéro de séjour ; null en libre-service. */
   stay: z.object({
     id: z.string().uuid(),
     stayRef: z.string(),
     lastName: z.string(),
     firstName: z.string().nullable(),
     departsOn: z.string(),
-  }),
+  }).nullable(),
+  /** Le compte, pour un emprunt en libre-service ; null sinon. */
+  user: z.object({
+    id: z.string().uuid(),
+    displayName: z.string().nullable(),
+    email: z.string(),
+  }).nullable(),
+  /** La caution du libre-service ; null pour un emprunt par séjour. */
+  caution: z.object({
+    cents: z.number().int(),
+    feeCents: z.number().int(),
+    status: z.enum(['none', 'scheduled', 'reminded', 'charged', 'failed', 'waived']),
+    dueAt: z.string().nullable(),
+    error: z.string().nullable(),
+  }).nullable(),
   item: z.object({ label: z.string(), kind: z.string() }),
   distributor: z.object({
     id: z.string().uuid(),

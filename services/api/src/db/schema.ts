@@ -489,6 +489,7 @@ export const loans = pgTable('loans', {
   chargePaymentIntentId: varchar('charge_payment_intent_id', { length: 255 }),
   chargeError: text('charge_error'),
   remindedAt: timestamp('reminded_at', { withTimezone: true }),
+  finalReminderAt: timestamp('final_reminder_at', { withTimezone: true }),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 }, (t) => ({
