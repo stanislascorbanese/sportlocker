@@ -81,6 +81,12 @@ Par ordre de valeur, aucun n'est gros :
 4. **Mode dégradé sans réseau** : si la 4G tombe, le QR signé doit continuer à
    ouvrir le casier. Le firmware sait déjà le faire — à prouver sur du matériel
    réel.
+5. **Page « Conformité » par établissement** (Code du sport, voir
+   `docs/CONFORMITE-EAPS.md`) : attestation d'assurance téléversée avec sa date
+   d'échéance et un rappel avant la saison, cases « affichage posé » et « trousse
+   et moyen d'alerte identifiés », contact secours ; puis un bouton « Accident
+   grave » qui pré-remplit la fiche de signalement au SDJES à partir du journal
+   des emprunts. Version minimale pour 2027 : la check-list et la fiche PDF.
 
 ---
 
