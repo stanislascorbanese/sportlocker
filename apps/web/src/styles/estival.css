@@ -1,0 +1,578 @@
+/*
+ * Accueil « estival » — décembre 2026.
+ *
+ * Tout est scopé sous `body.estival` : les autres pages gardent le thème
+ * sombre d'origine tant qu'elles n'ont pas été reprises une à une.
+ *
+ * Palette : un ciel de fin d'après-midi (bleu pâle qui se fond dans le sable),
+ * l'encre marine du logo pour le texte, le vert du logo pour les actions, un
+ * jaune soleil réservé à une seule bande de la page (celle des campings pilotes).
+ */
+body.estival {
+  --e-ink: #0d1b2a;
+  --e-ink-2: #3f5163;
+  --e-sky: #dff3f8;
+  --e-sand: #fff0d2;
+  --e-green: #1d9e75;
+  --e-green-deep: #0f6e56;
+  --e-sun: #ffc83d;
+  --e-line: rgba(13, 27, 42, 0.12);
+  --e-display: 'Bricolage Grotesque', 'DM Sans', system-ui, sans-serif;
+
+  background: #ffffff;
+  color: var(--e-ink);
+}
+
+/* ─── Mise en page commune ─────────────────────────────────────────────────── */
+.estival .e-wrap {
+  width: min(1120px, 100% - 40px);
+  margin-inline: auto;
+}
+.estival .e-block {
+  padding-block: clamp(64px, 9vw, 120px);
+}
+.estival .e-h2 {
+  font-family: var(--e-display);
+  font-weight: 800;
+  font-size: clamp(1.9rem, 4.2vw, 3.1rem);
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  color: var(--e-ink);
+  max-width: 18ch;
+  text-wrap: balance;
+  text-shadow: none;
+}
+.estival .e-lead {
+  margin-top: 18px;
+  max-width: 56ch;
+  font-size: 1.075rem;
+  line-height: 1.65;
+  color: var(--e-ink-2);
+  text-shadow: none;
+}
+.estival .e-note {
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--e-ink-2);
+  text-shadow: none;
+}
+
+/* ─── Boutons ─────────────────────────────────────────────────────────────── */
+.estival .e-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0 28px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 1rem;
+  text-decoration: none;
+  transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+.estival .e-btn:focus-visible {
+  outline: 3px solid var(--e-ink);
+  outline-offset: 3px;
+}
+.estival .e-btn-main {
+  background: var(--e-green-deep);
+  color: #ffffff;
+  box-shadow: 0 10px 24px -10px rgba(15, 110, 86, 0.7);
+}
+.estival .e-btn-main:hover {
+  background: #0b5c47;
+  transform: translateY(-1px);
+}
+.estival .e-btn-ghost {
+  background: #ffffff;
+  color: var(--e-ink);
+  box-shadow: inset 0 0 0 2px var(--e-ink);
+}
+.estival .e-btn-ghost:hover {
+  background: var(--e-ink);
+  color: #ffffff;
+}
+
+/* ─── Hero ────────────────────────────────────────────────────────────────── */
+.estival .e-hero {
+  position: relative;
+  overflow: hidden;
+  padding-top: clamp(112px, 14vw, 156px);
+  padding-bottom: clamp(48px, 7vw, 88px);
+  background: linear-gradient(180deg, var(--e-sky) 0%, #f2faf9 45%, var(--e-sand) 100%);
+}
+.estival .e-hero-grid {
+  display: grid;
+  gap: 40px;
+  align-items: center;
+}
+@media (min-width: 960px) {
+  .estival .e-hero-grid {
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 56px;
+  }
+}
+.estival .e-hero h1 {
+  font-family: var(--e-display);
+  font-weight: 800;
+  font-size: clamp(2.5rem, 6.4vw, 4.9rem);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  color: var(--e-ink);
+  max-width: 13ch;
+  text-wrap: balance;
+  text-shadow: none;
+}
+.estival .e-hero-sub {
+  margin-top: 24px;
+  max-width: 46ch;
+  font-size: clamp(1.05rem, 1.6vw, 1.2rem);
+  line-height: 1.6;
+  color: var(--e-ink-2);
+  text-shadow: none;
+}
+.estival .e-hero-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 32px;
+}
+.estival .e-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  margin-top: 28px;
+  padding: 0;
+  list-style: none;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--e-ink);
+}
+.estival .e-facts li::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 10px;
+  border-radius: 50%;
+  background: var(--e-green);
+  vertical-align: 1px;
+}
+
+/* ─── Une journée au camping ──────────────────────────────────────────────── */
+.estival .e-day {
+  margin-top: 44px;
+  display: grid;
+  gap: 14px;
+}
+.estival .e-day-row {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  align-items: center;
+  gap: 14px;
+}
+.estival .e-day-label {
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+.estival .e-day-track {
+  position: relative;
+  height: 44px;
+  border-radius: 12px;
+  background: #eef2f5;
+  overflow: hidden;
+}
+.estival .e-day-seg {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+.estival .e-day-open {
+  background: var(--e-ink);
+}
+.estival .e-day-borne {
+  inset: 0;
+  background: var(--e-green);
+}
+.estival .e-day-play {
+  position: absolute;
+  top: -6px;
+  bottom: -6px;
+  background: repeating-linear-gradient(
+    135deg,
+    rgba(255, 200, 61, 0.55) 0 8px,
+    rgba(255, 200, 61, 0.3) 8px 16px
+  );
+  border-radius: 8px;
+  pointer-events: none;
+}
+.estival .e-day-axis {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  gap: 14px;
+}
+.estival .e-day-ticks {
+  position: relative;
+  height: 20px;
+  font-size: 0.78rem;
+  color: var(--e-ink-2);
+}
+.estival .e-day-ticks span {
+  position: absolute;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.estival .e-day-ticks span:last-child {
+  transform: translateX(-100%);
+}
+.estival .e-day-legend {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+  font-size: 0.85rem;
+  color: var(--e-ink-2);
+}
+.estival .e-day-legend i {
+  display: inline-block;
+  width: 26px;
+  height: 14px;
+  border-radius: 4px;
+  background: repeating-linear-gradient(135deg, rgba(255, 200, 61, 0.7) 0 6px, rgba(255, 200, 61, 0.4) 6px 12px);
+}
+
+/* ─── Le parcours du vacancier ────────────────────────────────────────────── */
+.estival .e-steps {
+  margin: 48px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0;
+  counter-reset: step;
+}
+@media (min-width: 860px) {
+  .estival .e-steps {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+  }
+}
+.estival .e-step {
+  position: relative;
+  padding: 28px 0 28px 0;
+  border-top: 3px solid var(--e-ink);
+}
+.estival .e-step::before {
+  counter-increment: step;
+  content: counter(step);
+  display: block;
+  font-family: var(--e-display);
+  font-weight: 800;
+  font-size: 3.4rem;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--e-green-deep);
+}
+.estival .e-step h3 {
+  margin-top: 14px;
+  font-family: var(--e-display);
+  font-weight: 700;
+  font-size: 1.35rem;
+  letter-spacing: -0.02em;
+  color: var(--e-ink);
+}
+.estival .e-step p {
+  margin-top: 8px;
+  color: var(--e-ink-2);
+  line-height: 1.6;
+  text-shadow: none;
+}
+
+/* ─── Bande des campings pilotes (le seul aplat jaune de la page) ─────────── */
+.estival .e-pilot {
+  background: var(--e-sun);
+  color: var(--e-ink);
+}
+.estival .e-pilot .e-h2 {
+  max-width: 20ch;
+}
+.estival .e-pilot-grid {
+  display: grid;
+  gap: 28px;
+  align-items: end;
+}
+@media (min-width: 860px) {
+  .estival .e-pilot-grid {
+    grid-template-columns: 1fr auto;
+  }
+}
+.estival .e-pilot .e-lead {
+  color: #2b3a47;
+}
+.estival .e-pilot .e-btn-main {
+  background: var(--e-ink);
+  box-shadow: none;
+}
+.estival .e-pilot .e-btn-main:hover {
+  background: #000000;
+}
+
+/* ─── Ce que ça change : une colonne éditoriale, pas une grille de cartes ─── */
+.estival .e-gains {
+  margin: 48px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0;
+}
+.estival .e-gain {
+  display: grid;
+  gap: 8px 40px;
+  padding-block: 28px;
+  border-top: 1px solid var(--e-line);
+}
+.estival .e-gain:last-child {
+  border-bottom: 1px solid var(--e-line);
+}
+@media (min-width: 860px) {
+  .estival .e-gain {
+    grid-template-columns: 0.9fr 1.1fr;
+    align-items: baseline;
+  }
+}
+.estival .e-gain h3 {
+  font-family: var(--e-display);
+  font-weight: 700;
+  font-size: clamp(1.3rem, 2.4vw, 1.75rem);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+.estival .e-gain p {
+  color: var(--e-ink-2);
+  line-height: 1.65;
+  text-shadow: none;
+}
+
+/* ─── Formules ────────────────────────────────────────────────────────────── */
+.estival .e-offres {
+  margin-top: 48px;
+  display: grid;
+  gap: 20px;
+}
+@media (min-width: 900px) {
+  .estival .e-offres {
+    grid-template-columns: repeat(3, 1fr);
+    align-items: stretch;
+  }
+}
+.estival .e-offre {
+  display: flex;
+  flex-direction: column;
+  padding: 32px 28px;
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 2px var(--e-line);
+}
+.estival .e-offre-vedette {
+  background: var(--e-ink);
+  color: #ffffff;
+  box-shadow: none;
+}
+.estival .e-offre h3 {
+  font-family: var(--e-display);
+  font-weight: 800;
+  font-size: 1.4rem;
+  letter-spacing: -0.02em;
+}
+.estival .e-offre-pitch {
+  margin-top: 6px;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: var(--e-ink-2);
+  text-shadow: none;
+}
+.estival .e-offre-vedette .e-offre-pitch,
+.estival .e-offre-vedette .e-offre-detail,
+.estival .e-offre-vedette .e-offre-for {
+  color: rgba(255, 255, 255, 0.78);
+}
+.estival .e-offre-prix {
+  margin-top: 26px;
+  font-family: var(--e-display);
+  font-weight: 800;
+  font-size: 2.6rem;
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+.estival .e-offre-detail {
+  margin-top: 6px;
+  font-size: 0.9rem;
+  color: var(--e-ink-2);
+}
+.estival .e-offre-rec {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--e-line);
+  font-weight: 700;
+}
+.estival .e-offre-vedette .e-offre-rec {
+  border-top-color: rgba(255, 255, 255, 0.2);
+}
+.estival .e-offre ul {
+  margin: 22px 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 10px;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+.estival .e-offre li {
+  padding-left: 22px;
+  position: relative;
+}
+.estival .e-offre li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.45em;
+  width: 10px;
+  height: 6px;
+  border-left: 2.5px solid var(--e-green);
+  border-bottom: 2.5px solid var(--e-green);
+  transform: rotate(-45deg);
+}
+.estival .e-offre-vedette li::before {
+  border-color: var(--e-sun);
+}
+.estival .e-offre-limit {
+  font-size: 0.85rem;
+  line-height: 1.5;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(255, 200, 61, 0.28);
+  margin-bottom: 18px;
+  text-shadow: none;
+}
+.estival .e-offre-vedette .e-offre-limit {
+  background: rgba(255, 200, 61, 0.2);
+  color: #ffffff;
+}
+.estival .e-offre-for {
+  margin-top: auto;
+  font-size: 0.82rem;
+  color: var(--e-ink-2);
+}
+.estival .e-badge {
+  align-self: flex-start;
+  margin-bottom: 14px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--e-sun);
+  color: var(--e-ink);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+/* ─── Engagements : un tableau à deux colonnes ────────────────────────────── */
+.estival .e-sky {
+  background: linear-gradient(180deg, #ffffff 0%, var(--e-sky) 100%);
+}
+.estival .e-promesses {
+  margin: 44px 0 0;
+  display: grid;
+}
+.estival .e-promesse {
+  display: grid;
+  gap: 6px 40px;
+  padding-block: 20px;
+  border-top: 1px solid var(--e-line);
+}
+@media (min-width: 760px) {
+  .estival .e-promesse {
+    grid-template-columns: 0.8fr 1.2fr;
+  }
+}
+.estival .e-promesse dt {
+  font-weight: 800;
+  font-family: var(--e-display);
+  font-size: 1.1rem;
+  letter-spacing: -0.01em;
+}
+.estival .e-promesse dd {
+  margin: 0;
+  color: var(--e-ink-2);
+  line-height: 1.6;
+}
+.estival .e-charge {
+  margin-top: 40px;
+  padding: 26px 28px;
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 2px var(--e-line);
+}
+.estival .e-charge h3 {
+  font-family: var(--e-display);
+  font-weight: 700;
+  font-size: 1.15rem;
+}
+.estival .e-charge ul {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px 32px;
+  color: var(--e-ink-2);
+  line-height: 1.5;
+}
+@media (min-width: 760px) {
+  .estival .e-charge ul {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.estival .e-charge li {
+  padding-left: 18px;
+  position: relative;
+}
+.estival .e-charge li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.62em;
+  width: 8px;
+  height: 2px;
+  background: var(--e-ink);
+}
+
+/* ─── Borne 3D, formulaire, pied de page : habillage clair ─────────────────── */
+.estival .e-stage {
+  margin-top: 40px;
+  padding: 20px;
+  border-radius: 28px;
+  background: linear-gradient(180deg, #ffffff 0%, var(--e-sky) 100%);
+  box-shadow: inset 0 0 0 2px var(--e-line);
+}
+/* Le lien « Aller au contenu » vit hors écran ; son ombre ne doit pas dépasser. */
+body.estival .skip-link:not(:focus) {
+  box-shadow: none;
+}
+.estival .e-inline-link {
+  color: var(--e-green-deep);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.estival .e-inline-link:hover {
+  color: var(--e-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .estival * {
+    transition: none !important;
+  }
+}
+
+/* Le menu mobile : les trois barres du bouton étaient blanches, donc
+   invisibles sur la barre claire. */
+body.estival #hamburger span {
+  background: var(--e-ink);
+}
