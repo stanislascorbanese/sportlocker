@@ -25,6 +25,16 @@
     font-size: 17px;
   }
 
+  /* Ciel de fin d'après-midi en haut de l'écran, comme sur le site : il ne sert
+   * qu'en thème clair, et se fond dans le fond uni avant le contenu utile. */
+  html:not(.dark) {
+    background: linear-gradient(180deg, #dff3f8 0%, #f1f8f6 340px, rgb(var(--sl-bg)) 620px) no-repeat
+      rgb(var(--sl-bg));
+  }
+  html:not(.dark) body {
+    background-color: transparent;
+  }
+
   body {
     overscroll-behavior: none;
     touch-action: manipulation;
@@ -58,7 +68,7 @@
   }
 
   .btn {
-    @apply inline-flex w-full items-center justify-center gap-2 rounded-card
+    @apply inline-flex w-full items-center justify-center gap-2 rounded-full
            px-5 text-center text-[1.0625rem] font-bold
            transition-colors duration-base ease-out-soft
            disabled:cursor-not-allowed disabled:opacity-45;

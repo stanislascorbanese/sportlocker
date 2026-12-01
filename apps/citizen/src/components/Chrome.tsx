@@ -13,13 +13,19 @@ import { ThemeToggle } from './ThemeToggle'
 export function TopBar({ siteName }: { siteName?: string | undefined }) {
   return (
     <header className="mb-6 flex items-center justify-between gap-2">
-      <Link href="/" className="min-w-0 flex-1">
-        <span className="block truncate text-eyebrow font-bold uppercase tracking-[0.12em] text-ink-muted">
-          SportLocker
+      <Link href="/" className="flex min-w-0 flex-1 items-center gap-2">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/logo-mark.png" alt="" width={32} height={32} className="h-8 w-8 shrink-0" />
+        <span className="min-w-0">
+          <span className="block truncate font-display text-[1.0625rem] font-extrabold leading-none tracking-tight text-ink">
+            Sport<span className="text-brand">Locker</span>
+          </span>
+          {siteName ? (
+            <span className="mt-1 block truncate text-[0.9375rem] font-semibold leading-tight text-ink-muted">
+              {siteName}
+            </span>
+          ) : null}
         </span>
-        {siteName ? (
-          <span className="block text-[0.9375rem] font-bold leading-tight text-ink">{siteName}</span>
-        ) : null}
       </Link>
       <div className="flex shrink-0 items-center gap-1">
         <LangPicker />
