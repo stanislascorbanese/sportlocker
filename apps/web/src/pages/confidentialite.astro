@@ -24,7 +24,7 @@ const MAJ = 'septembre 2026'
 
 <Base
   title="Politique de confidentialité"
-  description="Ce que SportLocker collecte, pourquoi, et pendant combien de temps. Pas de compte, pas de carte bancaire, pas de géolocalisation."
+  description="Ce que SportLocker collecte, pourquoi, et pendant combien de temps — selon que l’établissement réserve ses bornes à ses clients ou les ouvre à tous."
   noindex={true}
 >
   <section class="pt-32 pb-20 sm:pt-40">
@@ -38,10 +38,17 @@ const MAJ = 'septembre 2026'
         <p class="text-white/55 italic">Dernière mise à jour : {MAJ}.</p>
 
         <div class="caveat">
-          <strong class="text-white/85">En résumé.</strong> Un vacancier qui emprunte un ballon
-          nous donne son numéro d’emplacement et son nom, rien d’autre. Pas de compte, pas de mot
-          de passe, pas de carte bancaire, pas de géolocalisation, pas de notification. Ces deux
-          informations, l’établissement les détient déjà depuis votre arrivée.
+          <strong class="text-white/85">En résumé.</strong> Chaque établissement choisit qui peut
+          emprunter sur ses bornes. <strong class="text-white/85">Réservées à ses clients</strong> :
+          un vacancier nous donne son numéro d’emplacement et son nom, rien d’autre — pas de compte,
+          pas de mot de passe, pas de carte bancaire, pas de géolocalisation. Ces deux informations,
+          l’établissement les détient déjà depuis votre arrivée.
+          <strong class="text-white/85">Ouvertes à tous</strong> : le vacancier crée un compte avec
+          son adresse e-mail, enregistre une carte bancaire auprès de notre prestataire de paiement
+          Stripe (nous n’en conservons que la marque et les quatre derniers chiffres), et sa position
+          peut être vérifiée au moment d’ouvrir un casier lorsqu’il n’a pas scanné le QR code de la
+          borne. Cette carte n’est débitée que si un article n’est pas rendu dans le délai annoncé
+          avant l’emprunt.
         </div>
 
         <div>
@@ -98,12 +105,22 @@ const MAJ = 'septembre 2026'
 
         <div>
           <h2 class="text-white font-bold text-lg mb-2">3. Ce que nous ne collectons pas</h2>
+          <p class="mb-2">Dans un établissement qui réserve ses bornes à ses clients :</p>
           <ul class="list-disc list-inside space-y-1.5 ml-2">
-            <li>Aucune coordonnée bancaire : SportLocker n’encaisse jamais de paiement d’un vacancier.</li>
+            <li>Aucune coordonnée bancaire : SportLocker n’encaisse aucun paiement d’un vacancier.</li>
             <li>Aucune caution : celle de votre séjour est détenue par l’établissement, pas par nous.</li>
             <li>Aucune position géographique.</li>
-            <li>Aucune date de naissance, aucune pièce d’identité, aucun numéro de téléphone de vacancier.</li>
             <li>Aucun compte, donc aucun mot de passe côté vacancier.</li>
+          </ul>
+          <p class="mt-4 mb-2">Dans un établissement qui ouvre ses bornes à tous, et seulement pour les vacanciers qui empruntent avec un compte :</p>
+          <ul class="list-disc list-inside space-y-1.5 ml-2">
+            <li>Une adresse e-mail (ou un compte Google), qui sert à vous reconnaître et à vous écrire si un article n’est pas rendu.</li>
+            <li>Une carte bancaire, conservée par Stripe et non par nous : nous n’en gardons que la marque et les quatre derniers chiffres. Elle n’est débitée que si un article n’est pas rendu dans le délai annoncé avant l’emprunt, ou pour le tarif d’emprunt fixé par l’établissement, s’il y en a un.</li>
+            <li>Votre position au moment d’ouvrir un casier, uniquement si vous n’avez pas scanné le QR code de la borne — elle sert à vérifier que vous êtes devant, et n’est pas conservée.</li>
+          </ul>
+          <p class="mt-4 mb-2">Dans tous les cas :</p>
+          <ul class="list-disc list-inside space-y-1.5 ml-2">
+            <li>Aucune date de naissance, aucune pièce d’identité, aucun numéro de téléphone de vacancier.</li>
             <li>Aucune image : les bornes ne comportent pas de caméra de surveillance.</li>
           </ul>
         </div>

@@ -41,11 +41,20 @@ imprimé sur la machine.
 {
   "serial": "SL-001",
   "siteName": "Camping des Dunes",
+  "regime": "clients",
+  "feeCents": 0,
+  "chargeDelayHours": 24,
   "items": [
-    { "itemTypeId": "uuid", "label": "Ballon de football", "kind": "ballon", "available": 2 }
+    { "itemTypeId": "uuid", "label": "Ballon de football", "kind": "ballon", "available": 2, "cautionCents": 2500 }
   ]
 }
 ```
+
+`regime` est le choix de l'établissement (décision du 15/09) : `clients`, seuls
+ses clients empruntent avec leur numéro de séjour ; `ouvert`, n'importe qui,
+avec un compte et une carte enregistrée. `feeCents` (tarif d'un emprunt, 0 =
+gratuit), `chargeDelayHours` (délai avant débit de la caution) et
+`cautionCents` (par article) ne servent qu'en régime `ouvert`.
 
 `kind` ∈ `ballon | basket | volley | raquette | disque | plot | corde | boule | autre`.
 Il ne pilote que le pictogramme ; un type inconnu tombe sur `autre`.
@@ -138,14 +147,46 @@ générique.
 | `loan_not_found` | Emprunt inexistant ou déjà clôturé |
 | `locker_stuck` | La borne n'a pas confirmé l'ouverture |
 | `no_free_locker` | Aucun casier libre pour le retour |
+| `account_required` | Libre-service : pas de séjour et pas de compte connecté |
+| `regime_clients` | L'établissement réserve ses bornes à ses clients |
+| `card_required` | Compte sans carte enregistrée |
+| `card_not_saved` | L'enregistrement de la carte n'a pas abouti |
+| `presence_required` | Ni secret du QR, ni position à moins de 150 m |
+| `payment_failed` | Le tarif de l'emprunt a été refusé par la banque |
+| `payment_unavailable` | Tarif fixé mais aucun compte Stripe Connect pour l'encaisser |
 
 ---
 
+## Libre-service (régime « ouvert », décisions du 15 et du 18/09)
+
+Quand `GET /:serial` renvoie `"regime": "ouvert"`, n'importe qui peut emprunter
+avec un compte. Les routes ci-dessous exigent `Authorization: Bearer <session>`,
+le jeton émis par `POST /v1/auth/register` contre un jeton Firebase.
+
+| Route | Rôle |
+|---|---|
+| `GET /v1/kiosk/me` | Le compte : e-mail, carte enregistrée (`{ brand, last4 }` ou `null`), emprunt en cours |
+| `POST /v1/kiosk/me/carte` | Prépare l'enregistrement d'une carte : `{ provider, setupIntentId, clientSecret }` — un SetupIntent Stripe à confirmer côté client (3-D Secure) ; `clientSecret` est `null` en mode simulé |
+| `POST /v1/kiosk/me/carte/confirmer` | `{ setupIntentId }` → retient la carte ; `402 card_not_saved` sinon |
+| `POST /v1/kiosk/:serial/loans` | Sans `stayId`, avec `preuve: { qrSecret }` ou `preuve: { position: { latitude, longitude } }` |
+
+Ce que fait l'emprunt par compte, dans l'ordre : compte connecté, régime
+« ouvert », carte enregistrée, preuve de présence (le secret du QR de la borne
+d'abord, sinon une position à moins de 150 m des coordonnées de la borne),
+tarif de l'établissement encaissé sur la carte (vers son compte Connect) —
+puis seulement la porte s'ouvre. La caution du type d'article est figée sur
+l'emprunt avec une échéance (`emprunt + délai de l'établissement`) : la tâche
+`caution-debits` envoie un rappel à mi-chemin, un dernier une heure avant, et
+débite à l'échéance si l'article n'est pas rendu. Le retour lève la caution.
+
 ## Ce qui n'est volontairement pas là
 
-- **Aucun paiement.** Si le camping facture le prêt, la ligne part sur le compte
-  séjour via son PMS — l'app n'en sait rien et n'affiche aucun prix.
-- **Aucune caution.** Le camping détient déjà celle du séjour.
-- **Aucune géolocalisation.** On est devant la borne, on vient de scanner son QR.
-- **Aucune notification push.** À rouvrir seulement si les retards deviennent un
-  vrai problème mesuré sur une saison.
+- **Aucun paiement sous le régime « clients ».** Si le camping facture le prêt,
+  la ligne part sur le compte séjour via son PMS — l'app n'en sait rien et
+  n'affiche aucun prix. Le tarif et la caution n'existent qu'en libre-service.
+- **Aucune géolocalisation sous le régime « clients ».** On est devant la
+  borne, on vient de scanner son QR. En libre-service, la position n'est
+  demandée que si le QR n'a pas été scanné.
+- **Aucune notification push.** Les rappels du libre-service partent par
+  e-mail. À rouvrir seulement si les retards deviennent un vrai problème
+  mesuré sur une saison.

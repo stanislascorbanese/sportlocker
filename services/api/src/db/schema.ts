@@ -42,6 +42,16 @@ export const maintenanceStatus = pgEnum('maintenance_status', [
 ])
 export const notificationChannel = pgEnum('notification_channel', ['push', 'email', 'sms'])
 
+// Libre-service (migration 0022).
+// clients : seuls les clients de l'établissement empruntent, avec leur numéro
+//           de séjour — le régime historique, et le défaut.
+// ouvert  : n'importe qui, avec un compte et une carte enregistrée.
+export const accessRegime = pgEnum('access_regime', ['clients', 'ouvert'])
+export const loanChargeStatus = pgEnum('loan_charge_status', [
+  'none', 'scheduled', 'reminded', 'charged', 'failed', 'waived',
+])
+export const presenceProof = pgEnum('presence_proof', ['stay', 'qr', 'position'])
+
 // ─── Tables ────────────────────────────────────────────────────────────────
 
 export const communes = pgTable('communes', {
@@ -62,6 +72,11 @@ export const communes = pgTable('communes', {
   stripeConnectChargesEnabled: boolean('stripe_connect_charges_enabled').notNull().default(false),
   stripeConnectPayoutsEnabled: boolean('stripe_connect_payouts_enabled').notNull().default(false),
   stripeConnectOnboardedAt: timestamp('stripe_connect_onboarded_at', { withTimezone: true }),
+  // Libre-service (migration 0022) : qui peut emprunter, au bout de combien
+  // d'heures la caution est débitée, et ce que coûte un emprunt (0 = gratuit).
+  accessRegime: accessRegime('access_regime').notNull().default('clients'),
+  chargeDelayHours: smallint('charge_delay_hours').notNull().default(24),
+  loanFeeCents: integer('loan_fee_cents').notNull().default(0),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 })
@@ -83,6 +98,13 @@ export const users = pgTable('users', {
   lastActiveAt: timestamp('last_active_at', { withTimezone: true }),
   gdprDeleteRequestedAt: timestamp('gdpr_delete_requested_at', { withTimezone: true }),
   gdprDeletedAt: timestamp('gdpr_deleted_at', { withTimezone: true }),
+  // Carte enregistrée pour la caution du libre-service (migration 0022) :
+  // jamais le numéro, seulement de quoi l'afficher et de quoi débiter.
+  stripeCustomerId: varchar('stripe_customer_id', { length: 255 }),
+  stripePaymentMethodId: varchar('stripe_payment_method_id', { length: 255 }),
+  cardBrand: varchar('card_brand', { length: 20 }),
+  cardLast4: varchar('card_last4', { length: 4 }),
+  cardSavedAt: timestamp('card_saved_at', { withTimezone: true }),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 }, (t) => ({
@@ -118,6 +140,10 @@ export const distributors = pgTable('distributors', {
   installedAt: date('installed_at'),
   lastSeenAt: timestamp('last_seen_at', { withTimezone: true }),
   lockerCount: smallint('locker_count').notNull(),
+  // Imprimé dans le QR code de la borne (migration 0022) : prouve qu'on est
+  // devant la machine sans demander la position.
+  qrSecret: varchar('qr_secret', { length: 32 }).notNull()
+    .default(sql`replace(gen_random_uuid()::text, '-', '')`),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 }, (t) => ({
@@ -440,7 +466,10 @@ export const stays = pgTable('stays', {
 
 export const loans = pgTable('loans', {
   id: uuid('id').primaryKey().defaultRandom(),
-  stayId: uuid('stay_id').notNull().references(() => stays.id, { onDelete: 'restrict' }),
+  // Un prêt appartient à un séjour (régime « clients ») OU à un utilisateur
+  // (régime « ouvert ») — contrainte loans_holder_check, migration 0022.
+  stayId: uuid('stay_id').references(() => stays.id, { onDelete: 'restrict' }),
+  userId: uuid('user_id').references(() => users.id, { onDelete: 'restrict' }),
   distributorId: uuid('distributor_id').notNull().references(() => distributors.id, { onDelete: 'restrict' }),
   lockerId: uuid('locker_id').notNull().references(() => lockers.id, { onDelete: 'restrict' }),
   itemId: uuid('item_id').notNull().references(() => items.id, { onDelete: 'restrict' }),
@@ -449,10 +478,23 @@ export const loans = pgTable('loans', {
   returnLockerId: uuid('return_locker_id').references(() => lockers.id, { onDelete: 'set null' }),
   chargedAt: timestamp('charged_at', { withTimezone: true }),
   chargedByUserId: uuid('charged_by_user_id').references(() => users.id, { onDelete: 'set null' }),
+  // Libre-service (migration 0022). Caution et tarif sont figés à l'emprunt ;
+  // l'échéance et le statut pilotent le débit automatique.
+  presenceProof: presenceProof('presence_proof').notNull().default('stay'),
+  cautionCents: integer('caution_cents').notNull().default(0),
+  feeCents: integer('fee_cents').notNull().default(0),
+  feePaymentIntentId: varchar('fee_payment_intent_id', { length: 255 }),
+  chargeDueAt: timestamp('charge_due_at', { withTimezone: true }),
+  chargeStatus: loanChargeStatus('charge_status').notNull().default('none'),
+  chargePaymentIntentId: varchar('charge_payment_intent_id', { length: 255 }),
+  chargeError: text('charge_error'),
+  remindedAt: timestamp('reminded_at', { withTimezone: true }),
+  finalReminderAt: timestamp('final_reminder_at', { withTimezone: true }),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 }, (t) => ({
   byStay: index('idx_loans_stay').on(t.stayId),
+  byUser: index('idx_loans_user').on(t.userId),
   byBorrowed: index('idx_loans_borrowed').on(t.borrowedAt),
 }))
 
@@ -463,6 +505,7 @@ export const staysRelations = relations(stays, ({ one, many }) => ({
 
 export const loansRelations = relations(loans, ({ one }) => ({
   stay: one(stays, { fields: [loans.stayId], references: [stays.id] }),
+  user: one(users, { fields: [loans.userId], references: [users.id] }),
   distributor: one(distributors, { fields: [loans.distributorId], references: [distributors.id] }),
   locker: one(lockers, { fields: [loans.lockerId], references: [lockers.id] }),
   item: one(items, { fields: [loans.itemId], references: [items.id] }),

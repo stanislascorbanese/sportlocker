@@ -20,12 +20,15 @@ import { fileURLToPath } from 'node:url'
 
 import type { FastifyInstance } from 'fastify'
 
+import { seedUser, signSession } from '../helpers/seed.js'
+
 const HERE = dirname(fileURLToPath(import.meta.url))
 const REPO_ROOT = join(HERE, '..', '..', '..', '..')
 const SCHEMA_PATH = join(REPO_ROOT, 'database', 'schema.sql')
 const MIGRATIONS = [
   join(REPO_ROOT, 'database', 'migrations', '0001_fn_locker_is_available.sql'),
   join(REPO_ROOT, 'database', 'migrations', '0021_stays_and_loans.sql'),
+  join(REPO_ROOT, 'database', 'migrations', '0022_libre_service.sql'),
 ]
 
 let pgContainer: StartedPostgreSqlContainer | undefined
@@ -141,7 +144,7 @@ afterAll(async () => {
 })
 
 beforeEach(async () => {
-  await pgSql`TRUNCATE loans, stays, items, lockers, distributors, item_types, communes CASCADE`
+  await pgSql`TRUNCATE loans, stays, items, lockers, distributors, item_types, communes, users CASCADE`
 })
 
 // ─── GET /v1/kiosk/:serial ─────────────────────────────────────────────────
@@ -163,6 +166,30 @@ describe('GET /v1/kiosk/:serial', () => {
     const ballon = body.items.find((i: { itemTypeId: string }) => i.itemTypeId === foot)
     expect(ballon.available).toBe(2)
     expect(ballon.kind).toBe('ballon')
+  })
+
+  it('porte le régime, le tarif et le délai de l\'établissement, et la caution par article', async () => {
+    const communeId = await seedCommune()
+    const kiosk = await seedKiosk(communeId)
+    const l0 = await seedLocker(kiosk.id, 0)
+    const foot = await seedItemType('Ballon de football', 'ballon-foot')
+    await seedItemInLocker(foot, l0)
+    await pgSql`UPDATE item_types SET caution_cents = 2500 WHERE id = ${foot}`
+
+    // Le défaut d'un établissement : réservé à ses clients, sans tarif, 24 h.
+    let body = (await app.inject({ method: 'GET', url: `/v1/kiosk/${kiosk.serial}` })).json()
+    expect(body.regime).toBe('clients')
+    expect(body.feeCents).toBe(0)
+    expect(body.chargeDelayHours).toBe(24)
+    expect(body.items.find((i: { itemTypeId: string }) => i.itemTypeId === foot).cautionCents).toBe(2500)
+
+    // Passé en libre-service dans le dashboard : la borne le dit à l'app.
+    await pgSql`UPDATE communes SET access_regime = 'ouvert', loan_fee_cents = 300, charge_delay_hours = 48
+      WHERE id = ${communeId}`
+    body = (await app.inject({ method: 'GET', url: `/v1/kiosk/${kiosk.serial}` })).json()
+    expect(body.regime).toBe('ouvert')
+    expect(body.feeCents).toBe(300)
+    expect(body.chargeDelayHours).toBe(48)
   })
 
   it('renvoie les types épuisés avec available: 0 plutôt que de les cacher', async () => {
@@ -495,5 +522,283 @@ describe('retour — chemins d\'erreur', () => {
     } finally {
       ;(app as { mqttSubscriber?: unknown }).mqttSubscriber = vrai
     }
+  })
+})
+
+// ─── Libre-service (décisions du 15 et du 18/09) ───────────────────────────
+
+/** Un établissement « ouvert », une borne géolocalisée, un ballon à 25 € de caution. */
+async function setupLibreService(opts: { feeCents?: number; connect?: boolean; delayHours?: number } = {}) {
+  const communeId = await seedCommune()
+  await pgSql`UPDATE communes SET access_regime = 'ouvert',
+    loan_fee_cents = ${opts.feeCents ?? 0},
+    charge_delay_hours = ${opts.delayHours ?? 24},
+    stripe_connect_account_id = ${opts.connect ? 'acct_test' : null},
+    stripe_connect_charges_enabled = ${opts.connect ? true : false}
+    WHERE id = ${communeId}`
+  const kiosk = await seedKiosk(communeId)
+  await pgSql`UPDATE distributors SET latitude = 46.7900, longitude = -1.9550, qr_secret = 'secret-de-test-0001'
+    WHERE id = ${kiosk.id}`
+  const l0 = await seedLocker(kiosk.id, 0)
+  await seedLocker(kiosk.id, 1)
+  const foot = await seedItemType('Ballon de football', 'ballon-foot')
+  await pgSql`UPDATE item_types SET caution_cents = 2500 WHERE id = ${foot}`
+  await seedItemInLocker(foot, l0)
+  const user = await seedUser(pgSql, { displayName: 'Camille' })
+  const auth = { authorization: signSession(app, user.id) }
+  return { communeId, kiosk, foot, user, auth }
+}
+
+/** Enregistre une carte simulée sur le compte ; `last4` 0341 = carte refusée. */
+async function enregistrerCarte(auth: Record<string, string>, last4 = '4242') {
+  const demande = await app.inject({ method: 'POST', url: '/v1/kiosk/me/carte', headers: auth })
+  expect(demande.statusCode).toBe(200)
+  expect(demande.json().provider).toBe('simulate')
+  const conf = await app.inject({
+    method: 'POST',
+    url: '/v1/kiosk/me/carte/confirmer',
+    headers: auth,
+    payload: { setupIntentId: `seti_sim_${last4}_${Date.now()}` },
+  })
+  expect(conf.statusCode).toBe(200)
+  return conf.json() as { brand: string; last4: string }
+}
+
+const DEVANT = { latitude: 46.7901, longitude: -1.9551 }   // ~15 m
+const A_LA_PLAGE = { latitude: 46.7950, longitude: -1.9650 } // ~950 m
+
+describe('libre-service — le compte', () => {
+  it('401 account_required sans jeton, et le compte nu sans carte', async () => {
+    const { auth } = await setupLibreService()
+    expect((await app.inject({ method: 'GET', url: '/v1/kiosk/me' })).statusCode).toBe(401)
+
+    const me = await app.inject({ method: 'GET', url: '/v1/kiosk/me', headers: auth })
+    expect(me.statusCode).toBe(200)
+    expect(me.json()).toMatchObject({ displayName: 'Camille', carte: null, activeLoan: null })
+  })
+
+  it('enregistre une carte et la relit, marque et quatre derniers chiffres seulement', async () => {
+    const { auth, user } = await setupLibreService()
+    expect(await enregistrerCarte(auth)).toEqual({ brand: 'visa', last4: '4242' })
+
+    const me = await app.inject({ method: 'GET', url: '/v1/kiosk/me', headers: auth })
+    expect(me.json().carte).toEqual({ brand: 'visa', last4: '4242' })
+
+    const rows = await pgSql`SELECT stripe_payment_method_id, card_saved_at FROM users WHERE id = ${user.id}`
+    expect(rows[0]!.stripe_payment_method_id).toBe('pm_sim_4242')
+    expect(rows[0]!.card_saved_at).not.toBeNull()
+  })
+
+  it('402 card_not_saved si la confirmation ne correspond à rien', async () => {
+    const { auth } = await setupLibreService()
+    const conf = await app.inject({
+      method: 'POST', url: '/v1/kiosk/me/carte/confirmer', headers: auth,
+      payload: { setupIntentId: 'seti_inconnu' },
+    })
+    expect(conf.statusCode).toBe(402)
+    expect(conf.json()).toEqual({ error: 'card_not_saved' })
+  })
+})
+
+describe('libre-service — emprunter par compte', () => {
+  it("refuse sans compte, puis sans carte, puis sans preuve de présence, dans cet ordre", async () => {
+    const { kiosk, foot, auth } = await setupLibreService()
+    const url = `/v1/kiosk/${kiosk.serial}/loans`
+
+    const anonyme = await app.inject({ method: 'POST', url, payload: { itemTypeId: foot } })
+    expect(anonyme.statusCode).toBe(401)
+    expect(anonyme.json()).toEqual({ error: 'account_required' })
+
+    const sansCarte = await app.inject({ method: 'POST', url, headers: auth, payload: { itemTypeId: foot } })
+    expect(sansCarte.statusCode).toBe(402)
+    expect(sansCarte.json()).toEqual({ error: 'card_required' })
+
+    await enregistrerCarte(auth)
+    const sansPreuve = await app.inject({ method: 'POST', url, headers: auth, payload: { itemTypeId: foot } })
+    expect(sansPreuve.statusCode).toBe(403)
+    expect(sansPreuve.json()).toEqual({ error: 'presence_required' })
+
+    const loin = await app.inject({
+      method: 'POST', url, headers: auth,
+      payload: { itemTypeId: foot, preuve: { position: A_LA_PLAGE } },
+    })
+    expect(loin.statusCode).toBe(403)
+
+    const mauvaisQr = await app.inject({
+      method: 'POST', url, headers: auth,
+      payload: { itemTypeId: foot, preuve: { qrSecret: 'pas-le-bon-secret' } },
+    })
+    expect(mauvaisQr.statusCode).toBe(403)
+  })
+
+  it("403 regime_clients quand l'établissement réserve ses bornes à ses clients", async () => {
+    const { kiosk, foot, auth, communeId } = await setupLibreService()
+    await pgSql`UPDATE communes SET access_regime = 'clients' WHERE id = ${communeId}`
+    await enregistrerCarte(auth)
+    const res = await app.inject({
+      method: 'POST', url: `/v1/kiosk/${kiosk.serial}/loans`, headers: auth,
+      payload: { itemTypeId: foot, preuve: { qrSecret: 'secret-de-test-0001' } },
+    })
+    expect(res.statusCode).toBe(403)
+    expect(res.json()).toEqual({ error: 'regime_clients' })
+  })
+
+  it('emprunte avec le secret du QR : caution figée, échéance posée, rendu = caution levée', async () => {
+    const { kiosk, foot, auth, user } = await setupLibreService({ delayHours: 48 })
+    await enregistrerCarte(auth)
+
+    const avant = Date.now()
+    const res = await app.inject({
+      method: 'POST', url: `/v1/kiosk/${kiosk.serial}/loans`, headers: auth,
+      payload: { itemTypeId: foot, preuve: { qrSecret: 'secret-de-test-0001' } },
+    })
+    expect(res.statusCode).toBe(200)
+    const loan = res.json()
+    expect(loan.itemLabel).toBe('Ballon de football')
+
+    const rows = await pgSql`SELECT user_id, stay_id, presence_proof, caution_cents, fee_cents, charge_status, charge_due_at
+      FROM loans WHERE id = ${loan.id}`
+    expect(rows[0]).toMatchObject({
+      user_id: user.id, stay_id: null, presence_proof: 'qr', caution_cents: 2500, fee_cents: 0, charge_status: 'scheduled',
+    })
+    const due = new Date(rows[0]!.charge_due_at as string).getTime()
+    expect(due).toBeGreaterThanOrEqual(avant + 48 * 3_600_000 - 5_000)
+    expect(due).toBeLessThanOrEqual(Date.now() + 48 * 3_600_000 + 5_000)
+
+    // Le compte voit son emprunt en cours.
+    const me = await app.inject({ method: 'GET', url: '/v1/kiosk/me', headers: auth })
+    expect(me.json().activeLoan.id).toBe(loan.id)
+
+    // Un seul article dehors par compte.
+    const second = await app.inject({
+      method: 'POST', url: `/v1/kiosk/${kiosk.serial}/loans`, headers: auth,
+      payload: { itemTypeId: foot, preuve: { qrSecret: 'secret-de-test-0001' } },
+    })
+    expect(second.statusCode).toBe(409)
+    expect(second.json()).toEqual({ error: 'loan_already_active' })
+
+    const ret = await app.inject({ method: 'POST', url: `/v1/kiosk/loans/${loan.id}/return` })
+    expect(ret.statusCode).toBe(200)
+    const apres = await pgSql`SELECT charge_status, returned_at FROM loans WHERE id = ${loan.id}`
+    expect(apres[0]!.charge_status).toBe('waived')
+    expect(apres[0]!.returned_at).not.toBeNull()
+  })
+
+  it('emprunte avec une position à moins de 150 m', async () => {
+    const { kiosk, foot, auth } = await setupLibreService()
+    await enregistrerCarte(auth)
+    const res = await app.inject({
+      method: 'POST', url: `/v1/kiosk/${kiosk.serial}/loans`, headers: auth,
+      payload: { itemTypeId: foot, preuve: { position: { ...DEVANT, precision: 20 } } },
+    })
+    expect(res.statusCode).toBe(200)
+    const rows = await pgSql`SELECT presence_proof FROM loans WHERE id = ${res.json().id}`
+    expect(rows[0]!.presence_proof).toBe('position')
+  })
+
+  it("encaisse le tarif avant d'ouvrir, et n'ouvre rien si la carte refuse", async () => {
+    const { kiosk, foot, auth } = await setupLibreService({ feeCents: 300, connect: true })
+    await enregistrerCarte(auth, '0341') // la carte refusée
+    const refus = await app.inject({
+      method: 'POST', url: `/v1/kiosk/${kiosk.serial}/loans`, headers: auth,
+      payload: { itemTypeId: foot, preuve: { qrSecret: 'secret-de-test-0001' } },
+    })
+    expect(refus.statusCode).toBe(402)
+    expect(refus.json()).toEqual({ error: 'payment_failed' })
+    expect((await pgSql`SELECT count(*)::int AS n FROM loans`)[0]!.n).toBe(0)
+
+    await enregistrerCarte(auth, '4242')
+    const ok = await app.inject({
+      method: 'POST', url: `/v1/kiosk/${kiosk.serial}/loans`, headers: auth,
+      payload: { itemTypeId: foot, preuve: { qrSecret: 'secret-de-test-0001' } },
+    })
+    expect(ok.statusCode).toBe(200)
+    const rows = await pgSql`SELECT fee_cents, fee_payment_intent_id FROM loans WHERE id = ${ok.json().id}`
+    expect(rows[0]!.fee_cents).toBe(300)
+    expect(String(rows[0]!.fee_payment_intent_id)).toMatch(/^pi_sim_/)
+  })
+
+  it("503 payment_unavailable : un tarif fixé mais aucun compte Stripe Connect pour l'encaisser", async () => {
+    const { kiosk, foot, auth } = await setupLibreService({ feeCents: 300, connect: false })
+    await enregistrerCarte(auth)
+    const res = await app.inject({
+      method: 'POST', url: `/v1/kiosk/${kiosk.serial}/loans`, headers: auth,
+      payload: { itemTypeId: foot, preuve: { qrSecret: 'secret-de-test-0001' } },
+    })
+    expect(res.statusCode).toBe(503)
+    expect(res.json()).toEqual({ error: 'payment_unavailable' })
+  })
+})
+
+describe('libre-service — la caution dans le temps', () => {
+  async function pretParCompte(last4 = '4242') {
+    const ctx = await setupLibreService({ delayHours: 24 })
+    await enregistrerCarte(ctx.auth, last4)
+    const res = await app.inject({
+      method: 'POST', url: `/v1/kiosk/${ctx.kiosk.serial}/loans`, headers: ctx.auth,
+      payload: { itemTypeId: ctx.foot, preuve: { qrSecret: 'secret-de-test-0001' } },
+    })
+    expect(res.statusCode).toBe(200)
+    return { ...ctx, loanId: res.json().id as string }
+  }
+
+  const H = 3_600_000
+  async function dater(loanId: string, borrowedAgoH: number, delayH = 24) {
+    const borrowed = new Date(Date.now() - borrowedAgoH * H)
+    const due = new Date(borrowed.getTime() + delayH * H)
+    await pgSql`UPDATE loans SET borrowed_at = ${borrowed}, charge_due_at = ${due} WHERE id = ${loanId}`
+  }
+
+  it("rappelle à mi-chemin, une dernière fois une heure avant, puis débite à l'échéance", async () => {
+    const { loanId } = await pretParCompte()
+    const { runCautionDebits } = await import('../../src/queues/caution-debits.js')
+    const log = app.log
+
+    // 2 h après l'emprunt sur 24 : rien.
+    await dater(loanId, 2)
+    expect(await runCautionDebits(log)).toMatchObject({ rappels: 0, derniersRappels: 0, debites: 0 })
+
+    // 13 h : mi-chemin passé → premier rappel, une seule fois.
+    await dater(loanId, 13)
+    expect(await runCautionDebits(log)).toMatchObject({ rappels: 1 })
+    expect(await runCautionDebits(log)).toMatchObject({ rappels: 0, derniersRappels: 0 })
+    let row = (await pgSql`SELECT charge_status, reminded_at, final_reminder_at FROM loans WHERE id = ${loanId}`)[0]!
+    expect(row.charge_status).toBe('reminded')
+    expect(row.reminded_at).not.toBeNull()
+    expect(row.final_reminder_at).toBeNull()
+
+    // 23 h 30 : dernier rappel, une seule fois.
+    await dater(loanId, 23.5)
+    expect(await runCautionDebits(log)).toMatchObject({ derniersRappels: 1, debites: 0 })
+    expect(await runCautionDebits(log)).toMatchObject({ derniersRappels: 0, debites: 0 })
+
+    // 25 h : échéance passée → débit, une seule fois.
+    await dater(loanId, 25)
+    expect(await runCautionDebits(log)).toMatchObject({ debites: 1, refuses: 0 })
+    expect(await runCautionDebits(log)).toMatchObject({ debites: 0, refuses: 0 })
+    row = (await pgSql`SELECT charge_status, charge_payment_intent_id, charged_at FROM loans WHERE id = ${loanId}`)[0]!
+    expect(row.charge_status).toBe('charged')
+    expect(String(row.charge_payment_intent_id)).toMatch(/^pi_sim_/)
+    expect(row.charged_at).not.toBeNull()
+  })
+
+  it('marque le débit refusé sans le retenter en boucle', async () => {
+    const { loanId } = await pretParCompte('0341')
+    const { runCautionDebits } = await import('../../src/queues/caution-debits.js')
+    await dater(loanId, 25)
+    expect(await runCautionDebits(app.log)).toMatchObject({ debites: 0, refuses: 1 })
+    expect(await runCautionDebits(app.log)).toMatchObject({ debites: 0, refuses: 0 })
+    const row = (await pgSql`SELECT charge_status, charge_error FROM loans WHERE id = ${loanId}`)[0]!
+    expect(row.charge_status).toBe('failed')
+    expect(String(row.charge_error)).toContain('card_declined')
+  })
+
+  it("ne touche pas à un article rendu, même l'échéance passée", async () => {
+    const { loanId } = await pretParCompte()
+    const { runCautionDebits } = await import('../../src/queues/caution-debits.js')
+    await dater(loanId, 25)
+    await app.inject({ method: 'POST', url: `/v1/kiosk/loans/${loanId}/return` })
+    expect(await runCautionDebits(app.log)).toMatchObject({ rappels: 0, derniersRappels: 0, debites: 0, refuses: 0 })
+    expect((await pgSql`SELECT charge_status FROM loans WHERE id = ${loanId}`)[0]!.charge_status).toBe('waived')
   })
 })

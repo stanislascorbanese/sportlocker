@@ -1,23 +1,26 @@
 'use client'
 
-import type { Route } from 'next'
-import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
-import { TopBar, Note } from '@/components/Chrome'
+import { CarteBornes } from '@/components/CarteBornes'
+import { Note, TopBar } from '@/components/Chrome'
+import { RechercheBornes } from '@/components/RechercheBornes'
 import { useLang } from '@/lib/i18n'
+import { usePosition } from '@/lib/position'
 import { getLoanId } from '@/lib/session'
+import { useBornes } from '@/lib/use-bornes'
 
 /**
- * Écran de secours.
+ * L'accueil : ou sont les bornes, avant toute identification.
  *
- * Le chemin normal est le QR code de la borne, qui mène directement à
- * /b/<serial>. On n'arrive ici que si le QR est illisible ou décollé — d'où le
- * champ de saisie du code, imprimé en gros sous le QR sur chaque borne.
+ * Le chemin le plus court reste le QR code colle sur la borne, qui mene droit
+ * a /b/<code>. On arrive ici quand on n'a pas de borne sous les yeux — ou pas
+ * encore : la recherche classe les bornes par distance des qu'on sait ou est
+ * la personne, et la carte en dessous montre le reste.
  */
 export default function Home() {
-  const router = useRouter()
   const { t } = useLang()
-  const [code, setCode] = useState('')
+  const { bornes, etat: etatBornes } = useBornes()
+  const { position, etat: etatPosition, demander } = usePosition()
   const [loanId, setLoanId] = useState<string | null>(null)
 
   useEffect(() => {
@@ -28,52 +31,11 @@ export default function Home() {
     <main className="screen">
       <TopBar />
 
-      <div className="flex flex-1 flex-col justify-center gap-8">
+      <div className="flex flex-1 flex-col gap-6">
         <div>
-          <h1 className="font-display text-display-md font-bold leading-tight">
-            {t.home.title}
-            <br />
-            {t.home.titleAccent}
-          </h1>
-          <p className="mt-3 text-ink-muted">{t.home.hint}</p>
+          <h1 className="font-display text-display-md font-bold leading-tight">{t.home.title}</h1>
+          <p className="mt-2 text-ink-muted">{t.home.hint}</p>
         </div>
-
-        <form
-          onSubmit={(event) => {
-            event.preventDefault()
-            const clean = code.trim().toUpperCase()
-            // `typedRoutes` ne sait pas typer une route construite à l'exécution :
-            // le segment dynamique est validé côté serveur, pas ici.
-            if (clean) router.push(`/b/${encodeURIComponent(clean)}` as Route)
-          }}
-          className="flex flex-col gap-4"
-        >
-          <div>
-            <label htmlFor="serial" className="label">
-              {t.home.fieldLabel}
-            </label>
-            <input
-              id="serial"
-              name="serial"
-              value={code}
-              onChange={(event) => setCode(event.target.value)}
-              className="field font-semibold uppercase tracking-widest"
-              placeholder="SL-001"
-              autoCapitalize="characters"
-              autoCorrect="off"
-              spellCheck={false}
-              enterKeyHint="go"
-            />
-          </div>
-          <button type="submit" className="btn-primary" disabled={!code.trim()}>
-            {t.home.submit}
-          </button>
-        </form>
-
-        {/* Deuxième porte d'entrée : pour qui n'a ni QR ni code sous les yeux. */}
-        <a href="/carte" className="text-center font-semibold text-brand underline">
-          {t.carte.title}
-        </a>
 
         {loanId ? (
           <Note>
@@ -83,6 +45,21 @@ export default function Home() {
             </a>
           </Note>
         ) : null}
+
+        <RechercheBornes
+          bornes={bornes}
+          etatBornes={etatBornes}
+          position={position}
+          etatPosition={etatPosition}
+          onPremierGeste={demander}
+        />
+
+        <section aria-label={t.carte.title} className="flex flex-col gap-2">
+          <p className="text-meta font-semibold uppercase tracking-wide text-ink-muted">
+            {t.carte.title}
+          </p>
+          <CarteBornes bornes={bornes} />
+        </section>
       </div>
     </main>
   )

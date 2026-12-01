@@ -25,6 +25,10 @@ type CommunesKey =
   | 'fieldPopulation'
   | 'fieldsetContract' | 'fieldStart' | 'fieldEnd' | 'fieldMonthlyFee'
   | 'fieldsetContact' | 'fieldEmail' | 'fieldPhone'
+  // Libre-service
+  | 'fieldsetAccess' | 'fieldsetAccessHint'
+  | 'regimeClients' | 'regimeClientsHint' | 'regimeOuvert' | 'regimeOuvertHint'
+  | 'fieldChargeDelay' | 'fieldChargeDelayHint' | 'fieldLoanFee' | 'fieldLoanFeeHint'
   | 'createCommune' | 'saveCommune'
 
 const STRINGS: Record<Lang, Record<CommunesKey, string>> = {
@@ -86,6 +90,16 @@ const STRINGS: Record<Lang, Record<CommunesKey, string>> = {
     fieldsetContact:            'Contact',
     fieldEmail:                 'Email',
     fieldPhone:                 'Téléphone',
+    fieldsetAccess:             'Accès des vacanciers',
+    fieldsetAccessHint:         'Qui peut emprunter sur vos bornes. Ouvrir engage une empreinte de carte bancaire prise par SportLocker.',
+    regimeClients:              'Réservé à mes clients',
+    regimeClientsHint:          'Numéro de séjour et nom de famille. La caution que vous détenez déjà garantit le retour.',
+    regimeOuvert:               'Ouvert à tous',
+    regimeOuvertHint:           'Compte et carte enregistrée. SportLocker débite la caution de l\'article si rien ne revient.',
+    fieldChargeDelay:           'Délai avant débit de la caution (heures)',
+    fieldChargeDelayHint:       'De 1 à 168 h. Un rappel part à mi-chemin, puis juste avant le débit.',
+    fieldLoanFee:               'Tarif d\'un emprunt (€)',
+    fieldLoanFeeHint:           '0 = gratuit. Encaissé sur votre compte Stripe Connect à chaque emprunt en libre-service.',
     createCommune:              'Créer la commune',
     saveCommune:                'Enregistrer',
   },
@@ -147,6 +161,16 @@ const STRINGS: Record<Lang, Record<CommunesKey, string>> = {
     fieldsetContact:            'Contact',
     fieldEmail:                 'Email',
     fieldPhone:                 'Phone',
+    fieldsetAccess:             'Guest access',
+    fieldsetAccessHint:         'Who can borrow from your stations. Opening up means SportLocker takes a card imprint.',
+    regimeClients:              'My guests only',
+    regimeClientsHint:          'Stay number and last name. The deposit you already hold guarantees the return.',
+    regimeOuvert:               'Open to everyone',
+    regimeOuvertHint:           'Account and saved card. SportLocker charges the item deposit if nothing comes back.',
+    fieldChargeDelay:           'Delay before the deposit is charged (hours)',
+    fieldChargeDelayHint:       '1 to 168 h. A reminder goes out halfway, then right before the charge.',
+    fieldLoanFee:               'Price of a loan (€)',
+    fieldLoanFeeHint:           '0 = free. Collected on your Stripe Connect account for each self-service loan.',
     createCommune:              'Create commune',
     saveCommune:                'Save',
   },

@@ -1,15 +1,20 @@
 'use client'
 
+import type { Route } from 'next'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { ArrowRight, RotateCcw } from 'lucide-react'
+import { ArrowRight, CreditCard, KeyRound, RotateCcw, UserRound } from 'lucide-react'
+import { CarteBancaire } from '@/components/CarteBancaire'
 import { Note, Spinner, StockPill, TopBar } from '@/components/Chrome'
 import { ItemGlyph } from '@/components/ItemGlyph'
 import { LockerReveal } from '@/components/LockerReveal'
 import { api } from '@/lib/api'
-import { type AvailableItem, type Kiosk, type Loan } from '@/lib/contract'
+import { formaterEuros } from '@/lib/argent'
+import { retenirRetour, useCompte } from '@/lib/compte'
+import { ApiError, type AvailableItem, type Compte, type Kiosk, type Loan, type PreuvePresence } from '@/lib/contract'
 import { useLang } from '@/lib/i18n'
-import { getStay, saveLoanId, saveStay } from '@/lib/session'
+import { forgetSessionToken, getQrSecret, getStay, saveLoanId, saveQrSecret, saveStay } from '@/lib/session'
 import { cn } from '@/lib/cn'
 
 /**
@@ -24,17 +29,39 @@ import { cn } from '@/lib/cn'
  * throw resterait dans la langue précédente.
  */
 
-type Step = 'loading' | 'identify' | 'choose' | 'opening' | 'opened' | 'blocked' | 'dead'
+type Step =
+  | 'loading' | 'identify' | 'choose' | 'opening' | 'opened' | 'blocked' | 'dead'
+  // Libre-service (régime « ouvert ») : l'explication, puis la carte si elle manque.
+  | 'explication' | 'carte'
 
-export function BorneFlow({ serial }: { serial: string }) {
-  const { t, itemLabel, errorText } = useLang()
+/**
+ * Qui emprunte : un client avec son numéro de séjour, ou n'importe qui avec
+ * son compte. Sous le régime « clients » il n'y a que le premier ; sous le
+ * régime « ouvert », les deux — le client de l'établissement garde sa porte.
+ */
+type Mode = 'sejour' | 'compte'
+
+export function BorneFlow({ serial, qrSecret }: { serial: string; qrSecret: string | null }) {
+  const { t, lang, itemLabel, errorText } = useLang()
+  const router = useRouter()
+  const { etat: etatCompte } = useCompte()
 
   const [step, setStep] = useState<Step>('loading')
+  const [mode, setMode] = useState<Mode>('sejour')
   const [kiosk, setKiosk] = useState<Kiosk | null>(null)
+  const [compte, setCompte] = useState<Compte | null>(null)
   const [stayId, setStayId] = useState<string | null>(null)
   const [guestName, setGuestName] = useState('')
   const [loan, setLoan] = useState<Loan | null>(null)
   const [failure, setFailure] = useState<unknown>(null)
+  const [attente, setAttente] = useState<string | null>(null)
+  const [sessionExpiree, setSessionExpiree] = useState(false)
+
+  // Le secret lu dans le QR vaut pour l'emprunt qui suit sur cette borne :
+  // c'est la preuve qu'on est devant, sans demander la position.
+  useEffect(() => {
+    if (qrSecret) saveQrSecret(serial, qrSecret)
+  }, [serial, qrSecret])
 
   const [stayRef, setStayRef] = useState('')
   const [lastName, setLastName] = useState('')
@@ -72,7 +99,10 @@ export function BorneFlow({ serial }: { serial: string }) {
           setStayRef(remembered.stayRef)
           setLastName(remembered.lastName)
         }
-        setStep('identify')
+        // Ouvert à tous : on explique d'abord ce qui engage (compte, carte,
+        // caution) — décision n°2 du 15/09. Réservé aux clients : le séjour,
+        // comme avant.
+        setStep(data.regime === 'ouvert' ? 'explication' : 'identify')
       })
       .catch((err: unknown) => {
         if (cancelled) return
@@ -111,22 +141,96 @@ export function BorneFlow({ serial }: { serial: string }) {
     [serial, stayRef, lastName],
   )
 
+  /**
+   * Libre-service : après l'explication. Pas de compte → la page de connexion,
+   * qui ramène ici. Un compte → sa carte s'il en manque une, sinon le choix.
+   */
+  const continuerEnCompte = useCallback(async () => {
+    setFailure(null)
+    setSessionExpiree(false)
+    setMode('compte')
+    if (etatCompte !== 'connecte') {
+      const retour = `/b/${encodeURIComponent(serial)}`
+      retenirRetour(retour)
+      router.push(`/login?retour=${encodeURIComponent(retour)}` as Route)
+      return
+    }
+    setBusy(true)
+    try {
+      const c = await api.getCompte()
+      setCompte(c)
+      if (c.activeLoan) {
+        setLoan(c.activeLoan)
+        saveLoanId(c.activeLoan.id)
+        setStep('blocked')
+      } else {
+        setStep(c.carte ? 'choose' : 'carte')
+      }
+    } catch (err) {
+      if (err instanceof ApiError && err.code === 'account_required') {
+        // Jeton de session périmé (7 jours) : on l'oublie, et on le dit.
+        forgetSessionToken()
+        setSessionExpiree(true)
+      } else {
+        setFailure(err)
+      }
+    } finally {
+      setBusy(false)
+    }
+  }, [etatCompte, router, serial])
+
+  /**
+   * La preuve qu'on est devant la borne, pour un emprunt par compte : le
+   * secret du QR scanné, ou à défaut la position du téléphone. Sans l'un ni
+   * l'autre, l'API refuse — et l'écran dit de scanner le QR.
+   */
+  const preuveDePresence = useCallback(async (): Promise<PreuvePresence> => {
+    const secret = getQrSecret(serial)
+    if (secret) return { qrSecret: secret }
+    if (typeof navigator === 'undefined' || !('geolocation' in navigator)) {
+      throw new ApiError('', 'presence_required')
+    }
+    setAttente(t.presence.demande)
+    try {
+      const p = await new Promise<GeolocationPosition>((resolve, reject) =>
+        navigator.geolocation.getCurrentPosition(resolve, reject, {
+          enableHighAccuracy: true,
+          timeout: 15_000,
+          maximumAge: 0,
+        }),
+      )
+      return {
+        position: { latitude: p.coords.latitude, longitude: p.coords.longitude, precision: p.coords.accuracy },
+      }
+    } catch {
+      throw new ApiError(t.presence.refus, 'presence_required')
+    } finally {
+      setAttente(null)
+    }
+  }, [serial, t])
+
   const borrow = useCallback(
     async (item: AvailableItem) => {
-      if (!stayId) return
+      if (mode === 'sejour' && !stayId) return
       setStep('opening')
       setFailure(null)
       try {
-        const created = await api.borrow(serial, stayId, item.itemTypeId)
+        const created = mode === 'compte'
+          ? await api.borrowAsUser(serial, item.itemTypeId, await preuveDePresence())
+          : await api.borrow(serial, stayId!, item.itemTypeId)
         setLoan(created)
         saveLoanId(created.id)
         setStep('opened')
       } catch (err) {
+        if (err instanceof ApiError && err.code === 'card_required') {
+          setStep('carte')
+          return
+        }
         setFailure(err)
         setStep('choose')
       }
     },
-    [serial, stayId],
+    [mode, serial, stayId, preuveDePresence],
   )
 
   /* Le total en rayon, affiché sous le titre du choix : il dit d'un coup d'œil
@@ -163,6 +267,54 @@ export function BorneFlow({ serial }: { serial: string }) {
   return (
     <main className="screen">
       <TopBar siteName={kiosk?.siteName} />
+
+      {step === 'explication' && kiosk ? (
+        <div className="flex flex-1 flex-col justify-center gap-6">
+          <div>
+            <h1 className="font-display text-display-md font-bold leading-tight">{t.libre.title}</h1>
+            <p className="mt-3 text-ink-muted">{t.libre.hint}</p>
+          </div>
+
+          <ol className="flex flex-col gap-3">
+            <Etape icone={<UserRound size={20} aria-hidden />}>{t.libre.etapeCompte}</Etape>
+            <Etape icone={<CreditCard size={20} aria-hidden />}>
+              {t.libre.etapeCarte(kiosk.chargeDelayHours)}
+              {' '}
+              {cautionsDe(kiosk, (c) => t.libre.etapeCaution(formaterEuros(c.min, lang), formaterEuros(c.max, lang)))}
+            </Etape>
+            <Etape icone={<KeyRound size={20} aria-hidden />}>
+              {kiosk.feeCents > 0 ? t.libre.tarifPayant(formaterEuros(kiosk.feeCents, lang)) : t.libre.tarifGratuit}
+            </Etape>
+          </ol>
+
+          {sessionExpiree ? <Note tone="error">{t.libre.sessionExpiree}</Note> : null}
+          {error ? <Note tone="error">{error}</Note> : null}
+
+          <button type="button" className="btn-primary" disabled={busy} onClick={() => void continuerEnCompte()}>
+            {busy ? t.identify.submitBusy : t.libre.continuer}
+            {busy ? null : <ArrowRight size={20} aria-hidden />}
+          </button>
+          <button
+            type="button"
+            className="btn-secondary"
+            disabled={busy}
+            onClick={() => { setMode('sejour'); setFailure(null); setStep('identify') }}
+          >
+            {t.libre.sejour}
+          </button>
+        </div>
+      ) : null}
+
+      {step === 'carte' && kiosk ? (
+        <CarteBancaire
+          chargeDelayHours={kiosk.chargeDelayHours}
+          onEnregistree={(carte) => {
+            setCompte((c) => (c ? { ...c, carte } : c))
+            setFailure(null)
+            setStep('choose')
+          }}
+        />
+      ) : null}
 
       {step === 'identify' ? (
         <div className="flex flex-1 flex-col justify-center gap-8">
@@ -237,9 +389,14 @@ export function BorneFlow({ serial }: { serial: string }) {
               <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
                 {guestName ? (
                   <p className="text-ink-muted">{t.choose.greeting(guestName)}</p>
+                ) : mode === 'compte' && compte?.displayName ? (
+                  <p className="text-ink-muted">{t.choose.greeting(compte.displayName)}</p>
                 ) : null}
                 <StockPill count={inStock} label={t.choose.stock(inStock)} />
               </div>
+              {mode === 'compte' && kiosk.feeCents > 0 ? (
+                <p className="mt-2 text-meta text-ink-muted">{t.choose.tarif(formaterEuros(kiosk.feeCents, lang))}</p>
+              ) : null}
             </div>
           ) : null}
 
@@ -299,6 +456,11 @@ export function BorneFlow({ serial }: { serial: string }) {
                       count={item.available}
                       label={out ? t.choose.soldOut : t.choose.available(item.available)}
                     />
+                    {mode === 'compte' && item.cautionCents > 0 ? (
+                      <span className="text-meta text-ink-muted">
+                        {t.choose.caution(formaterEuros(item.cautionCents, lang))}
+                      </span>
+                    ) : null}
                   </button>
                 </li>
               )
@@ -314,7 +476,7 @@ export function BorneFlow({ serial }: { serial: string }) {
 
       {step === 'opening' ? (
         <div className="flex flex-1 flex-col justify-center">
-          <Spinner label={t.kiosk.opening} />
+          <Spinner label={attente ?? t.kiosk.opening} />
         </div>
       ) : null}
 
@@ -348,4 +510,24 @@ export function BorneFlow({ serial }: { serial: string }) {
       ) : null}
     </main>
   )
+}
+
+/** Une ligne de l'écran d'explication : un pictogramme, une phrase. */
+function Etape({ icone, children }: { icone: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <li className="flex items-start gap-3 rounded-card border border-line bg-surface px-4 py-3">
+      <span className="mt-0.5 shrink-0 text-brand">{icone}</span>
+      <span className="text-[0.9375rem] leading-relaxed">{children}</span>
+    </li>
+  )
+}
+
+/** L'étendue des cautions de la borne, ou rien si tout est à 0. */
+function cautionsDe(kiosk: Kiosk, rendre: (c: { min: number; max: number }) => string): string | null {
+  // Ce qu'on peut emprunter ici, pas tout le catalogue : un type absent de
+  // la borne n'engage aucune caution.
+  const presents = kiosk.items.filter((i) => i.available > 0)
+  const montants = (presents.length > 0 ? presents : kiosk.items).map((i) => i.cautionCents).filter((c) => c > 0)
+  if (montants.length === 0) return null
+  return rendre({ min: Math.min(...montants), max: Math.max(...montants) })
 }

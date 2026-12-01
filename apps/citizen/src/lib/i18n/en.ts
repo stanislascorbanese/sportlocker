@@ -14,13 +14,21 @@ export const en: Copy = {
   themeToDark: 'Switch to dark theme',
 
   home: {
-    title: 'What is the code',
-    titleAccent: 'on the station?',
-    hint: 'It is printed under the QR code, at the top of the station. It looks like SL-001.',
-    fieldLabel: 'Station code',
-    submit: 'Continue',
+    title: 'Find a station',
+    hint: 'Search by name, by place, or by the code printed under the QR code at the top of the station.',
     hasLoan: 'You have an item on loan.',
     hasLoanLink: 'Return it',
+  },
+
+  recherche: {
+    label: 'Station name, place or code',
+    placeholder: 'E.g. St-Jean, Places Dorées, SL-001',
+    plusProches: 'Closest to you',
+    toutes: 'All stations',
+    localisation: 'Finding your position…',
+    aucune: (requete) => `No station matches “${requete}”.`,
+    ouvrirCode: (code) => `Open the station with code ${code}`,
+    sansPosition: 'location unknown',
   },
 
   kiosk: {
@@ -55,7 +63,58 @@ export const en: Copy = {
     emptyTitle: 'The station is empty',
     emptyHint: 'Everything is out right now. Gear comes back through the day — try again a little later, or ask at reception.',
     emptyAgain: 'Check again',
+    caution: (montant) => `deposit ${montant}`,
+    tarif: (montant) => `${montant} per loan, paid with your saved card.`,
     footer: 'One item at a time. Bring it back when you are done — someone else may be waiting.',
+  },
+
+  connexion: {
+    title: 'Sign in',
+    hint: 'An account is there to return what you borrowed — and to charge you if it does not come back. Nothing else.',
+    google: 'Continue with Google',
+    email: 'Get a sign-in link by email',
+    emailLabel: 'Your email address',
+    emailSubmit: 'Send the link',
+    emailBusy: 'Sending…',
+    emailSent: (email) => `A sign-in link is on its way to ${email}. Open it on this phone.`,
+    emailMissing: 'This link was opened on another device. Request a new link from this one.',
+    back: 'Back',
+    busy: 'Signing in…',
+    nonConfigure: 'Sign-in is not available on this installation. Use your stay number, or tell the front desk.',
+    terms: 'By continuing you accept the SportLocker terms of use.',
+  },
+
+  libre: {
+    title: 'Borrow here, without being a guest',
+    hint: 'This station is open to everyone. Here is how it works.',
+    etapeCompte: 'You sign in, with Google or a link sent by email.',
+    etapeCarte: (heures) =>
+      `You save a bank card, once. It is only charged if the item is not returned within ${heures} h.`,
+    etapeCaution: (min, max) => (min === max ? `Deposit: ${min} per item.` : `Deposit: from ${min} to ${max} depending on the item.`),
+    tarifGratuit: 'Borrowing is free.',
+    tarifPayant: (prix) => `A loan costs ${prix}, paid with the saved card.`,
+    continuer: 'Continue',
+    sejour: 'I am a guest: I have a stay number',
+    connecte: 'Signed in',
+    changerCompte: 'Switch account',
+    sessionExpiree: 'Your session has expired. Sign in again to continue.',
+  },
+
+  carteBancaire: {
+    title: 'Your bank card',
+    hint: (heures) =>
+      `It acts as a deposit, once for all your loans. Nothing is held on your account: it is only charged if an item is not returned within ${heures} h.`,
+    submit: 'Save the card',
+    busy: 'Checking…',
+    simulee: 'Save a test card',
+    simuleeHint: 'Demo installation: no bank is called.',
+    enregistree: (last4) => `Card saved: •••• ${last4}`,
+    nonConfigure: 'Payments are not available on this installation. Tell the front desk.',
+  },
+
+  presence: {
+    demande: 'Checking that you are at the station…',
+    refus: 'Without your location, scan the QR code on the station to continue.',
   },
 
   opened: {
@@ -134,6 +193,13 @@ export const en: Copy = {
     loan_not_found: 'This loan is already closed.',
     locker_stuck: 'The locker did not respond. Tell reception and we will sort it out.',
     no_free_locker: 'Every locker is full. Please tell reception.',
+    account_required: 'Sign in to borrow from this station.',
+    regime_clients: 'This station is reserved for the establishment’s guests: use your stay number.',
+    card_required: 'Save a bank card to borrow. It is only charged if the item is not returned.',
+    card_not_saved: 'The card could not be saved. Try again, or use another card.',
+    presence_required: 'Get closer to the station, or scan the QR code on it.',
+    payment_failed: 'Your bank declined the payment for this loan. Nothing was charged.',
+    payment_unavailable: 'This station cannot take payments right now. Tell the front desk.',
     network: 'No connection. Move closer to the station and try again.',
     bad_response: 'The station gave an unexpected answer. Please tell reception.',
   },

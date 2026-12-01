@@ -4,11 +4,15 @@ import { SITE } from '@/data/site'
 
 // Les CGU de mai 2026 décrivaient le parcours d'un « citoyen » avec compte,
 // paiement Stripe et caution préautorisée de 30 à 150 €. Ce parcours a été
-// abandonné en septembre 2026 : le vacancier s'identifie avec son numéro de
-// séjour, ne crée pas de compte et ne saisit aucune carte bancaire.
+// abandonné en septembre 2026 au profit de deux régimes, au choix de chaque
+// établissement : réservé à ses clients (numéro de séjour, ni compte ni carte
+// bancaire), ou ouvert à tous (compte, carte enregistrée en caution, débitée
+// seulement si l'article n'est pas rendu dans le délai de l'établissement).
 //
-// Les CGU du nouveau parcours seront rédigées quand ce parcours sera figé par
-// le premier pilote. En attendant, cette page dit ce qui est vrai.
+// Les CGU de ces deux parcours seront rédigées — et relues par un juriste,
+// c'est un préalable à l'ouverture d'un premier établissement « à tous » —
+// quand le premier pilote les aura figés. En attendant, cette page dit ce
+// qui est vrai.
 ---
 
 <Base

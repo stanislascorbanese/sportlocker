@@ -279,10 +279,15 @@ export const Commune = z.object({
   monthlyFeeCents: z.number().int().nonnegative(),
   contactEmail: z.string().nullable(),
   contactPhone: z.string().nullable(),
+  // Libre-service : qui peut emprunter, délai de débit de la caution, tarif.
+  accessRegime: z.enum(['clients', 'ouvert']),
+  chargeDelayHours: z.number().int().min(1).max(168),
+  loanFeeCents: z.number().int().nonnegative(),
   distributorCount: z.number().int().nonnegative(),
 })
 
 export type Commune = z.infer<typeof Commune>
+export type AccessRegime = Commune['accessRegime']
 
 export const CommuneCreateInput = z.object({
   inseeCode:       z.string().regex(/^\d{5}$/),
@@ -296,6 +301,9 @@ export const CommuneCreateInput = z.object({
   monthlyFeeCents: z.number().int().nonnegative().max(1_000_000),
   contactEmail:    z.string().email().max(180).nullable().optional(),
   contactPhone:    z.string().min(6).max(20).nullable().optional(),
+  accessRegime:    z.enum(['clients', 'ouvert']).optional(),
+  chargeDelayHours: z.number().int().min(1).max(168).optional(),
+  loanFeeCents:    z.number().int().nonnegative().max(10_000).optional(),
 })
 
 export type CommuneCreateInput = z.infer<typeof CommuneCreateInput>
@@ -311,6 +319,9 @@ export const CommuneUpdateInput = z.object({
   monthlyFeeCents: z.number().int().nonnegative().max(1_000_000).optional(),
   contactEmail:    z.string().email().max(180).nullable().optional(),
   contactPhone:    z.string().min(6).max(20).nullable().optional(),
+  accessRegime:    z.enum(['clients', 'ouvert']).optional(),
+  chargeDelayHours: z.number().int().min(1).max(168).optional(),
+  loanFeeCents:    z.number().int().nonnegative().max(10_000).optional(),
 }).refine((d) => Object.keys(d).length > 0, { message: 'at_least_one_field_required' })
 
 export type CommuneUpdateInput = z.infer<typeof CommuneUpdateInput>
@@ -400,6 +411,19 @@ export async function fetchDistributor(id: string): Promise<DistributorDetail> {
   if (res.status === 404) throw new ApiError(404, 'distributor_not_found')
   if (!res.ok) await throwApiError(res)
   return DistributorDetail.parse(await res.json())
+}
+
+/** L'adresse à imprimer dans le QR code de la borne, secret compris — admins seulement. */
+export const DistributorQr = z.object({ serialNumber: z.string(), url: z.string().url() })
+export type DistributorQr = z.infer<typeof DistributorQr>
+
+export async function fetchDistributorQr(id: string): Promise<DistributorQr> {
+  const res = await fetch(`${API_URL}/v1/admin/distributors/${id}/qr`, {
+    headers: { ...(await authHeaders()) },
+    cache: 'no-store',
+  })
+  if (!res.ok) await throwApiError(res)
+  return DistributorQr.parse(await res.json())
 }
 
 export async function fetchItemTypes(): Promise<ItemType[]> {
@@ -1361,13 +1385,28 @@ export const LoanRow = z.object({
   chargedAt: z.string().nullable(),
   /** Heures écoulées depuis la sortie, calculées côté serveur. */
   hoursOut: z.number(),
+  /** Le séjour, pour un emprunt par numéro de séjour ; null en libre-service. */
   stay: z.object({
     id: z.string().uuid(),
     stayRef: z.string(),
     lastName: z.string(),
     firstName: z.string().nullable(),
     departsOn: z.string(),
-  }),
+  }).nullable(),
+  /** Le compte, pour un emprunt en libre-service ; null sinon. */
+  user: z.object({
+    id: z.string().uuid(),
+    displayName: z.string().nullable(),
+    email: z.string(),
+  }).nullable(),
+  /** La caution du libre-service ; null pour un emprunt par séjour. */
+  caution: z.object({
+    cents: z.number().int(),
+    feeCents: z.number().int(),
+    status: z.enum(['none', 'scheduled', 'reminded', 'charged', 'failed', 'waived']),
+    dueAt: z.string().nullable(),
+    error: z.string().nullable(),
+  }).nullable(),
   item: z.object({ label: z.string(), kind: z.string() }),
   distributor: z.object({
     id: z.string().uuid(),

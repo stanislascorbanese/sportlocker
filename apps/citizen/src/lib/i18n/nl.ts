@@ -17,13 +17,21 @@ export const nl: Copy = {
   themeToDark: 'Naar donker thema',
 
   home: {
-    title: 'Wat is de code',
-    titleAccent: 'van het uitleenpunt?',
-    hint: 'De code staat onder de QR-code, boven aan het uitleenpunt. Bijvoorbeeld SL-001.',
-    fieldLabel: 'Code van het uitleenpunt',
-    submit: 'Verder',
+    title: 'Een uitleenpunt vinden',
+    hint: 'Zoek op naam, op plaats of op de code onder de QR-code, boven aan het uitleenpunt.',
     hasLoan: 'U heeft iets geleend.',
     hasLoanLink: 'Terugbrengen',
+  },
+
+  recherche: {
+    label: 'Naam, plaats of code van het uitleenpunt',
+    placeholder: 'Bijv. St-Jean, Places Dorées, SL-001',
+    plusProches: 'Het dichtst bij u',
+    toutes: 'Alle uitleenpunten',
+    localisation: 'Uw positie wordt bepaald…',
+    aucune: (requete) => `Geen uitleenpunt komt overeen met “${requete}”.`,
+    ouvrirCode: (code) => `Het uitleenpunt met code ${code} openen`,
+    sansPosition: 'locatie onbekend',
   },
 
   kiosk: {
@@ -58,8 +66,59 @@ export const nl: Copy = {
     emptyTitle: 'Het uitleenpunt is leeg',
     emptyHint: 'Alles is momenteel uitgeleend. Materiaal komt gedurende de dag terug — kom straks nog eens langs, of vraag het bij de receptie.',
     emptyAgain: 'Opnieuw kijken',
+    caution: (montant) => `borg ${montant}`,
+    tarif: (montant) => `${montant} per lening, betaald met uw opgeslagen kaart.`,
     footer:
       'Eén stuk tegelijk. Breng het terug als u klaar bent — iemand anders wacht er misschien op.',
+  },
+
+  connexion: {
+    title: 'Aanmelden',
+    hint: 'Een account dient om terug te brengen wat u leende — en om af te schrijven als het niet terugkomt. Verder niets.',
+    google: 'Doorgaan met Google',
+    email: 'Een aanmeldlink per e-mail ontvangen',
+    emailLabel: 'Uw e-mailadres',
+    emailSubmit: 'Link versturen',
+    emailBusy: 'Versturen…',
+    emailSent: (email) => `Er is een aanmeldlink onderweg naar ${email}. Open die op deze telefoon.`,
+    emailMissing: 'Deze link is op een ander apparaat geopend. Vraag een nieuwe link aan vanaf dit apparaat.',
+    back: 'Terug',
+    busy: 'Aanmelden…',
+    nonConfigure: 'Aanmelden is op deze installatie niet beschikbaar. Gebruik uw verblijfsnummer of waarschuw de receptie.',
+    terms: 'Door verder te gaan aanvaardt u de gebruiksvoorwaarden van SportLocker.',
+  },
+
+  libre: {
+    title: 'Hier lenen, zonder gast te zijn',
+    hint: 'Dit uitleenpunt staat open voor iedereen. Zo werkt het.',
+    etapeCompte: 'U meldt zich aan, met Google of met een link per e-mail.',
+    etapeCarte: (heures) =>
+      `U slaat één keer een bankkaart op. Er wordt alleen afgeschreven als het artikel niet binnen ${heures} u terug is.`,
+    etapeCaution: (min, max) => (min === max ? `Borg: ${min} per artikel.` : `Borg: van ${min} tot ${max}, afhankelijk van het artikel.`),
+    tarifGratuit: 'Lenen is gratis.',
+    tarifPayant: (prix) => `Een lening kost ${prix}, betaald met de opgeslagen kaart.`,
+    continuer: 'Verder',
+    sejour: 'Ik ben gast: ik heb een verblijfsnummer',
+    connecte: 'Aangemeld',
+    changerCompte: 'Ander account',
+    sessionExpiree: 'Uw sessie is verlopen. Meld u opnieuw aan om verder te gaan.',
+  },
+
+  carteBancaire: {
+    title: 'Uw bankkaart',
+    hint: (heures) =>
+      `Ze dient als borg, één keer voor al uw leningen. Er wordt niets geblokkeerd op uw rekening: er wordt alleen afgeschreven als een artikel niet binnen ${heures} u terug is.`,
+    submit: 'Kaart opslaan',
+    busy: 'Controleren…',
+    simulee: 'Een testkaart opslaan',
+    simuleeHint: 'Demo-installatie: er wordt geen bank aangesproken.',
+    enregistree: (last4) => `Kaart opgeslagen: •••• ${last4}`,
+    nonConfigure: 'Betalen is op deze installatie niet beschikbaar. Waarschuw de receptie.',
+  },
+
+  presence: {
+    demande: 'We controleren of u bij het uitleenpunt staat…',
+    refus: 'Zonder uw locatie: scan de QR-code op het uitleenpunt om verder te gaan.',
   },
 
   opened: {
@@ -138,6 +197,13 @@ export const nl: Copy = {
     loan_not_found: 'Deze lening is al afgesloten.',
     locker_stuck: 'Het kluisje reageerde niet. Meld het bij de receptie, wij lossen het op.',
     no_free_locker: 'Alle kluisjes zijn bezet. Meld het bij de receptie.',
+    account_required: 'Meld u aan om bij dit uitleenpunt te lenen.',
+    regime_clients: 'Dit uitleenpunt is alleen voor gasten van de accommodatie: gebruik uw verblijfsnummer.',
+    card_required: 'Sla een bankkaart op om te lenen. Er wordt alleen afgeschreven als het artikel niet terugkomt.',
+    card_not_saved: 'De kaart kon niet worden opgeslagen. Probeer het opnieuw of gebruik een andere kaart.',
+    presence_required: 'Kom dichter bij het uitleenpunt, of scan de QR-code erop.',
+    payment_failed: 'Uw bank heeft de betaling voor deze lening geweigerd. Er is niets afgeschreven.',
+    payment_unavailable: 'Dit uitleenpunt kan nu geen betalingen aannemen. Waarschuw de receptie.',
     network: 'Geen verbinding. Ga dichter bij het uitleenpunt staan en probeer het opnieuw.',
     bad_response: 'Het uitleenpunt gaf een onverwacht antwoord. Meld het bij de receptie.',
   },

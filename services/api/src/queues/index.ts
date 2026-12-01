@@ -7,6 +7,7 @@ import { runDetectOverdue } from './detect-overdue.js'
 import { runHeartbeatWatchdog } from './heartbeat-watchdog.js'
 import { runRgpdAnonymize } from './rgpd-anonymize.js'
 import { runSlotReminders } from './slot-reminders.js'
+import { runCautionDebits } from './caution-debits.js'
 
 // On passe des RedisOptions plutôt qu'une instance IORedis : BullMQ duplique
 // la connexion par consumer (Queue/Worker) en propageant les options. Sinon
@@ -32,6 +33,7 @@ export const queues = {
   heartbeatWatchdog: new Queue('heartbeat-watchdog', { connection }),
   rgpdAnonymize: new Queue('rgpd-anonymize', { connection }),
   slotReminders: new Queue('slot-reminders', { connection }),
+  cautionDebits: new Queue('caution-debits', { connection }),
 } as const
 
 queues.expireReservations.on('error', swallow)
@@ -39,6 +41,7 @@ queues.detectOverdue.on('error', swallow)
 queues.heartbeatWatchdog.on('error', swallow)
 queues.rgpdAnonymize.on('error', swallow)
 queues.slotReminders.on('error', swallow)
+queues.cautionDebits.on('error', swallow)
 
 /**
  * Logger les jobs qui ont planté côté worker.
@@ -76,6 +79,7 @@ function attachJobFailureLogger(log: FastifyBaseLogger, worker: Worker, name: st
  *   - heartbeat-watchdog  : 3 min
  *   - rgpd-anonymize      : 1 jour (3h UTC ~ 4h Paris, hors heures de pointe)
  *   - slot-reminders      : 15 min (fenêtre H-1 des résas scheduled)
+ *   - caution-debits      : 1 min (rappels puis débit de la caution du libre-service)
  */
 export function startQueues(log: FastifyBaseLogger): void {
   const workersByName: Array<[string, Worker]> = [
@@ -89,6 +93,8 @@ export function startQueues(log: FastifyBaseLogger): void {
       new Worker('rgpd-anonymize', async () => runRgpdAnonymize(log), { connection })],
     ['slot-reminders',
       new Worker('slot-reminders', async () => runSlotReminders(log), { connection })],
+    ['caution-debits',
+      new Worker('caution-debits', async () => runCautionDebits(log), { connection })],
   ]
   for (const [name, w] of workersByName) {
     // Connexion Redis : swallow (sinon stderr noyé en cas d'ECONNREFUSED,
@@ -124,6 +130,14 @@ export function startQueues(log: FastifyBaseLogger): void {
   // un run toutes les 15 min suffit avec marge.
   void queues.slotReminders.add('cron', {}, {
     repeat: { every: 15 * 60 * 1000 },
+    removeOnComplete: true,
+    removeOnFail: 100,
+  })
+
+  // Caution du libre-service : l'échéance se lit à la minute. Une minute de
+  // retard sur un débit ne gêne personne, une heure ferait mentir le rappel.
+  void queues.cautionDebits.add('cron', {}, {
+    repeat: { every: 60 * 1000 },
     removeOnComplete: true,
     removeOnFail: 100,
   })

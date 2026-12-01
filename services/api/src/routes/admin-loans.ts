@@ -13,6 +13,11 @@
  *     facture rien et ne connaît aucun tarif — cette case dit seulement que le
  *     camping s'en est occupé, pour que la ligne cesse de remonter tous les
  *     matins.
+ *
+ * Depuis le libre-service (18/09), un emprunt peut aussi appartenir à un
+ * compte plutôt qu'à un séjour : la ligne porte alors le nom du compte et
+ * l'état de la caution (programmée, rappelée, débitée, refusée, levée), et
+ * le lien avec le camping passe par la borne, pas par le séjour.
  */
 import { and, desc, eq, isNotNull, isNull, sql } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
@@ -22,7 +27,7 @@ import { z } from 'zod'
 import { ItemKind } from '@sportlocker/types'
 
 import { db } from '../db/client.js'
-import { distributors, itemTypes, items, loans, lockers, stays } from '../db/schema.js'
+import { distributors, itemTypes, items, loans, lockers, stays, users } from '../db/schema.js'
 import { requireAdminScope } from '../lib/commune-scope.js'
 import { kindOf } from '../lib/item-kind.js'
 
@@ -34,13 +39,28 @@ const LoanRowDTO = z.object({
   /** Heures écoulées depuis la sortie — calculé côté serveur, pour que tous
    *  les écrans soient d'accord sur « depuis quand ». */
   hoursOut: z.number(),
+  /** Le séjour, pour un emprunt par numéro de séjour ; null en libre-service. */
   stay: z.object({
     id: z.string().uuid(),
     stayRef: z.string(),
     lastName: z.string(),
     firstName: z.string().nullable(),
     departsOn: z.string(),
-  }),
+  }).nullable(),
+  /** Le compte, pour un emprunt en libre-service ; null sinon. */
+  user: z.object({
+    id: z.string().uuid(),
+    displayName: z.string().nullable(),
+    email: z.string(),
+  }).nullable(),
+  /** La caution du libre-service ; null pour un emprunt par séjour. */
+  caution: z.object({
+    cents: z.number().int(),
+    feeCents: z.number().int(),
+    status: z.enum(['none', 'scheduled', 'reminded', 'charged', 'failed', 'waived']),
+    dueAt: z.string().nullable(),
+    error: z.string().nullable(),
+  }).nullable(),
   item: z.object({ label: z.string(), kind: ItemKind }),
   distributor: z.object({ id: z.string().uuid(), name: z.string(), serialNumber: z.string() }),
   lockerNumber: z.number().int(),
@@ -73,7 +93,8 @@ export async function adminLoanRoutes(app: FastifyInstance): Promise<void> {
       req.query.status === 'open' ? isNull(loans.returnedAt)
         : req.query.status === 'returned' ? isNotNull(loans.returnedAt)
         : undefined,
-      auth.scope ? eq(stays.communeId, auth.scope.communeId) : undefined,
+      // Par la borne, pas par le séjour : un emprunt par compte n'a pas de séjour.
+      auth.scope ? eq(distributors.communeId, auth.scope.communeId) : undefined,
     ].filter((f) => f !== undefined)
 
     const rows = await db
@@ -87,6 +108,14 @@ export async function adminLoanRoutes(app: FastifyInstance): Promise<void> {
         lastName: stays.lastName,
         firstName: stays.firstName,
         departsOn: stays.departsOn,
+        userId: users.id,
+        userName: users.displayName,
+        userEmail: users.email,
+        cautionCents: loans.cautionCents,
+        feeCents: loans.feeCents,
+        chargeStatus: loans.chargeStatus,
+        chargeDueAt: loans.chargeDueAt,
+        chargeError: loans.chargeError,
         typeName: itemTypes.name,
         typeSlug: itemTypes.slug,
         distributorId: distributors.id,
@@ -95,7 +124,8 @@ export async function adminLoanRoutes(app: FastifyInstance): Promise<void> {
         position: lockers.position,
       })
       .from(loans)
-      .innerJoin(stays, eq(stays.id, loans.stayId))
+      .leftJoin(stays, eq(stays.id, loans.stayId))
+      .leftJoin(users, eq(users.id, loans.userId))
       .innerJoin(lockers, eq(lockers.id, loans.lockerId))
       .innerJoin(items, eq(items.id, loans.itemId))
       .innerJoin(itemTypes, eq(itemTypes.id, items.itemTypeId))
@@ -113,13 +143,27 @@ export async function adminLoanRoutes(app: FastifyInstance): Promise<void> {
       hoursOut: Math.round(
         ((row.returnedAt?.getTime() ?? now) - row.borrowedAt.getTime()) / 3_600_000 * 10,
       ) / 10,
-      stay: {
-        id: row.stayId,
-        stayRef: row.stayRef,
-        lastName: row.lastName,
-        firstName: row.firstName,
-        departsOn: row.departsOn,
-      },
+      stay: row.stayId && row.stayRef && row.lastName && row.departsOn
+        ? {
+          id: row.stayId,
+          stayRef: row.stayRef,
+          lastName: row.lastName,
+          firstName: row.firstName,
+          departsOn: row.departsOn,
+        }
+        : null,
+      user: row.userId && row.userEmail
+        ? { id: row.userId, displayName: row.userName, email: row.userEmail }
+        : null,
+      caution: row.userId
+        ? {
+          cents: row.cautionCents,
+          feeCents: row.feeCents,
+          status: row.chargeStatus,
+          dueAt: row.chargeDueAt?.toISOString() ?? null,
+          error: row.chargeError,
+        }
+        : null,
       item: { label: row.typeName, kind: kindOf(row.typeSlug, row.typeName) },
       distributor: {
         id: row.distributorId,
@@ -153,11 +197,11 @@ export async function adminLoanRoutes(app: FastifyInstance): Promise<void> {
     if (!auth.ok) return
 
     // Un admin ne marque que les emprunts de son camping. La vérification passe
-    // par le séjour, seul lien entre un emprunt et une commune.
+    // par la borne : c'est le lien qui existe pour les deux sortes d'emprunt.
     const [existing] = await db
-      .select({ id: loans.id, communeId: stays.communeId })
+      .select({ id: loans.id, communeId: distributors.communeId })
       .from(loans)
-      .innerJoin(stays, eq(stays.id, loans.stayId))
+      .innerJoin(distributors, eq(distributors.id, loans.distributorId))
       .where(eq(loans.id, req.params.id))
       .limit(1)
 
@@ -206,8 +250,8 @@ export async function adminLoanRoutes(app: FastifyInstance): Promise<void> {
     const days = req.query.days
     const scopeFilter = auth.scope
       ? sql`AND EXISTS (
-              SELECT 1 FROM stays s
-              WHERE s.id = l.stay_id AND s.commune_id = ${auth.scope.communeId}
+              SELECT 1 FROM distributors d2
+              WHERE d2.id = l.distributor_id AND d2.commune_id = ${auth.scope.communeId}
             )`
       : sql``
 

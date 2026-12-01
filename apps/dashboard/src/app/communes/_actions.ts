@@ -47,6 +47,9 @@ const CreateForm = z.object({
   monthlyFeeEuros: z.coerce.number().min(0).max(10_000),
   contactEmail:    optionalString.pipe(z.string().email().nullable().or(z.literal(null))),
   contactPhone:    optionalString,
+  accessRegime:    z.enum(['clients', 'ouvert']),
+  chargeDelayHours: z.coerce.number().int().min(1).max(168),
+  loanFeeEuros:    z.coerce.number().min(0).max(100),
 })
 
 const UpdateForm = z.object({
@@ -60,6 +63,9 @@ const UpdateForm = z.object({
   monthlyFeeEuros: z.coerce.number().min(0).max(10_000),
   contactEmail:    optionalString.pipe(z.string().email().nullable().or(z.literal(null))),
   contactPhone:    optionalString,
+  accessRegime:    z.enum(['clients', 'ouvert']),
+  chargeDelayHours: z.coerce.number().int().min(1).max(168),
+  loanFeeEuros:    z.coerce.number().min(0).max(100),
 })
 
 export async function createCommuneAction(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -78,6 +84,9 @@ export async function createCommuneAction(_prev: FormState, formData: FormData):
     monthlyFeeCents: Math.round(parsed.data.monthlyFeeEuros * 100),
     contactEmail:    parsed.data.contactEmail,
     contactPhone:    parsed.data.contactPhone,
+    accessRegime:    parsed.data.accessRegime,
+    chargeDelayHours: parsed.data.chargeDelayHours,
+    loanFeeCents:    Math.round(parsed.data.loanFeeEuros * 100),
   }
 
   try {
@@ -110,6 +119,9 @@ export async function updateCommuneAction(
     monthlyFeeCents: Math.round(parsed.data.monthlyFeeEuros * 100),
     contactEmail:    parsed.data.contactEmail,
     contactPhone:    parsed.data.contactPhone,
+    accessRegime:    parsed.data.accessRegime,
+    chargeDelayHours: parsed.data.chargeDelayHours,
+    loanFeeCents:    Math.round(parsed.data.loanFeeEuros * 100),
   }
 
   try {

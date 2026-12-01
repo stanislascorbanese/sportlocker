@@ -2,8 +2,8 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
 import {
-  ApiError, fetchAdminItemTypes, fetchDistributor,
-  type DistributorDetail, type ItemTypeAdmin,
+  ApiError, fetchAdminItemTypes, fetchDistributor, fetchDistributorQr,
+  type DistributorDetail, type DistributorQr, type ItemTypeAdmin,
 } from '../../../lib/api'
 import { RefreshButton } from '../../../components/RefreshButton'
 import { isDemoFallbackEnabled } from '../../../lib/demo-fallback'
@@ -14,6 +14,7 @@ import { makeMetadata } from '../../../lib/i18n/metadata'
 import { loadableLockers } from './_locker-grid'
 import { LoadLockerDrawer } from './LoadLockerDrawer'
 import { LiveLockerGrid } from './LiveLockerGrid'
+import { QrBorne } from './QrBorne'
 
 export const dynamic = 'force-dynamic'
 export const generateMetadata = makeMetadata((lang) => distributorsStrings(lang).detailMetaTitle)
@@ -45,6 +46,14 @@ export default async function DistributorDetailPage(
     itemTypes = await fetchAdminItemTypes()
   } catch {
     // Si le catalogue n'est pas dispo, le drawer reste utilisable en démo.
+  }
+
+  // Le QR est un à-côté : sans droits ou sans API, la page reste entière.
+  let qr: DistributorQr | null = null
+  try {
+    qr = await fetchDistributorQr(id)
+  } catch {
+    qr = null
   }
 
   // Lazy-load demo-data uniquement en fallback (code-splitting serveur) —
@@ -129,6 +138,14 @@ export default async function DistributorDetailPage(
         <InfoCard label={t.infoCommune}>
           <span className="font-mono text-[11px] tabular-nums text-white/60">{data.communeId}</span>
         </InfoCard>
+      </section>
+
+      <section className="rounded-xl border border-white/10 bg-navy-800 p-4">
+        <p className="text-[11px] font-medium uppercase tracking-wider text-white/40">{t.qrTitle}</p>
+        <p className="mt-1 text-sm text-white/55">{t.qrHint}</p>
+        {qr
+          ? <QrBorne url={qr.url} serialNumber={qr.serialNumber} lang={lang} />
+          : <p className="mt-3 text-sm text-amber-200/80">{t.qrUnavailable}</p>}
       </section>
     </div>
   )
