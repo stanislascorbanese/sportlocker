@@ -78,6 +78,10 @@ beforeAll(async () => {
   pgSql = postgres(process.env.DATABASE_URL!, { onnotice: () => {} })
   await pgSql.unsafe(readFileSync(SCHEMA_PATH, 'utf-8'))
   await pgSql.unsafe(readFileSync(MIGRATION_PATH, 'utf-8'))
+  // Le code lit les colonnes du libre-service (migration 0022, qui s'appuie sur 0021).
+  for (const m of ['0021_stays_and_loans.sql', '0022_libre_service.sql']) {
+    await pgSql.unsafe(readFileSync(join(REPO_ROOT, 'database', 'migrations', m), 'utf-8'))
+  }
 
   redisClient = new IORedis(process.env.REDIS_URL!)
 
