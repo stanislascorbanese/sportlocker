@@ -83,7 +83,7 @@ def test_run_loop_decodes_frames_from_camera(
     frames = [(True, "frame-1"), (True, "frame-1"), (False, None)]
     cap.read.side_effect = frames + [(False, None)] * 10
     cv2_mod = sys.modules["cv2"]
-    monkeypatch.setattr(cv2_mod, "VideoCapture", MagicMock(return_value=cap))
+    monkeypatch.setattr(cv2_mod, "VideoCapture", MagicMock(return_value=cap), raising=False)
 
     # pyzbar décode "JWT-X" sur la première frame, rien ensuite.
     pyzbar_mod = sys.modules["pyzbar.pyzbar"]
@@ -120,7 +120,7 @@ def test_run_fail_soft_when_camera_unavailable(
     cap = MagicMock()
     cap.isOpened.return_value = False  # caméra absente
     cv2_mod = sys.modules["cv2"]
-    monkeypatch.setattr(cv2_mod, "VideoCapture", MagicMock(return_value=cap))
+    monkeypatch.setattr(cv2_mod, "VideoCapture", MagicMock(return_value=cap), raising=False)
 
     reader = QRReader(mqtt=MagicMock(), controller=controller, device_secret=device_secret)
 
@@ -150,7 +150,10 @@ def test_run_fail_soft_when_videocapture_raises(
 
     cv2_mod = sys.modules["cv2"]
     monkeypatch.setattr(
-        cv2_mod, "VideoCapture", MagicMock(side_effect=RuntimeError("no v4l2"))
+        cv2_mod,
+        "VideoCapture",
+        MagicMock(side_effect=RuntimeError("no v4l2")),
+        raising=False,
     )
 
     reader = QRReader(mqtt=MagicMock(), controller=controller, device_secret=device_secret)
