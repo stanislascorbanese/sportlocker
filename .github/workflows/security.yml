@@ -141,7 +141,17 @@ jobs:
           # site. Meme raisonnement d'exposition que l'advisory AVIF ci-dessus :
           # apps/web est `output: static`, l'optimisation tourne au build sur des
           # fichiers du depot. A lever avec la montee Astro (cf. §9 item #18).
-          IGNORED_GHSAS: 'GHSA-gv7w-rqvm-qjhr GHSA-8hv8-536x-4wqp GHSA-2pvr-wf23-7pc7 GHSA-26w7-cxv4-gfx2 GHSA-52cp-r559-cp3m GHSA-5p4m-2wfm-xmqj GHSA-2883-xcg3-v3hh GHSA-f88m-g3jw-g9cj GHSA-rgj7-g3m4-5g8c GHSA-83w8-p2f5-377r'
+          # GHSA-wq5f-xc86-pv6w : sharp 0.34.5 (nouvelle advisory sur la ligne 0.34,
+          # patch a partir de 0.35.5). Meme blocage que les deux sharp ci-dessus :
+          # c'est la copie tiree par astro@5.18.2 (`sharp: ^0.34.0`), et forcer 0.35.x
+          # la sortirait de la plage testee par Astro. Meme exposition (build seul,
+          # fichiers du depot). A lever avec la montee Astro (cf. §9 item #18).
+          # GHSA-mrhx-c7xc-m3w5 : zod 3.25.76 (consommation memoire sur des
+          # collections contraintes trop grandes). Patch uniquement en zod >=4.6.6 ;
+          # le monorepo est en zod 3 (packages/types, api, dashboard, citizen) et la
+          # migration vers zod 4 est un chantier a part (cf. §9 item #23). A lever
+          # avec cette migration.
+          IGNORED_GHSAS: 'GHSA-gv7w-rqvm-qjhr GHSA-8hv8-536x-4wqp GHSA-2pvr-wf23-7pc7 GHSA-26w7-cxv4-gfx2 GHSA-52cp-r559-cp3m GHSA-5p4m-2wfm-xmqj GHSA-2883-xcg3-v3hh GHSA-f88m-g3jw-g9cj GHSA-rgj7-g3m4-5g8c GHSA-83w8-p2f5-377r GHSA-wq5f-xc86-pv6w GHSA-mrhx-c7xc-m3w5'
         run: |
           set -euo pipefail
           # On laisse pnpm audit retourner non-zéro (présence de vulns) sans
