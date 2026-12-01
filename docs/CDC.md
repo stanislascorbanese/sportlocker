@@ -199,7 +199,11 @@ rachète une borne l'année suivante.
 
 ## 7. Matériel
 
-Borne 8 casiers, alimentée en 230 V, installée en site clos.
+Borne 8 casiers, alimentée en 230 V, installée en site clos. Un **porte-affiche
+A3 sous plexi** sur un flanc du caisson reçoit l'affichage réglementaire du Code
+du sport (attestation d'assurance de l'exploitant, tableau d'organisation des
+secours, affiches de signalement) — coût marginal, compris dans le poste caisson.
+Voir `docs/CONFORMITE-EAPS.md`.
 
 | Poste | Coût cible |
 |---|---|

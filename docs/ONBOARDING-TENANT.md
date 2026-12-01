@@ -135,6 +135,11 @@ Ordre du jour de la visio (45 min) :
      (à imprimer côté tenant, on fournit le PDF)
    - Le **kit communication** : 2 paragraphes pour leur newsletter, un
      post Instagram type, des photos libres de droits
+7. **Conformité Code du sport** (voir `docs/CONFORMITE-EAPS.md`) — récupérer
+   l'attestation d'assurance RC de l'établissement (elle va dans le kit
+   d'affichage), demander où sont la trousse de secours et le moyen d'alerte
+   les plus proches de l'emplacement de la borne, et convenir de qui, à
+   l'accueil, reçoit la fiche « accident grave ».
 
 ---
 
@@ -148,6 +153,11 @@ Ordre du jour de la visio (45 min) :
 3. Vérifier que la réservation est passée `idle → reserved → active`
    dans la base et sur le dashboard
 4. Refermer le casier, vérifier `active → returning → idle`
+5. Kit d'affichage réglementaire posé à côté de la borne (ou à l'accueil) :
+   attestation d'assurance de l'établissement glissée dedans, tableau des
+   secours complété (adresse du site, téléphone de l'accueil, trousse,
+   défibrillateur), affiches de signalement en place ; fiche « accident grave »
+   remise à l'accueil.
 
 **Communication interne** (un canal Slack/Telegram dédié pour ce tenant) :
 - Notification que le go-live est OK
