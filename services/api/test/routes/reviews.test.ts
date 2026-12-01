@@ -25,6 +25,9 @@ const SCHEMA_PATH = join(REPO_ROOT, 'database', 'schema.sql')
 const MIGRATION_PATHS = [
   join(REPO_ROOT, 'database', 'migrations', '0001_fn_locker_is_available.sql'),
   join(REPO_ROOT, 'database', 'migrations', '0018_reservations_unique_active.sql'),
+  // Le code lit les colonnes du libre-service (0022 s'appuie sur 0021).
+  join(REPO_ROOT, 'database', 'migrations', '0021_stays_and_loans.sql'),
+  join(REPO_ROOT, 'database', 'migrations', '0022_libre_service.sql'),
 ]
 
 let pgContainer: StartedPostgreSqlContainer

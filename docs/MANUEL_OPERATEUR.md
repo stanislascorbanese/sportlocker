@@ -862,6 +862,27 @@ les citoyens : les QR codes restent vérifiables localement pendant leur durée 
 Message générique : vérifiez votre connexion internet, puis réessayez. Si le problème
 persiste, tentez la réinitialisation de mot de passe ; sinon contactez le support.
 
+### 15.5 Un vacancier se blesse gravement avec du matériel de la borne
+
+Votre établissement met le matériel à disposition : c'est lui l'exploitant au sens du
+Code du sport, comme pour sa piscine. Un **accident grave** (décès, risque de suites
+mortelles, séquelles pouvant entraîner une invalidité) se déclare au préfet.
+
+1. **Les secours d'abord** : 15 ou 112. Protéger, alerter, secourir.
+2. **Prévenez SportLocker** (support@sportlocker.fr) : nous figeons le journal des
+   emprunts de la borne (qui, quoi, quand) et retirons l'article du service.
+3. **Sous 48 h, déclarez au préfet** via le service départemental à la jeunesse, à
+   l'engagement et aux sports (SDJES) de votre département, avec la fiche de signalement
+   remise à l'installation : établissement, borne, date et heure, circonstances, matériel
+   concerné, victime, témoins, secours appelés, suites. En Vendée : unité Sports du
+   SDJES 85, DSDEN de Vendée, Cité administrative Travot, La Roche-sur-Yon,
+   02 51 45 72 00 (en 2026 : Marine Baccon, inspectrice jeunesse et sports,
+   marine.baccon@ac-nantes.fr, 02 53 88 25 63).
+4. **Déclarez le sinistre à votre assureur.** SportLocker déclare au sien.
+
+Le journal de la borne se retrouve dans **Réservations** (export CSV, section 9.4) et
+**Audit** (section 13.3).
+
 ---
 
 ## 16. Bientôt disponible
@@ -953,6 +974,22 @@ sur « Rafraîchir ».
 Le QR expire, la réservation passe « expirée » et le casier est libéré automatiquement.
 Aucune pénalité pour l'usager, aucune action pour vous.
 
+**16. Y a-t-il une déclaration à faire, ou un affichage obligatoire, pour la borne ?**
+Aucune déclaration : celle des établissements d'activités physiques et sportives a été
+supprimée en 2014. Votre établissement a en revanche les obligations qu'il connaît déjà
+pour sa piscine : une assurance qui couvre les pratiquants (attestation à afficher), une
+trousse de secours et un moyen d'alerte, un affichage (tableau des secours, garanties
+d'hygiène et de sécurité, information sur les dispositifs de signalement des violences),
+et la déclaration de tout accident grave (section 15.5). Le **kit d'affichage** remis à
+l'installation couvre tout cela : posez-le près de la borne ou à l'accueil, et glissez-y
+votre attestation d'assurance à chaque renouvellement.
+
+**17. Qui est responsable si un vacancier se blesse en jouant ?**
+Le matériel est mis à disposition par votre établissement, sous sa responsabilité
+d'exploitant, comme le reste de ses équipements de loisirs. SportLocker porte une
+responsabilité civile professionnelle et une responsabilité produit sur la borne et le
+logiciel ; l'attestation est dans votre dossier d'exploitation.
+
 ---
 
 ## 18. Glossaire
@@ -980,6 +1017,10 @@ Aucune pénalité pour l'usager, aucune action pour vous.
 | **KYC** | Vérification d'identité demandée par Stripe à l'ouverture du compte (obligation légale) |
 | **RGPD** | Règlement européen sur les données personnelles ; la « suppression RGPD » anonymise un compte sous 30 jours |
 | **Tenant** | Terme technique désignant un client (une commune, un camping) dans le système |
+| **EAPS** | Établissement d'activités physiques et sportives : toute structure qui organise la pratique d'un sport, y compris en mettant du matériel à disposition sans encadrement (Code du sport, art. L. 322-1) |
+| **Exploitant** | Celui qui organise l'activité et en porte les obligations (assurance, secours, affichage, déclaration d'accident) : l'établissement qui met le matériel à disposition, pas le fournisseur de la borne |
+| **SDJES** | Service départemental à la jeunesse, à l'engagement et aux sports : le service de l'État qui contrôle les EAPS et reçoit les déclarations d'accident grave |
+| **Tableau d'organisation des secours** | Affiche obligatoire près du lieu de pratique : numéros d'urgence, adresse du site, emplacement de la trousse de secours et du défibrillateur |
 | **Mode démo** | Affichage de données fictives quand le serveur est injoignable ou le parc vide |
 
 ---

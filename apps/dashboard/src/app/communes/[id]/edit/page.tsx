@@ -58,6 +58,9 @@ export default async function EditCommunePage({
               contractStart:   commune.contractStart,
               contractEnd:     commune.contractEnd,
               monthlyFeeCents: commune.monthlyFeeCents,
+              accessRegime:    commune.accessRegime,
+              chargeDelayHours: commune.chargeDelayHours,
+              loanFeeCents:    commune.loanFeeCents,
               contactEmail:    commune.contactEmail,
               contactPhone:    commune.contactPhone,
             }}

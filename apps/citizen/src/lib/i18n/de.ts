@@ -16,13 +16,21 @@ export const de: Copy = {
   themeToDark: 'Zum dunklen Design wechseln',
 
   home: {
-    title: 'Wie lautet der Code',
-    titleAccent: 'der Station?',
-    hint: 'Er steht unter dem QR-Code, oben an der Station. Zum Beispiel SL-001.',
-    fieldLabel: 'Code der Station',
-    submit: 'Weiter',
+    title: 'Eine Station finden',
+    hint: 'Suchen Sie nach Name, Ort oder dem Code unter dem QR-Code, oben an der Station.',
     hasLoan: 'Sie haben etwas ausgeliehen.',
     hasLoanLink: 'Zurückgeben',
+  },
+
+  recherche: {
+    label: 'Name, Ort oder Code der Station',
+    placeholder: 'Z. B. St-Jean, Places Dorées, SL-001',
+    plusProches: 'Am nächsten bei Ihnen',
+    toutes: 'Alle Stationen',
+    localisation: 'Ihr Standort wird ermittelt…',
+    aucune: (requete) => `Keine Station passt zu „${requete}“.`,
+    ouvrirCode: (code) => `Die Station mit dem Code ${code} öffnen`,
+    sansPosition: 'Standort unbekannt',
   },
 
   kiosk: {
@@ -57,8 +65,59 @@ export const de: Copy = {
     emptyTitle: 'Die Station ist leer',
     emptyHint: 'Momentan ist alles ausgeliehen. Im Laufe des Tages kommt das Material zurück — schauen Sie später noch einmal vorbei oder fragen Sie an der Rezeption.',
     emptyAgain: 'Erneut prüfen',
+    caution: (montant) => `Kaution ${montant}`,
+    tarif: (montant) => `${montant} pro Ausleihe, bezahlt mit Ihrer hinterlegten Karte.`,
     footer:
       'Ein Artikel nach dem anderen. Bringen Sie ihn zurück, wenn Sie fertig sind — jemand wartet vielleicht darauf.',
+  },
+
+  connexion: {
+    title: 'Anmelden',
+    hint: 'Ein Konto dient dazu, Ihnen das Ausgeliehene zuzuordnen — und es zu belasten, wenn es nicht zurückkommt. Sonst nichts.',
+    google: 'Mit Google fortfahren',
+    email: 'Anmeldelink per E-Mail erhalten',
+    emailLabel: 'Ihre E-Mail-Adresse',
+    emailSubmit: 'Link senden',
+    emailBusy: 'Wird gesendet…',
+    emailSent: (email) => `Ein Anmeldelink ist unterwegs an ${email}. Öffnen Sie ihn auf diesem Telefon.`,
+    emailMissing: 'Dieser Link wurde auf einem anderen Gerät geöffnet. Fordern Sie von diesem Gerät aus einen neuen an.',
+    back: 'Zurück',
+    busy: 'Anmeldung…',
+    nonConfigure: 'Die Anmeldung ist bei dieser Installation nicht verfügbar. Nutzen Sie Ihre Aufenthaltsnummer oder sagen Sie an der Rezeption Bescheid.',
+    terms: 'Wenn Sie fortfahren, akzeptieren Sie die Nutzungsbedingungen von SportLocker.',
+  },
+
+  libre: {
+    title: 'Hier ausleihen, ohne Gast zu sein',
+    hint: 'Diese Station steht allen offen. So funktioniert es.',
+    etapeCompte: 'Sie melden sich an, mit Google oder einem Link per E-Mail.',
+    etapeCarte: (heures) =>
+      `Sie hinterlegen einmal eine Bankkarte. Sie wird nur belastet, wenn der Artikel nicht innerhalb von ${heures} Std. zurückkommt.`,
+    etapeCaution: (min, max) => (min === max ? `Kaution: ${min} pro Artikel.` : `Kaution: ${min} bis ${max}, je nach Artikel.`),
+    tarifGratuit: 'Das Ausleihen ist kostenlos.',
+    tarifPayant: (prix) => `Eine Ausleihe kostet ${prix}, bezahlt mit der hinterlegten Karte.`,
+    continuer: 'Weiter',
+    sejour: 'Ich bin Gast: ich habe eine Aufenthaltsnummer',
+    connecte: 'Angemeldet',
+    changerCompte: 'Konto wechseln',
+    sessionExpiree: 'Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an, um fortzufahren.',
+  },
+
+  carteBancaire: {
+    title: 'Ihre Bankkarte',
+    hint: (heures) =>
+      `Sie dient als Kaution, einmal für alle Ihre Ausleihen. Auf Ihrem Konto wird nichts gesperrt: Sie wird nur belastet, wenn ein Artikel nicht innerhalb von ${heures} Std. zurückkommt.`,
+    submit: 'Karte hinterlegen',
+    busy: 'Prüfung…',
+    simulee: 'Eine Testkarte hinterlegen',
+    simuleeHint: 'Demo-Installation: es wird keine Bank angesprochen.',
+    enregistree: (last4) => `Karte hinterlegt: •••• ${last4}`,
+    nonConfigure: 'Zahlungen sind bei dieser Installation nicht verfügbar. Sagen Sie an der Rezeption Bescheid.',
+  },
+
+  presence: {
+    demande: 'Wir prüfen, ob Sie an der Station stehen…',
+    refus: 'Ohne Ihren Standort: Scannen Sie den QR-Code an der Station, um fortzufahren.',
   },
 
   opened: {
@@ -87,6 +146,16 @@ export const de: Copy = {
     returnedTitle: 'Hier hineinlegen',
     returnedHint: 'Legen Sie das Material in das Fach und schließen Sie die Tür gut. Das war es, danke!',
     done: 'Fertig',
+  },
+
+  carte: {
+    title: 'Wo stehen die Stationen?',
+    hint: 'Tippen Sie auf eine Station, um zu sehen, was sie enthält.',
+    chargement: 'Die Karte wird geladen…',
+    erreur: 'Die Karte konnte nicht geladen werden. Verwenden Sie den Code an der Station.',
+    disponibles: 'verfügbar',
+    vide: 'nichts verfügbar',
+    bornesIndispo: 'Die Stationen konnten nicht angezeigt werden. Versuchen Sie es gleich erneut.',
   },
 
   notFound: {
@@ -128,6 +197,13 @@ export const de: Copy = {
     loan_not_found: 'Diese Ausleihe ist bereits abgeschlossen.',
     locker_stuck: 'Das Fach hat nicht reagiert. Sagen Sie der Rezeption Bescheid, wir kümmern uns darum.',
     no_free_locker: 'Alle Fächer sind belegt. Bitte wenden Sie sich an die Rezeption.',
+    account_required: 'Melden Sie sich an, um an dieser Station auszuleihen.',
+    regime_clients: 'Diese Station ist den Gästen der Anlage vorbehalten: Nutzen Sie Ihre Aufenthaltsnummer.',
+    card_required: 'Hinterlegen Sie eine Bankkarte, um auszuleihen. Sie wird nur belastet, wenn der Artikel nicht zurückkommt.',
+    card_not_saved: 'Die Karte konnte nicht gespeichert werden. Versuchen Sie es erneut oder nutzen Sie eine andere Karte.',
+    presence_required: 'Gehen Sie näher an die Station, oder scannen Sie den QR-Code darauf.',
+    payment_failed: 'Ihre Bank hat die Zahlung für diese Ausleihe abgelehnt. Es wurde nichts abgebucht.',
+    payment_unavailable: 'Diese Station kann derzeit keine Zahlungen annehmen. Sagen Sie an der Rezeption Bescheid.',
     network: 'Keine Verbindung. Gehen Sie näher an die Station und versuchen Sie es erneut.',
     bad_response: 'Die Station hat unerwartet geantwortet. Bitte wenden Sie sich an die Rezeption.',
   },

@@ -7,6 +7,7 @@ import { z } from 'zod'
 import { DistributorStatus } from '@sportlocker/types'
 
 import { db } from '../db/client.js'
+import { env } from '../config/env.js'
 import { distributors } from '../db/schema.js'
 import { requireAdminOrOperator } from '../lib/commune-scope.js'
 
@@ -160,6 +161,47 @@ export async function adminDistributorHealthRoutes(rawApp: FastifyInstance) {
    * Scopé : un operator ne voit que les distributeurs de sa commune (404
    * sinon, cohérent avec /admin/maintenance-tickets/:id).
    */
+  /**
+   * GET /v1/admin/distributors/:id/qr — l'adresse à imprimer dans le QR code
+   * de la borne, secret compris.
+   *
+   * Réservé aux admins : le secret est ce qui distingue « j'ai scanné le QR »
+   * de « j'ai tapé l'URL », et c'est cette différence qui dispense de la
+   * vérification de position (cf. kiosk.ts, POST /:serial/loans). Il ne passe
+   * donc jamais par la route publique GET /v1/distributors/:id.
+   */
+  app.get('/:id/qr', {
+    onRequest: [app.authenticate],
+    schema: {
+      params: z.object({ id: z.string().uuid() }),
+      response: {
+        200: z.object({
+          serialNumber: z.string(),
+          /** Ce que le QR code doit contenir, tel quel. */
+          url: z.string().url(),
+        }),
+        401: ErrorDTO, 403: ErrorDTO, 404: ErrorDTO,
+      },
+    },
+  }, async (req, reply) => {
+    const auth = requireAdminOrOperator(req, reply)
+    if (!auth.ok) return
+
+    const conditions = [eq(distributors.id, req.params.id)]
+    if (auth.scope) conditions.push(eq(distributors.communeId, auth.scope.communeId))
+
+    const [dist] = await db
+      .select({ serialNumber: distributors.serialNumber, qrSecret: distributors.qrSecret })
+      .from(distributors)
+      .where(and(...conditions))
+      .limit(1)
+    if (!dist) return reply.code(404).send({ error: 'distributor_not_found' })
+
+    const url = new URL(`/b/${encodeURIComponent(dist.serialNumber)}`, env.CITIZEN_APP_BASE_URL)
+    url.searchParams.set('k', dist.qrSecret)
+    return { serialNumber: dist.serialNumber, url: url.toString() }
+  })
+
   app.get('/:id/health', {
     onRequest: [app.authenticate],
     schema: {

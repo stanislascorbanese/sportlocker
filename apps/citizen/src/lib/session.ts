@@ -12,6 +12,10 @@
 
 const STAY_KEY = 'sl-stay'
 const LOAN_KEY = 'sl-loan'
+/** Jeton de session du compte (libre-service), émis par l'API contre le jeton Firebase. */
+const SESSION_KEY = 'sl-session'
+/** Le secret lu dans le QR d'une borne, gardé le temps d'un emprunt. */
+const QR_KEY = 'sl-qr'
 
 export interface StayIdentity {
   /** Numéro d'emplacement ou de réservation, tel qu'il figure sur son contrat. */
@@ -57,3 +61,14 @@ export const forgetStay = () => clear(STAY_KEY)
 export const getLoanId = () => read<string>(LOAN_KEY)
 export const saveLoanId = (id: string) => write(LOAN_KEY, id)
 export const forgetLoan = () => clear(LOAN_KEY)
+
+export const getSessionToken = () => read<string>(SESSION_KEY)
+export const saveSessionToken = (token: string) => write(SESSION_KEY, token)
+export const forgetSessionToken = () => clear(SESSION_KEY)
+
+/**
+ * Le secret du QR code, par borne : scanner le QR prouve qu'on est devant la
+ * machine, et cette preuve vaut pour l'emprunt qui suit — pas au-delà.
+ */
+export const getQrSecret = (serial: string) => read<Record<string, string>>(QR_KEY)?.[serial] ?? null
+export const saveQrSecret = (serial: string, secret: string) => write(QR_KEY, { [serial]: secret })

@@ -13,13 +13,21 @@ export const fr: Copy = {
   themeToDark: 'Passer en thème sombre',
 
   home: {
-    title: 'Quel est le code',
-    titleAccent: 'de la borne ?',
-    hint: 'Il est imprimé sous le QR code, en haut de la borne. Il ressemble à SL-001.',
-    fieldLabel: 'Code de la borne',
-    submit: 'Continuer',
+    title: 'Trouver une borne',
+    hint: 'Cherchez par nom, par lieu ou par le code imprimé sous le QR, en haut de la borne.',
     hasLoan: 'Vous avez un article emprunté.',
     hasLoanLink: 'Le rendre',
+  },
+
+  recherche: {
+    label: 'Nom, lieu ou code de la borne',
+    placeholder: 'Ex. : St-Jean, Places Dorées, SL-001',
+    plusProches: 'Les plus proches de vous',
+    toutes: 'Toutes les bornes',
+    localisation: 'Recherche de votre position…',
+    aucune: (requete) => `Aucune borne ne correspond à « ${requete} ».`,
+    ouvrirCode: (code) => `Ouvrir la borne dont le code est ${code}`,
+    sansPosition: 'emplacement inconnu',
   },
 
   kiosk: {
@@ -56,6 +64,57 @@ export const fr: Copy = {
     emptyAgain: 'Revérifier',
     footer:
       'Un article à la fois. Rapportez-le quand vous avez fini, un autre vacancier l’attend peut-être.',
+    caution: (montant) => `caution ${montant}`,
+    tarif: (montant) => `${montant} par emprunt, réglé avec votre carte enregistrée.`,
+  },
+
+  connexion: {
+    title: 'Se connecter',
+    hint: 'Un compte sert à vous rendre ce que vous avez emprunté — et à vous le débiter si ça ne revient pas. Rien d’autre.',
+    google: 'Continuer avec Google',
+    email: 'Recevoir un lien par e-mail',
+    emailLabel: 'Votre adresse e-mail',
+    emailSubmit: 'Envoyer le lien',
+    emailBusy: 'Envoi…',
+    emailSent: (email) => `Un lien de connexion est parti vers ${email}. Ouvrez-le sur ce téléphone.`,
+    emailMissing: 'Ce lien a été ouvert sur un autre appareil. Redemandez un lien depuis celui-ci.',
+    back: 'Retour',
+    busy: 'Connexion…',
+    nonConfigure: 'La connexion n’est pas disponible sur cette installation. Utilisez le numéro de séjour, ou prévenez l’accueil.',
+    terms: 'En continuant, vous acceptez les conditions d’utilisation de SportLocker.',
+  },
+
+  libre: {
+    title: 'Emprunter ici, sans être client',
+    hint: 'Cette borne est ouverte à tous. Voici comment ça marche.',
+    etapeCompte: 'Vous vous connectez, avec Google ou un lien envoyé par e-mail.',
+    etapeCarte: (heures) =>
+      `Vous enregistrez une carte bancaire, une seule fois. Elle n’est débitée que si l’article n’est pas rendu dans les ${heures} h.`,
+    etapeCaution: (min, max) => (min === max ? `Caution : ${min} par article.` : `Caution : de ${min} à ${max} selon l’article.`),
+    tarifGratuit: 'L’emprunt est gratuit.',
+    tarifPayant: (prix) => `L’emprunt coûte ${prix}, réglé avec la carte enregistrée.`,
+    continuer: 'Continuer',
+    sejour: 'Je suis client : j’ai un numéro de séjour',
+    connecte: 'Connecté',
+    changerCompte: 'Changer de compte',
+    sessionExpiree: 'Votre session a expiré. Reconnectez-vous pour continuer.',
+  },
+
+  carteBancaire: {
+    title: 'Votre carte bancaire',
+    hint: (heures) =>
+      `Elle sert de caution, une seule fois pour tous vos emprunts. Rien n’est bloqué sur votre compte : elle n’est débitée que si un article n’est pas rendu dans les ${heures} h.`,
+    submit: 'Enregistrer la carte',
+    busy: 'Vérification…',
+    simulee: 'Enregistrer une carte de test',
+    simuleeHint: 'Installation de démonstration : aucune banque n’est appelée.',
+    enregistree: (last4) => `Carte enregistrée : •••• ${last4}`,
+    nonConfigure: 'Le paiement n’est pas disponible sur cette installation. Prévenez l’accueil.',
+  },
+
+  presence: {
+    demande: 'Vérification que vous êtes bien devant la borne…',
+    refus: 'Sans votre position, scannez le QR code collé sur la borne pour continuer.',
   },
 
   opened: {
@@ -85,6 +144,16 @@ export const fr: Copy = {
     returnedHint:
       'Rangez le matériel dans le casier et refermez bien la porte. C’est tout, merci !',
     done: 'Terminé',
+  },
+
+  carte: {
+    title: 'Où sont les bornes ?',
+    hint: 'Touchez une borne pour voir ce qu\'elle contient.',
+    chargement: 'Chargement de la carte…',
+    erreur: "La carte n'a pas pu se charger. Utilisez le code inscrit sur la borne.",
+    disponibles: 'disponibles',
+    vide: 'aucun article disponible',
+    bornesIndispo: 'Les bornes ne se sont pas affichées. Réessayez dans un instant.',
   },
 
   notFound: {
@@ -125,6 +194,13 @@ export const fr: Copy = {
     loan_not_found: 'Cet emprunt est déjà clôturé.',
     locker_stuck: "Le casier n'a pas répondu. Prévenez l'accueil, on s'en occupe.",
     no_free_locker: "Tous les casiers sont occupés. Prévenez l'accueil.",
+    account_required: 'Connectez-vous pour emprunter sur cette borne.',
+    regime_clients: "Cette borne est réservée aux clients de l'établissement : utilisez votre numéro de séjour.",
+    card_required: 'Enregistrez une carte bancaire pour emprunter. Elle ne sera débitée que si l’article n’est pas rendu.',
+    card_not_saved: "La carte n'a pas pu être enregistrée. Réessayez, ou utilisez une autre carte.",
+    presence_required: 'Approchez-vous de la borne, ou scannez le QR code collé dessus.',
+    payment_failed: "Le paiement de l'emprunt a été refusé par votre banque. Rien n'a été débité.",
+    payment_unavailable: "Cette borne ne peut pas encaisser d'emprunt pour le moment. Prévenez l'accueil.",
     network: 'Pas de connexion. Approchez-vous de la borne et réessayez.',
     bad_response: "La borne a répondu quelque chose d'inattendu. Prévenez l'accueil.",
   },

@@ -42,10 +42,9 @@ COPY apps/citizen ./apps/citizen
 # Railway les injecte comme build args si on les déclare avec ARG ici.
 # Sans valeur, le build passe mais l'app ne pourra pas joindre Firebase/API
 # côté client → set ces variables dans Service → Variables → "Build Args".
-# L'app vacancier n'a plus ni Firebase ni Stripe. Il ne reste que deux
-# variables, et elles sont bakées dans le bundle client au build — donc à
-# déclarer dans Railway → Service → Variables → Build Args, pas seulement en
-# variables d'exécution.
+# Toutes les NEXT_PUBLIC_* sont bakées dans le bundle client au build — donc
+# à poser dans Railway → service → Variables (Railway les passe au build dès
+# qu'elles sont déclarées en ARG ici), pas seulement en variables d'exécution.
 #
 # NEXT_PUBLIC_DEMO=1 rejoue le parcours en mémoire, sans API. À laisser à 1
 # tant que les routes /v1/kiosk/* n'existent pas côté services/api
@@ -53,10 +52,28 @@ COPY apps/citizen ./apps/citizen
 ARG NEXT_PUBLIC_API_URL
 ARG NEXT_PUBLIC_DEMO
 ARG NEXT_PUBLIC_SENTRY_DSN
+# URL du .pmtiles sur R2. Baké au build comme les autres NEXT_PUBLIC_* :
+# sans elle au moment du build, la carte se construit sans fond de plan.
+ARG NEXT_PUBLIC_TUILES_URL
+# Libre-service (18/09) : le compte (Firebase, Google + lien e-mail) et la
+# carte enregistrée (Stripe Elements). Sans elles, l'app dit que la connexion
+# ou le paiement n'est pas disponible sur cette installation — le parcours par
+# numéro de séjour reste entier.
+ARG NEXT_PUBLIC_FIREBASE_API_KEY
+ARG NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN
+ARG NEXT_PUBLIC_FIREBASE_PROJECT_ID
+ARG NEXT_PUBLIC_FIREBASE_APP_ID
+ARG NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
 
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL \
     NEXT_PUBLIC_DEMO=$NEXT_PUBLIC_DEMO \
-    NEXT_PUBLIC_SENTRY_DSN=$NEXT_PUBLIC_SENTRY_DSN
+    NEXT_PUBLIC_SENTRY_DSN=$NEXT_PUBLIC_SENTRY_DSN \
+    NEXT_PUBLIC_TUILES_URL=$NEXT_PUBLIC_TUILES_URL \
+    NEXT_PUBLIC_FIREBASE_API_KEY=$NEXT_PUBLIC_FIREBASE_API_KEY \
+    NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=$NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN \
+    NEXT_PUBLIC_FIREBASE_PROJECT_ID=$NEXT_PUBLIC_FIREBASE_PROJECT_ID \
+    NEXT_PUBLIC_FIREBASE_APP_ID=$NEXT_PUBLIC_FIREBASE_APP_ID \
+    NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=$NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
 
 # Compile @sportlocker/types → dist/ AVANT l'app. Les exports du paquet
 # pointent sur ./dist/index.js : sans cette étape, `next build` échoue à

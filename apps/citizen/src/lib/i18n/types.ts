@@ -38,14 +38,29 @@ export interface Copy {
   themeToLight: string
   themeToDark: string
 
+  /** L'accueil : la carte publique et la recherche de borne, avant toute identification. */
   home: {
     title: string
-    titleAccent: string
     hint: string
-    fieldLabel: string
-    submit: string
     hasLoan: string
     hasLoanLink: string
+  }
+
+  /** Recherche de borne par nom, lieu ou code, classee par distance. */
+  recherche: {
+    label: string
+    placeholder: string
+    /** En-tete de la liste quand rien n'est tape et que la position est connue. */
+    plusProches: string
+    /** En-tete de la liste quand rien n'est tape et que la position est inconnue. */
+    toutes: string
+    localisation: string
+    /** Aucune borne ne correspond a ce qui est tape. */
+    aucune: (requete: string) => string
+    /** Ouvrir quand meme la page de la borne avec ce qui est tape, pris pour un code. */
+    ouvrirCode: (code: string) => string
+    /** Borne dont on ne connait pas l'emplacement. */
+    sansPosition: string
   }
 
   kiosk: {
@@ -78,6 +93,64 @@ export interface Copy {
     emptyHint: string
     emptyAgain: string
     footer: string
+    /** Libre-service : la caution d'un article, sur sa tuile — « caution 25 € ». */
+    caution: (montant: string) => string
+    /** Libre-service : le tarif de l'emprunt, sous le titre. */
+    tarif: (montant: string) => string
+  }
+
+  /** Page de connexion (libre-service) : Google, ou un lien par e-mail. */
+  connexion: {
+    title: string
+    hint: string
+    google: string
+    email: string
+    emailLabel: string
+    emailSubmit: string
+    emailBusy: string
+    emailSent: (email: string) => string
+    /** Le lien a été ouvert sur un autre appareil : l'adresse à confirmer manque. */
+    emailMissing: string
+    back: string
+    busy: string
+    nonConfigure: string
+    terms: string
+  }
+
+  /** Écran d'explication avant d'emprunter en libre-service (décision n°2 du 15/09). */
+  libre: {
+    title: string
+    hint: string
+    etapeCompte: string
+    etapeCarte: (heures: number) => string
+    etapeCaution: (min: string, max: string) => string
+    tarifGratuit: string
+    tarifPayant: (prix: string) => string
+    continuer: string
+    /** Le client de l'établissement garde sa porte : le numéro de séjour. */
+    sejour: string
+    connecte: string
+    changerCompte: string
+    sessionExpiree: string
+  }
+
+  /** Enregistrement de la carte bancaire (libre-service). */
+  carteBancaire: {
+    title: string
+    hint: (heures: number) => string
+    submit: string
+    busy: string
+    /** Mode simulé, sans banque : le bouton dit ce qu'il fait. */
+    simulee: string
+    simuleeHint: string
+    enregistree: (last4: string) => string
+    nonConfigure: string
+  }
+
+  /** Preuve de présence sans QR : la position du téléphone. */
+  presence: {
+    demande: string
+    refus: string
   }
 
   opened: {
@@ -107,6 +180,19 @@ export interface Copy {
     done: string
   }
 
+  /** Carte publique des bornes — deuxième porte d'entrée, quand le QR n'est pas là. */
+  carte: {
+    title: string
+    hint: string
+    chargement: string
+    erreur: string
+    /** Suffixe après le nombre : « 3 disponibles ». */
+    disponibles: string
+    /** Borne sans aucun article libre. */
+    vide: string
+    /** La carte s'affiche mais la liste des bornes n'a pas repondu. */
+    bornesIndispo: string
+  }
   notFound: { title: string; hint: string; cta: string }
   crash: { title: string; hint: string; cta: string }
 

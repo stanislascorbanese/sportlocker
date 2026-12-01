@@ -21,8 +21,18 @@ const CommuneDTO = z.object({
   monthlyFeeCents: z.number().int().min(0),
   contactEmail: z.string().nullable(),
   contactPhone: z.string().nullable(),
+  // Libre-service (migration 0022).
+  accessRegime: z.enum(['clients', 'ouvert']),
+  chargeDelayHours: z.number().int().min(1).max(168),
+  loanFeeCents: z.number().int().min(0),
   distributorCount: z.number().int().min(0),
 })
+
+const AccessRegimeBody = z.enum(['clients', 'ouvert'])
+/** 1 h à 7 jours : au-delà, une caution débitée une semaine plus tard n'est plus comprise. */
+const ChargeDelayBody = z.number().int().min(1).max(168)
+/** Plafond de 100 € par emprunt : au-dessus, ce n'est plus un prêt de ballon. */
+const LoanFeeBody = z.number().int().min(0).max(10_000)
 
 const CreateBody = z.object({
   inseeCode:    z.string().regex(/^\d{5}$/, 'must_be_5_digits'),
@@ -36,6 +46,9 @@ const CreateBody = z.object({
   monthlyFeeCents: z.number().int().min(0).max(1_000_000).default(0),
   contactEmail: z.string().email().max(180).nullable().optional(),
   contactPhone: z.string().min(6).max(20).nullable().optional(),
+  accessRegime: AccessRegimeBody.optional(),
+  chargeDelayHours: ChargeDelayBody.optional(),
+  loanFeeCents: LoanFeeBody.optional(),
 })
 
 const UpdateBody = z.object({
@@ -49,6 +62,9 @@ const UpdateBody = z.object({
   monthlyFeeCents: z.number().int().min(0).max(1_000_000).optional(),
   contactEmail:    z.string().email().max(180).nullable().optional(),
   contactPhone:    z.string().min(6).max(20).nullable().optional(),
+  accessRegime:    AccessRegimeBody.optional(),
+  chargeDelayHours: ChargeDelayBody.optional(),
+  loanFeeCents:    LoanFeeBody.optional(),
 }).refine((d) => Object.keys(d).length > 0, { message: 'at_least_one_field_required' })
 
 const ErrorDTO = z.object({ error: z.string() })
@@ -71,6 +87,9 @@ type CommuneRow = {
   monthlyFeeCents: number
   contactEmail: string | null
   contactPhone: string | null
+  accessRegime: 'clients' | 'ouvert'
+  chargeDelayHours: number
+  loanFeeCents: number
   distributorCount: number
 }
 
@@ -88,6 +107,9 @@ function rowToDto(r: CommuneRow) {
     monthlyFeeCents: r.monthlyFeeCents,
     contactEmail: r.contactEmail,
     contactPhone: r.contactPhone,
+    accessRegime: r.accessRegime,
+    chargeDelayHours: r.chargeDelayHours,
+    loanFeeCents: r.loanFeeCents,
     distributorCount: r.distributorCount,
   }
 }
@@ -105,6 +127,9 @@ const baseSelect = {
   monthlyFeeCents: communes.monthlyFeeCents,
   contactEmail: communes.contactEmail,
   contactPhone: communes.contactPhone,
+  accessRegime: communes.accessRegime,
+  chargeDelayHours: communes.chargeDelayHours,
+  loanFeeCents: communes.loanFeeCents,
   distributorCount: distributorCountExpr,
 }
 
@@ -211,6 +236,11 @@ export async function adminCommuneRoutes(rawApp: FastifyInstance) {
         monthlyFeeCents: body.monthlyFeeCents,
         contactEmail:    body.contactEmail ?? null,
         contactPhone:    body.contactPhone ?? null,
+        // Réservé à ses clients tant qu'on ne dit pas le contraire : ouvrir
+        // engage une caution et une relecture juridique, pas un défaut.
+        accessRegime:    body.accessRegime ?? 'clients',
+        chargeDelayHours: body.chargeDelayHours ?? 24,
+        loanFeeCents:    body.loanFeeCents ?? 0,
       }).returning()
 
       return reply.code(201).send({
@@ -226,6 +256,9 @@ export async function adminCommuneRoutes(rawApp: FastifyInstance) {
         monthlyFeeCents: created!.monthlyFeeCents,
         contactEmail: created!.contactEmail,
         contactPhone: created!.contactPhone,
+        accessRegime: created!.accessRegime,
+        chargeDelayHours: created!.chargeDelayHours,
+        loanFeeCents: created!.loanFeeCents,
         distributorCount: 0,
       })
     } catch (err) {
@@ -273,6 +306,9 @@ export async function adminCommuneRoutes(rawApp: FastifyInstance) {
     if (body.monthlyFeeCents !== undefined) update['monthlyFeeCents'] = body.monthlyFeeCents
     if (body.contactEmail !== undefined)    update['contactEmail'] = body.contactEmail
     if (body.contactPhone !== undefined)    update['contactPhone'] = body.contactPhone
+    if (body.accessRegime !== undefined)    update['accessRegime'] = body.accessRegime
+    if (body.chargeDelayHours !== undefined) update['chargeDelayHours'] = body.chargeDelayHours
+    if (body.loanFeeCents !== undefined)    update['loanFeeCents'] = body.loanFeeCents
 
     const [updated] = await db
       .update(communes)
