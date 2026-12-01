@@ -1,0 +1,175 @@
+---
+/**
+ * La scène de l'accueil : une borne de huit casiers au bord d'un terrain
+ * multisports, en fin d'après-midi.
+ *
+ * Un seul mouvement, joué une fois au chargement : la porte du casier 4 s'ouvre
+ * et une balle de tennis en sort. C'est exactement ce que fait le produit, en
+ * trois secondes, sans un mot. Le reste de la scène est fixe.
+ *
+ * Illustration vectorielle à la main, aucune photo : la borne n'est pas encore
+ * installée chez un client, on ne montre donc que ce qui existe (le dessin de
+ * la borne, cf. la fiche technique) et on n'invente ni camping ni vacancier.
+ */
+---
+
+<svg
+  class="scene"
+  viewBox="0 0 640 560"
+  role="img"
+  aria-label="Dessin de la borne SportLocker : huit casiers verts, dont un ouvert d'où sort une balle de tennis, posée au bord d'un terrain multisports."
+>
+  <defs>
+    <linearGradient id="sc-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#BFE6F2" />
+      <stop offset="0.65" stop-color="#FFE9BE" />
+      <stop offset="1" stop-color="#FFD9A0" />
+    </linearGradient>
+    <linearGradient id="sc-court" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2E8F6F" />
+      <stop offset="1" stop-color="#1F7A5D" />
+    </linearGradient>
+    <radialGradient id="sc-glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFE08A" stop-opacity="0.95" />
+      <stop offset="1" stop-color="#FFE08A" stop-opacity="0" />
+    </radialGradient>
+    <clipPath id="sc-clip"><rect width="640" height="560" rx="28" /></clipPath>
+  </defs>
+
+  <g clip-path="url(#sc-clip)">
+    <rect width="640" height="560" fill="url(#sc-sky)" />
+
+    <!-- Soleil bas -->
+    <circle cx="150" cy="330" r="170" fill="url(#sc-glow)" />
+    <circle cx="150" cy="330" r="46" fill="#FFC83D" />
+
+    <!-- Dunes et pins -->
+    <path d="M0 372 C90 340 170 352 250 366 C340 382 430 336 640 358 V440 H0 Z" fill="#F3C98A" />
+    <path d="M0 402 C120 378 230 396 330 392 C440 388 540 366 640 384 V450 H0 Z" fill="#E9B676" />
+    <g fill="#14614A">
+      <g transform="translate(58 396)"><path d="M0 -84 L-14 -50 H-7 L-18 -26 H-9 L-22 2 H22 L9 -26 H18 L7 -50 H14 Z" /><rect x="-3" y="2" width="6" height="12" fill="#6B4A2B" /></g>
+      <g transform="translate(96 400) scale(0.78)" opacity="0.88"><path d="M0 -84 L-14 -50 H-7 L-18 -26 H-9 L-22 2 H22 L9 -26 H18 L7 -50 H14 Z" /><rect x="-3" y="2" width="6" height="12" fill="#6B4A2B" /></g>
+      <g transform="translate(588 392) scale(1.1)"><path d="M0 -84 L-14 -50 H-7 L-18 -26 H-9 L-22 2 H22 L9 -26 H18 L7 -50 H14 Z" /><rect x="-3" y="2" width="6" height="12" fill="#6B4A2B" /></g>
+    </g>
+
+    <!-- Terrain : sol et lignes -->
+    <rect y="436" width="640" height="124" fill="url(#sc-court)" />
+    <g fill="none" stroke="#FFFFFF" stroke-opacity="0.75" stroke-width="3">
+      <path d="M-20 470 L660 470" />
+      <path d="M96 470 L40 560" />
+      <path d="M296 470 L276 560" />
+      <path d="M496 470 L520 560" />
+      <path d="M-20 520 L660 520" opacity="0.5" />
+    </g>
+
+    <!-- Ombre de la borne -->
+    <ellipse cx="392" cy="498" rx="120" ry="13" fill="#0D1B2A" opacity="0.28" />
+
+    <!-- Borne -->
+    <g>
+      <rect x="282" y="86" width="220" height="408" rx="16" fill="#0D1B2A" />
+      <rect x="282" y="86" width="220" height="56" rx="16" fill="#16293B" />
+      <rect x="282" y="124" width="220" height="18" fill="#16293B" />
+      <!-- écran / QR -->
+      <rect x="298" y="98" width="30" height="30" rx="4" fill="#FFFFFF" />
+      <g fill="#0D1B2A">
+        <rect x="302" y="102" width="9" height="9" />
+        <rect x="315" y="102" width="9" height="9" />
+        <rect x="302" y="115" width="9" height="9" />
+        <rect x="318" y="118" width="6" height="6" />
+      </g>
+      <text x="340" y="119" font-family="'Bricolage Grotesque', 'DM Sans', system-ui, sans-serif" font-weight="800" font-size="19" fill="#FFFFFF">
+        Sport<tspan fill="#2BC295">Locker</tspan>
+      </text>
+
+      <!-- huit casiers : 2 colonnes x 4 rangées -->
+      {
+        [0, 1, 2, 3].flatMap((row) =>
+          [0, 1].map((col) => {
+            const x = 296 + col * 100
+            const y = 154 + row * 82
+            const ouvert = row === 1 && col === 1
+            return (
+              <g>
+                <rect x={x} y={y} width="92" height="72" rx="8" fill={ouvert ? '#F6FBF9' : '#0A1520'} />
+                {!ouvert && (
+                  <>
+                    <rect x={x} y={y} width="92" height="72" rx="8" fill="#1D9E75" />
+                    <rect x={x + 6} y={y + 6} width="80" height="60" rx="5" fill="none" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2" />
+                    <rect x={x + 70} y={y + 30} width="8" height="12" rx="3" fill="#0F6E56" />
+                  </>
+                )}
+              </g>
+            )
+          }),
+        )
+      }
+
+      <!-- casier 4 ouvert : intérieur, balle, puis porte qui pivote -->
+      <g>
+        <rect x="396" y="236" width="92" height="72" rx="8" fill="#F6FBF9" />
+        <rect x="396" y="236" width="92" height="72" rx="8" fill="#0A1520" opacity="0.1" />
+        <ellipse cx="442" cy="300" rx="28" ry="4" fill="#0D1B2A" opacity="0.18" />
+        <g class="scene-ball">
+          <circle cx="442" cy="286" r="14" fill="#E4F23A" />
+          <path d="M431 278 C438 284 438 292 431 298" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" />
+          <path d="M453 278 C446 284 446 292 453 298" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" />
+        </g>
+        <g class="scene-door">
+          <rect x="396" y="236" width="92" height="72" rx="8" fill="#1D9E75" />
+          <rect x="402" y="242" width="80" height="60" rx="5" fill="none" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2" />
+          <rect x="466" y="266" width="8" height="12" rx="3" fill="#0F6E56" />
+        </g>
+      </g>
+
+      <!-- pieds -->
+      <rect x="304" y="494" width="22" height="8" rx="2" fill="#0A1520" />
+      <rect x="458" y="494" width="22" height="8" rx="2" fill="#0A1520" />
+    </g>
+
+    <!-- Raquette posée contre la borne -->
+    <g transform="rotate(-14 214 440)">
+      <ellipse cx="214" cy="408" rx="30" ry="38" fill="none" stroke="#0D1B2A" stroke-width="6" />
+      <path d="M190 394 H238 M188 408 H240 M190 422 H238 M204 372 V444 M216 370 V446 M228 372 V444" stroke="#0D1B2A" stroke-opacity="0.35" stroke-width="1.4" />
+      <rect x="210" y="444" width="8" height="52" rx="3" fill="#FFC83D" />
+    </g>
+  </g>
+</svg>
+
+<style>
+  .scene {
+    display: block;
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 28px 40px rgba(13, 27, 42, 0.18));
+  }
+
+  /* La porte pivote sur sa charnière (bord gauche) et la balle sort : joué une
+     fois, au chargement, puis la scène reste ouverte et immobile. */
+  .scene-door {
+    transform-box: fill-box;
+    transform-origin: left center;
+    animation: scene-door 0.9s 0.9s cubic-bezier(0.3, 0.7, 0.2, 1) both;
+  }
+  .scene-ball {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: scene-ball 1.5s 1.5s cubic-bezier(0.3, 0.6, 0.3, 1) both;
+  }
+
+  @keyframes scene-door {
+    to { transform: scaleX(0.14); }
+  }
+  @keyframes scene-ball {
+    0%   { transform: translate(0, 0); }
+    40%  { transform: translate(-70px, -50px); }
+    70%  { transform: translate(-130px, 168px); }
+    82%  { transform: translate(-150px, 126px); }
+    100% { transform: translate(-172px, 188px); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scene-door { animation: none; transform: scaleX(0.14); }
+    .scene-ball { animation: none; transform: translate(-172px, 188px); }
+  }
+</style>
