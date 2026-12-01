@@ -112,6 +112,54 @@ async function seedLoan(
   return loanId
 }
 
+/**
+ * Un emprunt de libre-service : porté par un COMPTE, sans séjour. C'est la
+ * seconde forme d'emprunt (migration 0022) — la liste doit y lire le compte et
+ * l'état de la caution là où un emprunt par séjour lit le séjour.
+ */
+async function seedAccountLoan(
+  site: Site,
+  opts: {
+    displayName?: string | null
+    chargeStatus?: 'scheduled' | 'failed' | 'charged'
+    dueInHours?: number | null
+    error?: string | null
+    cautionCents?: number
+    feeCents?: number
+  } = {},
+): Promise<{ loanId: string; email: string }> {
+  const accountId = randomUUID()
+  const email = accountId.slice(0, 8) + '@vacancier.local'
+  await pgSql`INSERT INTO users (id, firebase_uid, email, display_name, role)
+    VALUES (${accountId}, ${'fb-' + accountId.slice(0, 8)}, ${email},
+            ${opts.displayName ?? null}, 'citizen')`
+
+  const lockerId = randomUUID()
+  await pgSql`INSERT INTO lockers (id, distributor_id, position, state)
+    VALUES (${lockerId}, ${site.distributorId}, ${Math.floor(Math.random() * 1000)}, 'idle')`
+
+  const typeId = randomUUID()
+  await pgSql`INSERT INTO item_types (id, slug, name, category, caution_cents, max_duration_minutes)
+    VALUES (${typeId}, ${'raquette-' + typeId.slice(0, 6)}, 'Raquette', 'sport', 0, 240)`
+
+  const itemId = randomUUID()
+  await pgSql`INSERT INTO items (id, item_type_id, rfid_tag)
+    VALUES (${itemId}, ${typeId}, ${'rfid-' + itemId.slice(0, 10)})`
+
+  const dueAt = opts.dueInHours == null
+    ? null
+    : new Date(Date.now() + opts.dueInHours * 3_600_000)
+  const loanId = randomUUID()
+  await pgSql`INSERT INTO loans (id, user_id, distributor_id, locker_id, item_id, borrowed_at,
+                                 presence_proof, caution_cents, fee_cents,
+                                 charge_status, charge_due_at, charge_error)
+    VALUES (${loanId}, ${accountId}, ${site.distributorId}, ${lockerId}, ${itemId},
+            ${new Date(Date.now() - 2 * 3_600_000)}, 'qr',
+            ${opts.cautionCents ?? 3000}, ${opts.feeCents ?? 0},
+            ${opts.chargeStatus ?? 'scheduled'}, ${dueAt}, ${opts.error ?? null})`
+  return { loanId, email }
+}
+
 beforeAll(async () => {
   let databaseUrl = process.env.TEST_PG_URL
   if (!databaseUrl) {
@@ -226,6 +274,70 @@ describe('GET /v1/admin/loans', () => {
   })
 })
 
+describe('GET /v1/admin/loans — emprunts par compte (libre-service)', () => {
+  it('lit le compte et la caution là où un emprunt par séjour lit le séjour', async () => {
+    const site = await seedSite()
+    const { email } = await seedAccountLoan(site, {
+      displayName: 'Camille Durand', chargeStatus: 'scheduled', dueInHours: 24,
+      cautionCents: 3000, feeCents: 200,
+    })
+
+    const res = await app.inject({
+      method: 'GET', url: '/v1/admin/loans', headers: { authorization: site.auth },
+    })
+    expect(res.statusCode).toBe(200)
+    const [loan] = res.json()
+    expect(loan.stay).toBeNull()
+    expect(loan.user).toMatchObject({ displayName: 'Camille Durand', email })
+    expect(loan.caution).toMatchObject({
+      cents: 3000, feeCents: 200, status: 'scheduled', error: null,
+    })
+    expect(loan.caution.dueAt).not.toBeNull()
+    expect(loan.item.label).toBe('Raquette')
+  })
+
+  it('rend un compte sans nom, une caution sans échéance et l\'erreur de débit', async () => {
+    const site = await seedSite()
+    await seedAccountLoan(site, {
+      displayName: null, chargeStatus: 'failed', dueInHours: null, error: 'card_declined',
+    })
+
+    const res = await app.inject({
+      method: 'GET', url: '/v1/admin/loans', headers: { authorization: site.auth },
+    })
+    const [loan] = res.json()
+    expect(loan.user.displayName).toBeNull()
+    expect(loan.caution.status).toBe('failed')
+    expect(loan.caution.dueAt).toBeNull()
+    expect(loan.caution.error).toBe('card_declined')
+  })
+
+  it('un emprunt par séjour n\'a ni compte ni caution', async () => {
+    const site = await seedSite()
+    await seedLoan(site, { ref: '7', lastName: 'Sejour' })
+
+    const [loan] = (await app.inject({
+      method: 'GET', url: '/v1/admin/loans', headers: { authorization: site.auth },
+    })).json()
+    expect(loan.stay.lastName).toBe('Sejour')
+    expect(loan.user).toBeNull()
+    expect(loan.caution).toBeNull()
+  })
+
+  it('le lien avec le camping passe par la borne : jamais d\'emprunt par compte chez un autre', async () => {
+    const a = await seedSite('Camping A')
+    const b = await seedSite('Camping B')
+    await seedAccountLoan(a, { displayName: 'ChezA' })
+    await seedAccountLoan(b, { displayName: 'ChezB' })
+
+    const res = await app.inject({
+      method: 'GET', url: '/v1/admin/loans', headers: { authorization: a.auth },
+    })
+    const noms = res.json().map((l: { user: { displayName: string } }) => l.user.displayName)
+    expect(noms).toEqual(['ChezA'])
+  })
+})
+
 describe('POST /v1/admin/loans/:id/charge', () => {
   it('marque puis démarque un emprunt passé en compte séjour', async () => {
     const site = await seedSite()
@@ -255,6 +367,25 @@ describe('POST /v1/admin/loans/:id/charge', () => {
       headers: { authorization: a.auth }, payload: { charged: true },
     })
     expect(res.statusCode).toBe(404)
+  })
+
+  it('marque aussi un emprunt par compte, et ferme la porte à un autre camping', async () => {
+    const a = await seedSite('Camping A')
+    const b = await seedSite('Camping B')
+    const { loanId } = await seedAccountLoan(a)
+
+    const chezLeVoisin = await app.inject({
+      method: 'POST', url: `/v1/admin/loans/${loanId}/charge`,
+      headers: { authorization: b.auth }, payload: { charged: true },
+    })
+    expect(chezLeVoisin.statusCode).toBe(404)
+
+    const chezSoi = await app.inject({
+      method: 'POST', url: `/v1/admin/loans/${loanId}/charge`,
+      headers: { authorization: a.auth }, payload: { charged: true },
+    })
+    expect(chezSoi.statusCode).toBe(200)
+    expect(chezSoi.json().chargedAt).not.toBeNull()
   })
 })
 
