@@ -8,7 +8,7 @@ const config: Config = {
     extend: {
       // Même police de titres que le site (sportlocker.fr) depuis décembre 2026.
       fontFamily: {
-        display: ['"Bricolage Grotesque"', '"DM Sans"', 'system-ui', 'sans-serif'],
+        display: ['"Instrument Sans"', '"DM Sans"', 'system-ui', 'sans-serif'],
       },
     },
   },

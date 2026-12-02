@@ -17,7 +17,7 @@ export function TopBar({ siteName }: { siteName?: string | undefined }) {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/logo-mark.png" alt="" width={32} height={32} className="h-8 w-8 shrink-0" />
         <span className="min-w-0">
-          <span className="block truncate font-display text-[1.0625rem] font-extrabold leading-none tracking-tight text-ink">
+          <span className="block truncate font-display text-[1.0625rem] font-bold leading-none tracking-tight text-ink">
             Sport<span className="text-brand">Locker</span>
           </span>
           {siteName ? (
