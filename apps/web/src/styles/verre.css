@@ -1,0 +1,617 @@
+/*
+ * Accueil « verre » — décembre 2026.
+ *
+ * Direction : sobre. Un gris froid, l'encre du logo, le vert du logo comme seul
+ * accent. Le seul effet est le verre : des panneaux translucides qui floutent
+ * ce qu'il y a derrière (des halos vert et bleu, fixes, très doux).
+ *
+ * Tout est scopé sous `body.verre` : les autres pages gardent le thème sombre
+ * d'origine tant qu'elles n'ont pas été reprises une à une.
+ */
+html:has(body.verre) {
+  background: #eef1f4;
+}
+
+body.verre {
+  --e-ink: #0e1a24;
+  --e-ink-2: #55636f;
+  --e-green: #1d9e75;
+  --e-green-deep: #0f6e56;
+  --e-line: rgba(14, 26, 36, 0.1);
+  --e-display: 'Instrument Sans', 'DM Sans', system-ui, sans-serif;
+
+  position: relative;
+  background: transparent;
+  color: var(--e-ink);
+}
+
+/* Les halos que le verre vient flouter. Fixes : le verre glisse dessus. */
+body.verre::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60vmax 46vmax at 88% -8%, rgba(29, 158, 117, 0.26), transparent 62%),
+    radial-gradient(56vmax 44vmax at -12% 34%, rgba(95, 168, 211, 0.3), transparent 62%),
+    radial-gradient(52vmax 40vmax at 72% 96%, rgba(29, 158, 117, 0.16), transparent 62%), #eef1f4;
+}
+
+/* ─── Le verre ─────────────────────────────────────────────────────────────── */
+body.verre .e-glass,
+body.verre .e-offre:not(.e-offre-vedette),
+body.verre .e-charge,
+body.verre .e-stage,
+body.verre .e-pilot-grid,
+body.verre .e-day-track {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.4));
+  -webkit-backdrop-filter: blur(24px) saturate(165%);
+  backdrop-filter: blur(24px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 24px 60px -30px rgba(14, 26, 36, 0.35);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  body.verre .e-glass,
+  body.verre .e-offre:not(.e-offre-vedette),
+  body.verre .e-charge,
+  body.verre .e-stage,
+  body.verre .e-pilot-grid,
+  body.verre .e-day-track {
+    background: rgba(255, 255, 255, 0.92);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  body.verre .e-glass,
+  body.verre .e-offre:not(.e-offre-vedette),
+  body.verre .e-charge,
+  body.verre .e-stage,
+  body.verre .e-pilot-grid,
+  body.verre .e-day-track {
+    background: #ffffff;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* La barre de navigation devient du verre à son tour. */
+body.verre nav#nav {
+  background: rgba(255, 255, 255, 0.55) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  backdrop-filter: blur(22px) saturate(170%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow: 0 1px 0 rgba(14, 26, 36, 0.06);
+}
+
+/* ─── Mise en page commune ─────────────────────────────────────────────────── */
+.verre .e-wrap {
+  width: min(1120px, 100% - 40px);
+  margin-inline: auto;
+}
+.verre .e-block {
+  padding-block: clamp(64px, 9vw, 120px);
+}
+.verre .e-h2 {
+  font-family: var(--e-display);
+  font-weight: 600;
+  font-size: clamp(1.8rem, 3.8vw, 2.8rem);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: var(--e-ink);
+  max-width: 20ch;
+  text-wrap: balance;
+  text-shadow: none;
+}
+.verre .e-lead {
+  margin-top: 18px;
+  max-width: 56ch;
+  font-size: 1.075rem;
+  line-height: 1.65;
+  color: var(--e-ink-2);
+  text-shadow: none;
+}
+.verre .e-note {
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--e-ink-2);
+  text-shadow: none;
+}
+
+/* ─── Boutons ─────────────────────────────────────────────────────────────── */
+.verre .e-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0 28px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 1rem;
+  text-decoration: none;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+.verre .e-btn:focus-visible {
+  outline: 3px solid var(--e-ink);
+  outline-offset: 3px;
+}
+.verre .e-btn-main {
+  background: var(--e-green-deep);
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 10px 24px -12px rgba(15, 110, 86, 0.7);
+}
+.verre .e-btn-main:hover {
+  background: #0b5c47;
+  transform: translateY(-1px);
+}
+.verre .e-btn-ghost {
+  background: rgba(255, 255, 255, 0.55);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  color: var(--e-ink);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.85), inset 0 0 0 2px rgba(14, 26, 36, 0.12);
+}
+.verre .e-btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.85);
+}
+
+/* ─── Hero ────────────────────────────────────────────────────────────────── */
+.verre .e-hero {
+  padding-top: clamp(112px, 14vw, 156px);
+  padding-bottom: clamp(40px, 6vw, 72px);
+}
+.verre .e-hero-grid {
+  display: grid;
+  gap: 32px;
+  align-items: center;
+}
+@media (min-width: 960px) {
+  .verre .e-hero-grid {
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 40px;
+  }
+}
+.verre .e-hero h1 {
+  font-family: var(--e-display);
+  font-weight: 600;
+  font-size: clamp(2.4rem, 5.6vw, 4.4rem);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  color: var(--e-ink);
+  max-width: 14ch;
+  text-wrap: balance;
+  text-shadow: none;
+}
+.verre .e-hero-sub {
+  margin-top: 24px;
+  max-width: 46ch;
+  font-size: clamp(1.05rem, 1.6vw, 1.15rem);
+  line-height: 1.65;
+  color: var(--e-ink-2);
+  text-shadow: none;
+}
+.verre .e-hero-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 32px;
+}
+.verre .e-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  margin-top: 28px;
+  padding: 0;
+  list-style: none;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--e-ink);
+}
+.verre .e-facts li::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 10px;
+  border-radius: 50%;
+  background: var(--e-green);
+  vertical-align: 1px;
+}
+
+/* ─── Une journée au camping ──────────────────────────────────────────────── */
+.verre .e-day {
+  margin-top: 44px;
+  display: grid;
+  gap: 14px;
+}
+.verre .e-day-row {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  align-items: center;
+  gap: 14px;
+}
+.verre .e-day-label {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+.verre .e-day-track {
+  position: relative;
+  height: 44px;
+  border-radius: 14px;
+  overflow: hidden;
+}
+.verre .e-day-seg {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+.verre .e-day-open {
+  background: #2b3b49;
+}
+.verre .e-day-borne {
+  inset: 0;
+  background: linear-gradient(90deg, #1d9e75, #2bb78a);
+}
+.verre .e-day-play {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: repeating-linear-gradient(
+    135deg,
+    rgba(29, 158, 117, 0.3) 0 7px,
+    rgba(29, 158, 117, 0.14) 7px 14px
+  );
+  pointer-events: none;
+}
+.verre .e-day-axis {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  gap: 14px;
+}
+.verre .e-day-ticks {
+  position: relative;
+  height: 20px;
+  font-size: 0.78rem;
+  color: var(--e-ink-2);
+}
+.verre .e-day-ticks span {
+  position: absolute;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.verre .e-day-ticks span:last-child {
+  transform: translateX(-100%);
+}
+.verre .e-day-legend {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+  font-size: 0.85rem;
+  color: var(--e-ink-2);
+}
+.verre .e-day-legend i {
+  display: inline-block;
+  width: 26px;
+  height: 14px;
+  border-radius: 4px;
+  background: repeating-linear-gradient(135deg, rgba(29, 158, 117, 0.45) 0 6px, rgba(29, 158, 117, 0.2) 6px 12px);
+}
+
+/* ─── Le parcours du vacancier ────────────────────────────────────────────── */
+.verre .e-steps {
+  margin: 48px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0;
+  counter-reset: step;
+}
+@media (min-width: 860px) {
+  .verre .e-steps {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+  }
+}
+.verre .e-step {
+  padding: 28px 0;
+  border-top: 1px solid var(--e-ink);
+}
+.verre .e-step::before {
+  counter-increment: step;
+  content: counter(step);
+  display: block;
+  font-family: var(--e-display);
+  font-weight: 600;
+  font-size: 2.6rem;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--e-green-deep);
+}
+.verre .e-step h3 {
+  margin-top: 14px;
+  font-family: var(--e-display);
+  font-weight: 600;
+  font-size: 1.3rem;
+  letter-spacing: -0.02em;
+  color: var(--e-ink);
+}
+.verre .e-step p {
+  margin-top: 8px;
+  color: var(--e-ink-2);
+  line-height: 1.6;
+  text-shadow: none;
+}
+
+/* ─── Bande des campings pilotes : un grand panneau de verre ──────────────── */
+.verre .e-pilot .e-wrap {
+  width: min(1120px, 100% - 40px);
+}
+.verre .e-pilot-grid {
+  display: grid;
+  gap: 28px;
+  align-items: end;
+  padding: clamp(28px, 4.5vw, 56px);
+  border-radius: 28px;
+}
+@media (min-width: 860px) {
+  .verre .e-pilot-grid {
+    grid-template-columns: 1fr auto;
+  }
+}
+.verre .e-pilot .e-h2 {
+  max-width: 22ch;
+}
+
+/* ─── Ce que ça change : une colonne éditoriale ───────────────────────────── */
+.verre .e-gains {
+  margin: 48px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+}
+.verre .e-gain {
+  display: grid;
+  gap: 8px 40px;
+  padding-block: 28px;
+  border-top: 1px solid var(--e-line);
+}
+.verre .e-gain:last-child {
+  border-bottom: 1px solid var(--e-line);
+}
+@media (min-width: 860px) {
+  .verre .e-gain {
+    grid-template-columns: 0.9fr 1.1fr;
+    align-items: baseline;
+  }
+}
+.verre .e-gain h3 {
+  font-family: var(--e-display);
+  font-weight: 600;
+  font-size: clamp(1.25rem, 2.2vw, 1.6rem);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+.verre .e-gain p {
+  color: var(--e-ink-2);
+  line-height: 1.65;
+  text-shadow: none;
+}
+
+/* ─── Formules ────────────────────────────────────────────────────────────── */
+.verre .e-offres {
+  margin-top: 48px;
+  display: grid;
+  gap: 20px;
+}
+@media (min-width: 900px) {
+  .verre .e-offres {
+    grid-template-columns: repeat(3, 1fr);
+    align-items: stretch;
+  }
+}
+.verre .e-offre {
+  display: flex;
+  flex-direction: column;
+  padding: 32px 28px;
+  border-radius: 24px;
+}
+.verre .e-offre-vedette {
+  background: linear-gradient(160deg, #1b2f42, #0e1a24);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 30px 60px -30px rgba(14, 26, 36, 0.6);
+}
+.verre .e-offre h3 {
+  font-family: var(--e-display);
+  font-weight: 600;
+  font-size: 1.35rem;
+  letter-spacing: -0.02em;
+}
+.verre .e-offre-pitch {
+  margin-top: 6px;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: var(--e-ink-2);
+  text-shadow: none;
+}
+.verre .e-offre-vedette .e-offre-pitch,
+.verre .e-offre-vedette .e-offre-detail,
+.verre .e-offre-vedette .e-offre-for {
+  color: rgba(255, 255, 255, 0.78);
+}
+.verre .e-offre-prix {
+  margin-top: 26px;
+  font-family: var(--e-display);
+  font-weight: 600;
+  font-size: 2.5rem;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+.verre .e-offre-detail {
+  margin-top: 6px;
+  font-size: 0.9rem;
+  color: var(--e-ink-2);
+}
+.verre .e-offre-rec {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--e-line);
+  font-weight: 600;
+}
+.verre .e-offre-vedette .e-offre-rec {
+  border-top-color: rgba(255, 255, 255, 0.2);
+}
+.verre .e-offre ul {
+  margin: 22px 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 10px;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+.verre .e-offre li {
+  padding-left: 22px;
+  position: relative;
+}
+.verre .e-offre li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.45em;
+  width: 10px;
+  height: 6px;
+  border-left: 2px solid var(--e-green);
+  border-bottom: 2px solid var(--e-green);
+  transform: rotate(-45deg);
+}
+.verre .e-offre-vedette li::before {
+  border-color: #3ed1a1;
+}
+.verre .e-offre-limit {
+  font-size: 0.85rem;
+  line-height: 1.5;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(14, 26, 36, 0.06);
+  margin-bottom: 18px;
+  text-shadow: none;
+}
+.verre .e-offre-vedette .e-offre-limit {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+.verre .e-offre-for {
+  margin-top: auto;
+  font-size: 0.82rem;
+  color: var(--e-ink-2);
+}
+.verre .e-badge {
+  align-self: flex-start;
+  margin-bottom: 14px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+/* ─── Engagements ─────────────────────────────────────────────────────────── */
+.verre .e-promesses {
+  margin: 44px 0 0;
+  display: grid;
+}
+.verre .e-promesse {
+  display: grid;
+  gap: 6px 40px;
+  padding-block: 20px;
+  border-top: 1px solid var(--e-line);
+}
+@media (min-width: 760px) {
+  .verre .e-promesse {
+    grid-template-columns: 0.8fr 1.2fr;
+  }
+}
+.verre .e-promesse dt {
+  font-weight: 600;
+  font-family: var(--e-display);
+  font-size: 1.1rem;
+  letter-spacing: -0.01em;
+}
+.verre .e-promesse dd {
+  margin: 0;
+  color: var(--e-ink-2);
+  line-height: 1.6;
+}
+.verre .e-charge {
+  margin-top: 40px;
+  padding: 26px 28px;
+  border-radius: 20px;
+}
+.verre .e-charge h3 {
+  font-family: var(--e-display);
+  font-weight: 600;
+  font-size: 1.15rem;
+}
+.verre .e-charge ul {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px 32px;
+  color: var(--e-ink-2);
+  line-height: 1.5;
+}
+@media (min-width: 760px) {
+  .verre .e-charge ul {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.verre .e-charge li {
+  padding-left: 18px;
+  position: relative;
+}
+.verre .e-charge li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.62em;
+  width: 8px;
+  height: 2px;
+  background: var(--e-ink);
+}
+
+/* ─── Borne 3D ────────────────────────────────────────────────────────────── */
+.verre .e-stage {
+  margin-top: 40px;
+  padding: 20px;
+  border-radius: 28px;
+}
+.verre .e-inline-link {
+  color: var(--e-green-deep);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.verre .e-inline-link:hover {
+  color: var(--e-ink);
+}
+
+/* Le lien « Aller au contenu » vit hors écran ; son ombre ne doit pas dépasser. */
+body.verre .skip-link:not(:focus) {
+  box-shadow: none;
+}
+/* Les trois barres du bouton de menu étaient blanches : invisibles sur du clair. */
+body.verre #hamburger span {
+  background: var(--e-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .verre * {
+    transition: none !important;
+  }
+}

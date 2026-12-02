@@ -14,10 +14,10 @@ interface Props {
   // Schemas additionnels (Service, BreadcrumbList, FAQPage…) injectés après
   // le schema Organization. Le `@context` est ajouté automatiquement.
   extraJsonLd?: Record<string, unknown>[]
-  // `estival` : refonte de l'accueil (décembre 2026). Thème clair imposé, sans
-  // la cascade de décor, avec ses propres styles (src/styles/estival.css).
+  // `verre` : refonte de l'accueil (décembre 2026). Thème clair imposé, sans
+  // la cascade de décor, avec ses propres styles (src/styles/verre.css).
   // Les autres pages gardent `default` tant qu'elles n'ont pas été reprises.
-  variant?: 'default' | 'estival'
+  variant?: 'default' | 'verre'
 }
 
 const {
@@ -29,7 +29,7 @@ const {
   extraJsonLd = [],
   variant = 'default',
 } = Astro.props
-const estival = variant === 'estival'
+const verre = variant === 'verre'
 
 const pageTitle = title.includes(SITE.name) ? title : `${title} — ${SITE.name}`
 const canonicalUrl = canonical ?? new URL(Astro.url.pathname, SITE.url).toString()
@@ -134,7 +134,7 @@ const pageJsonLd = extraJsonLd.map((schema) => ({
     <link rel="icon" type="image/png" sizes="512x512" href="/favicon-v4.png" />
     <link rel="shortcut icon" type="image/png" href="/favicon-32-v4.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon-v4.png" />
-    <meta name="theme-color" content={estival ? '#DFF3F8' : '#0D1B2A'} />
+    <meta name="theme-color" content={verre ? '#EEF1F4' : '#0D1B2A'} />
 
     <!-- Playfair Display — display serif for headlines -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -144,15 +144,15 @@ const pageJsonLd = extraJsonLd.map((schema) => ({
       rel="stylesheet"
     />
 
-    {estival && (
+    {verre && (
       <link
-        href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600;700&display=swap"
         rel="stylesheet"
       />
     )}
 
     <!-- Dark mode: apply before paint to avoid flash -->
-    {estival ? (
+    {verre ? (
       <script is:inline>
         document.documentElement.classList.add('light')
       </script>
@@ -180,12 +180,12 @@ const pageJsonLd = extraJsonLd.map((schema) => ({
       />
     ))}
   </head>
-  <body class:list={[estival && 'estival']}>
+  <body class:list={[verre && 'verre']}>
     <a href="#main" class="skip-link">Aller au contenu</a>
     {/* Décor, avant tout le reste dans le flux mais en z-index négatif : il doit
         être dans le DOM au premier rendu pour ne pas faire sauter la page quand
         il apparaît, et derrière tout pour ne jamais gêner la lecture. */}
-    {!estival && <SportsCascade />}
+    {!verre && <SportsCascade />}
     <Nav />
     <main id="main">
       <slot />
