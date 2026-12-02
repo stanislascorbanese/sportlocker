@@ -25,21 +25,21 @@ const pct = (h: number) => ((h - DEBUT) / (FIN - DEBUT)) * 100
 const seg = (de: number, a: number) =>
   `left:${pct(de).toFixed(2)}%;width:${(pct(a) - pct(de)).toFixed(2)}%`
 const accueil = [seg(9, 12.5), seg(14, 19)]
-const accueilFerme = [seg(12.5, 14), seg(19, 23)]
+const accueilFerme = [seg(7, 9), seg(12.5, 14), seg(19, 24)]
 const repères = [8, 12, 16, 20, 24]
 
 const parcours = [
   {
-    titre: 'Scanner le QR code',
-    texte: 'Le vacancier scanne le code collé sur la borne avec son téléphone. Pas d’application à installer, pas de compte à créer.',
+    titre: 'Il scanne, puis s’identifie',
+    texte: 'Numéro de séjour et nom de famille : ceux de son contrat, que votre accueil a déjà vérifiés. Ni compte à créer, ni carte bancaire, ni application à installer.',
   },
   {
-    titre: 'Donner son séjour',
-    texte: 'Il saisit son numéro de séjour et son nom de famille, les mêmes que ceux de son contrat. Le casier choisi s’ouvre.',
+    titre: 'Il choisit son matériel',
+    texte: 'Il voit ce qui est disponible dans la borne et ce qui est déjà sorti. Un article à la fois : il en reste pour les autres.',
   },
   {
-    titre: 'Jouer, puis rendre',
-    texte: 'Il prend le ballon ou la raquette, joue, puis remet le matériel dans un casier. La borne enregistre le retour.',
+    titre: 'La porte s’ouvre',
+    texte: 'Le numéro du casier s’affiche et se lit sur la porte. En fin de partie, il rend le matériel dans un casier libre et la borne enregistre le retour.',
   },
 ]
 
@@ -84,9 +84,9 @@ const gains = [
           <a class="e-btn e-btn-ghost" href="/la-borne">Voir la borne</a>
         </div>
         <ul class="e-facts">
-          <li>8 casiers par borne</li>
-          <li>Disponible 24 h sur 24</li>
-          <li>Un saisonnier se forme en 10 minutes</li>
+          <li><b>8 casiers</b> par borne</li>
+          <li><b>24 h sur 24</b>, sans l’accueil</li>
+          <li><b>10 minutes</b> pour former un saisonnier</li>
         </ul>
       </div>
       <div>
@@ -126,25 +126,114 @@ const gains = [
           </div>
         </div>
         <p class="e-day-legend">
-          <i aria-hidden="true"></i>
-          Les créneaux où l’accueil est fermé. Exemple d’horaires, à remplacer par les vôtres.
+          <span><i class="e-lg-open" aria-hidden="true"></i>Accueil ouvert</span>
+          <span><i aria-hidden="true"></i>Accueil fermé : la borne continue de prêter</span>
         </p>
+        <p class="e-note">Exemple d’horaires, à remplacer par les vôtres.</p>
       </div>
     </div>
   </section>
 
-  <!-- PARCOURS -->
+  <!-- CÔTÉ VACANCIER -->
   <section class="e-block" style="padding-top:0">
     <div class="e-wrap">
-      <h2 class="e-h2">Trente secondes pour emprunter.</h2>
+      <h2 class="e-h2">Vos clients n’ont rien à apprendre.</h2>
+      <p class="e-lead">
+        Un seul écran à la fois, une seule action possible. Le téléphone et le contrat de séjour
+        suffisent. L’écran existe en français, anglais, allemand et néerlandais, pour la clientèle
+        étrangère de l’été.
+      </p>
       <ol class="e-steps">
-        {parcours.map((p) => (
-          <li class="e-step">
-            <h3>{p.titre}</h3>
-            <p>{p.texte}</p>
-          </li>
-        ))}
+        <li class="e-step">
+          <div class="e-phone" aria-hidden="true">
+            <div class="e-ph-bar"><i></i>SportLocker</div>
+            <p class="e-ph-title">Bonjour ! Vous séjournez ici ?</p>
+            <p class="e-ph-hint">Votre numéro de séjour et votre nom suffisent. Aucun compte, aucune carte bancaire.</p>
+            <div class="e-ph-field"><small>Numéro de séjour</small><span>214</span></div>
+            <div class="e-ph-field"><small>Nom de famille</small><span>Martin</span></div>
+            <div class="e-ph-btn">Continuer</div>
+          </div>
+          <h3>{parcours[0].titre}</h3>
+          <p>{parcours[0].texte}</p>
+        </li>
+        <li class="e-step">
+          <div class="e-phone" aria-hidden="true">
+            <div class="e-ph-bar"><i></i>SportLocker</div>
+            <p class="e-ph-title">Qu’est-ce qui vous ferait plaisir ?</p>
+            <ul class="e-ph-list">
+              <li><b>Ballon de football</b><span>2 disponibles</span></li>
+              <li><b>Ballon de basket</b><span>1 disponible</span></li>
+              <li><b>Raquettes de ping-pong</b><span>2 disponibles</span></li>
+              <li class="e-ph-off"><b>Raquettes de plage</b><span>Tout est sorti</span></li>
+            </ul>
+            <p class="e-ph-hint">Un article à la fois. Rapportez-le quand vous avez fini, un autre vacancier l’attend peut-être.</p>
+          </div>
+          <h3>{parcours[1].titre}</h3>
+          <p>{parcours[1].texte}</p>
+        </li>
+        <li class="e-step">
+          <div class="e-phone e-phone-ok" aria-hidden="true">
+            <div class="e-ph-bar"><i></i>SportLocker</div>
+            <p class="e-ph-title">C’est ouvert</p>
+            <div class="e-ph-door"><small>Casier</small><span>4</span></div>
+            <p class="e-ph-hint">Prenez le matériel et refermez la porte. Bon match !</p>
+            <div class="e-ph-btn">J’ai pris, voir mon emprunt</div>
+          </div>
+          <h3>{parcours[2].titre}</h3>
+          <p>{parcours[2].texte}</p>
+        </li>
       </ol>
+      <p class="e-note" style="margin-top:8px">Écrans de la version de démonstration, noms fictifs.</p>
+    </div>
+  </section>
+
+  <!-- CÔTÉ ACCUEIL -->
+  <section class="e-block e-sky">
+    <div class="e-wrap">
+      <h2 class="e-h2">Votre accueil n’a plus qu’un écran à regarder.</h2>
+      <p class="e-lead">
+        Le matin, les casiers à regarnir. Ensuite, ce qui n’est pas rentré, avec l’emplacement et
+        le nom du client, à porter sur son compte séjour si besoin. Un saisonnier s’y retrouve
+        après dix minutes de formation, depuis son téléphone en faisant le tour du camping.
+      </p>
+      <div class="e-screens">
+        <figure class="e-screen e-glass" aria-label="Écran Réassort : huit casiers dont un vide à regarnir.">
+          <figcaption>
+            <h3>Réassort</h3>
+            <p>Les casiers vides à regarnir, borne par borne.</p>
+          </figcaption>
+          <div class="e-sc-head"><b>Borne <span>SL-001</span></b><em>1 casier(s) à regarnir</em></div>
+          <ul class="e-sc-grid" aria-hidden="true">
+            <li class="ok"><small>Casier</small><b>1</b><span>Ballon de football</span></li>
+            <li class="ok"><small>Casier</small><b>2</b><span>Ballon de basket</span></li>
+            <li class="ok"><small>Casier</small><b>3</b><span>Raquettes de ping-pong</span></li>
+            <li class="busy"><small>Casier</small><b>4</b><span>Emprunté</span></li>
+            <li class="low"><small>Casier</small><b>5</b><span>Vide</span></li>
+            <li class="ok"><small>Casier</small><b>6</b><span>Frisbee</span></li>
+            <li class="ok"><small>Casier</small><b>7</b><span>Set de badminton</span></li>
+            <li class="busy"><small>Casier</small><b>8</b><span>Emprunté</span></li>
+          </ul>
+        </figure>
+        <figure class="e-screen e-glass" aria-label="Écran Non rendus : deux articles encore dehors, avec l'emplacement et le nom du client.">
+          <figcaption>
+            <h3>Non rendus</h3>
+            <p>Le matériel encore dehors. À porter sur le compte séjour si besoin.</p>
+          </figcaption>
+          <ul class="e-sc-rows" aria-hidden="true">
+            <li>
+              <div><b>Emplacement 214 · Camille Martin</b><span>Ballon de football</span><small>Borne SL-001 · casier 4 · départ le 21 juillet</small></div>
+              <em>26 h</em>
+              <u>À passer</u>
+            </li>
+            <li>
+              <div><b>Emplacement 87 · Jean Dupont</b><span>Raquettes de ping-pong</span><small>Borne SL-001 · casier 3 · départ le 18 juillet</small></div>
+              <em>2 j</em>
+              <u>À passer</u>
+            </li>
+          </ul>
+        </figure>
+      </div>
+      <p class="e-note" style="margin-top:16px">Écrans de la version de démonstration, noms et dates fictifs.</p>
     </div>
   </section>
 
@@ -168,7 +257,7 @@ const gains = [
   <!-- CE QUE ÇA CHANGE -->
   <section class="e-block">
     <div class="e-wrap">
-      <h2 class="e-h2">Une armoire qui se gère toute seule.</h2>
+      <h2 class="e-h2">Ce que ça change pour vous.</h2>
       <ul class="e-gains">
         {gains.map((g) => (
           <li class="e-gain">
