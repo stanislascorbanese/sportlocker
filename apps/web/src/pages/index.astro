@@ -3,7 +3,7 @@ import Base from '@/layouts/Base.astro'
 import HeroScene from '@/components/HeroScene.astro'
 import ContactForm from '@/components/ContactForm.astro'
 import LockerDistributor3D from '@/components/LockerDistributor3D.astro'
-import '@/styles/estival.css'
+import '@/styles/verre.css'
 import {
   A_VOTRE_CHARGE,
   ENGAGEMENTS,
@@ -64,7 +64,7 @@ const gains = [
 ---
 
 <Base
-  variant="estival"
+  variant="verre"
   title="Matériel de sport de camping, libre-service"
   description="Une borne de 8 casiers connectés dans votre camping. Vos clients empruntent ballon ou raquette 24 h/24 avec leur numéro de séjour. Dès 149 € HT/mois."
   extraJsonLd={buildSegmentSchemas('camping')}
@@ -150,7 +150,8 @@ const gains = [
 
   <!-- CAMPINGS PILOTES -->
   <section class="e-block e-pilot" id="pilotes">
-    <div class="e-wrap e-pilot-grid">
+    <div class="e-wrap">
+      <div class="e-pilot-grid">
       <div>
         <h2 class="e-h2">Trois campings pilotes pour la saison 2027.</h2>
         <p class="e-lead">
@@ -160,6 +161,7 @@ const gains = [
         </p>
       </div>
       <a class="e-btn e-btn-main" href="#formulaire">Je suis intéressé</a>
+    </div>
     </div>
   </section>
 
