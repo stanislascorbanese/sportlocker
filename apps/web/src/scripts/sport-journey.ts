@@ -50,6 +50,12 @@ export async function demarrerFilSport(): Promise<void> {
   )
   if (etapes.length === 0) return
 
+  // La police du titre sert aussi à « imprimer » le nom sur les ballons.
+  try {
+    await document.fonts.load('800 64px "Big Shoulders Display"')
+  } catch {
+    /* repli : Arial Narrow */
+  }
   let THREE: typeof THREE_NS
   let RoomEnvironment: typeof import('three/examples/jsm/environments/RoomEnvironment.js').RoomEnvironment
   try {
@@ -157,6 +163,27 @@ export async function demarrerFilSport(): Promise<void> {
     sortie.c.putImageData(od, 0, 0)
     return tex(sortie.cv, false)
   }
+  // Imprime « SportLocker » à la place d'une marque : texte posé à (lon, lat) en degrés.
+  const imprimer = (c: CanvasRenderingContext2D, lignes: string[], lon: number, lat: number, taille: number, rot: number, encre: string, contour?: string) => {
+    c.save()
+    c.translate(((lon + 180) / 360) * L, ((90 - lat) / 180) * H)
+    c.rotate(rot)
+    c.font = `800 ${taille}px "Big Shoulders Display", "Arial Narrow", sans-serif`
+    c.textAlign = 'center'
+    c.textBaseline = 'middle'
+    c.lineJoin = 'round'
+    lignes.forEach((t, i) => {
+      const y = (i - (lignes.length - 1) / 2) * taille * 0.95
+      if (contour) {
+        c.strokeStyle = contour
+        c.lineWidth = Math.max(2, taille * 0.05)
+        c.strokeText(t, 0, y)
+      }
+      c.fillStyle = encre
+      c.fillText(t, 0, y)
+    })
+    c.restore()
+  }
   const lonX = (lon: number, l = L) => ((lon + 180) / 360) * l
   const latY = (lat: number, h = H) => ((90 - lat) / 180) * h
 
@@ -240,6 +267,8 @@ export async function demarrerFilSport(): Promise<void> {
     }
     couleur.c.putImageData(cd, 0, 0)
     relief.c.putImageData(rd, 0, 0)
+    // Le nom, à la place de la marque, sur deux hexagones blancs de l'équateur.
+    for (const lon of [20.9, -159.1]) imprimer(couleur.c, ['Sport', 'Locker'], lon, 0, 46, 0, '#16181c')
     mat.map = tex(couleur.cv, true)
     mat.normalMap = normales(relief.cv, 20)
     mat.normalScale.set(1.4, 1.4)
@@ -257,19 +286,19 @@ export async function demarrerFilSport(): Promise<void> {
     const cc = couleur.c
     const rc = relief.c
     const fond = cc.createLinearGradient(0, 0, 0, H)
-    fond.addColorStop(0, '#d9561a')
-    fond.addColorStop(0.5, '#ea6a1e')
-    fond.addColorStop(1, '#d9561a')
+    fond.addColorStop(0, '#b9561a')
+    fond.addColorStop(0.5, '#cc671f')
+    fond.addColorStop(1, '#b9561a')
     cc.fillStyle = fond
     cc.fillRect(0, 0, L, H)
     rc.fillStyle = 'rgb(150,150,150)'
     rc.fillRect(0, 0, L, H)
     // Granulation : des milliers de petits dômes.
-    grains(cc, L, H, L * 28, 2, 4.5, 'rgba(255,150,70,0.45)', 'rgba(120,40,5,0.28)')
-    grains(rc, L, H, L * 28, 2, 4.5, 'rgba(255,255,255,0.95)', 'rgba(60,60,60,0.9)')
+    grains(cc, L, H, L * 22, 2.4, 3.8, 'rgba(232,135,68,0.4)', 'rgba(100,35,5,0.3)')
+    grains(rc, L, H, L * 22, 2.4, 3.8, 'rgba(255,255,255,0.9)', 'rgba(70,70,70,0.8)')
     // Les sillons sont calculés sur la sphère elle-même (pas dessinés à plat) :
     // ils ont la même largeur partout et se rejoignent proprement aux pôles.
-    // Dessin : trois grands cercles perpendiculaires (équateur + deux méridiens) = huit panneaux égaux.
+    // Dessin (d'après un ballon officiel) : huit sillons de pôle à pôle, un tous les 45°.
     const dep = toile(L, H)
     const cdn = cc.getImageData(0, 0, L, H)
     const rdn = rc.getImageData(0, 0, L, H)
@@ -285,10 +314,9 @@ export async function demarrerFilSport(): Promise<void> {
       const sl = Math.sin(lat)
       for (let x = 0; x < L; x++) {
         const lon = ((x + 0.5) / L) * Math.PI * 2 - Math.PI
-        const dEq = Math.abs(Math.asin(sl))
-        const dMer = Math.min(Math.abs(Math.asin(cl * Math.sin(lon))), 9)
-        const dTrois = Math.abs(Math.asin(Math.max(-1, Math.min(1, cl * Math.cos(lon)))))
-        const d = Math.min(dEq, dMer, dTrois)
+        const pasLon = Math.PI / 4
+        const sLon = lon / pasLon
+        const d = cl * Math.abs(sLon - Math.round(sLon)) * pasLon
         const g = 1 - pas(W * 0.5, W, d)
         const ao = 1 - pas(W, W * 2.4, d)
         const i = (y * L + x) * 4
@@ -306,6 +334,11 @@ export async function demarrerFilSport(): Promise<void> {
     cc.putImageData(cdn, 0, 0)
     rc.putImageData(rdn, 0, 0)
     dep.c.putImageData(ddn, 0, 0)
+    // Le nom du produit, à la place de la marque : dans le sens des sillons, sur deux panneaux.
+    for (const lon of [22.5, -157.5]) {
+      imprimer(cc, ['SportLocker'], lon, 0, 150, -Math.PI / 2, '#15110e', '#d8d2c4')
+      imprimer(rc, ['SportLocker'], lon, 0, 150, -Math.PI / 2, 'rgb(175,175,175)')
+    }
     mat.map = tex(couleur.cv, true)
     mat.normalMap = normales(relief.cv, 9)
     mat.normalScale.set(1.3, 1.3)
@@ -349,6 +382,7 @@ export async function demarrerFilSport(): Promise<void> {
     }
     // Vraie couture de balle de tennis (P. Bourke) : x = sin(π/2 − (π/2 − A)·cos T)·cos(T/2 + A·sin 2T), etc., A = 0,44.
     const A = 0.44
+    const ptsCouture: [number, number][] = []
     const couture = (c: CanvasRenderingContext2D, style: string, largeur: number, flou: number) => {
       c.save()
       c.filter = `blur(${flou}px)`
@@ -368,6 +402,7 @@ export async function demarrerFilSport(): Promise<void> {
         const Z = Math.cos(th)
         const px = ((Math.atan2(Y, X) + Math.PI) / (Math.PI * 2)) * L
         const py = ((Math.PI / 2 - Math.asin(Z)) / Math.PI) * H
+        if (c === cc) ptsCouture.push([px, py])
         if (i === 0 || Math.abs(px - px0) > L / 2) c.moveTo(px, py)
         else c.lineTo(px, py)
         px0 = px
@@ -378,6 +413,20 @@ export async function demarrerFilSport(): Promise<void> {
     couture(cc, '#f4f6e6', 20, 1.4)
     couture(rc, 'rgb(255,255,255)', 24, 3.5)
     couture(dep.c, 'rgb(255,255,255)', 24, 5)
+    // Le nom, imprimé en noir au milieu d'un lobe (là où la couture est la plus loin).
+    let meilleurX = 0
+    let meilleurD = -1
+    for (let x = 0; x < L; x += 16) {
+      let d = Infinity
+      for (const [px, py] of ptsCouture) {
+        if (Math.abs(py - H / 2) > 120) continue
+        d = Math.min(d, Math.min(Math.abs(px - x), L - Math.abs(px - x)))
+      }
+      if (d > meilleurD) { meilleurD = d; meilleurX = x }
+    }
+    for (const x of [meilleurX, (meilleurX + L / 2) % L]) {
+      imprimer(cc, ['SportLocker'], (x / L) * 360 - 180, 0, 74, 0, 'rgba(20,24,8,0.82)')
+    }
     mat.map = tex(couleur.cv, true)
     mat.normalMap = normales(relief.cv, 7)
     mat.normalScale.set(1.2, 1.2)
