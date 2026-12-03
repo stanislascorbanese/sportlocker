@@ -283,7 +283,7 @@ export async function demarrerFilSport(): Promise<void> {
         c.beginPath()
         for (let y = 0; y <= H; y += 6) {
           const lat = 90 - (y / H) * 180
-          const x = lonX(lon) + Math.sin((lat * Math.PI) / 90) * (L * 0.07)
+          const x = lonX(lon) + (lon < 0 ? 1 : -1) * Math.cos((lat * Math.PI) / 180) * (L * 0.1)
           y ? c.lineTo(x, y) : c.moveTo(x, y)
         }
         c.stroke()
@@ -337,26 +337,37 @@ export async function demarrerFilSport(): Promise<void> {
       rc.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l)
       rc.stroke()
     }
-    for (const dec of [0, Math.PI]) {
-      const trace = (c: CanvasRenderingContext2D, style: string, largeur: number, flou: number) => {
-        c.save()
-        c.filter = `blur(${flou}px)`
-        c.strokeStyle = style
-        c.lineWidth = largeur
-        c.lineCap = 'round'
-        c.beginPath()
-        for (let x = 0; x <= L; x += 4) {
-          const lon = (x / L) * Math.PI * 2
-          const y = H / 2 + Math.sin(lon * 2 + dec) * (H * 0.19)
-          x ? c.lineTo(x, y) : c.moveTo(x, y)
-        }
-        c.stroke()
-        c.restore()
+    // Vraie couture de balle de tennis (P. Bourke) : x = sin(π/2 − (π/2 − A)·cos T)·cos(T/2 + A·sin 2T), etc., A = 0,44.
+    const A = 0.44
+    const couture = (c: CanvasRenderingContext2D, style: string, largeur: number, flou: number) => {
+      c.save()
+      c.filter = `blur(${flou}px)`
+      c.strokeStyle = style
+      c.lineWidth = largeur
+      c.lineCap = 'round'
+      c.lineJoin = 'round'
+      c.beginPath()
+      let px0 = 0
+      const N = 2400
+      for (let i = 0; i <= N; i++) {
+        const T = (i / N) * Math.PI * 4
+        const th = Math.PI / 2 - (Math.PI / 2 - A) * Math.cos(T)
+        const ph = T / 2 + A * Math.sin(2 * T)
+        const X = Math.sin(th) * Math.cos(ph)
+        const Y = Math.sin(th) * Math.sin(ph)
+        const Z = Math.cos(th)
+        const px = ((Math.atan2(Y, X) + Math.PI) / (Math.PI * 2)) * L
+        const py = ((Math.PI / 2 - Math.asin(Z)) / Math.PI) * H
+        if (i === 0 || Math.abs(px - px0) > L / 2) c.moveTo(px, py)
+        else c.lineTo(px, py)
+        px0 = px
       }
-      trace(cc, '#f4f6e6', 20, 1.4)
-      trace(rc, 'rgb(255,255,255)', 24, 3.5)
-      trace(dep.c, 'rgb(255,255,255)', 24, 5)
+      c.stroke()
+      c.restore()
     }
+    couture(cc, '#f4f6e6', 20, 1.4)
+    couture(rc, 'rgb(255,255,255)', 24, 3.5)
+    couture(dep.c, 'rgb(255,255,255)', 24, 5)
     mat.map = tex(couleur.cv, true)
     mat.normalMap = normales(relief.cv, 7)
     mat.normalScale.set(1.2, 1.2)
