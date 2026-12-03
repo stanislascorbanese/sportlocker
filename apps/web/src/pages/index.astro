@@ -1,74 +1,21 @@
 ---
 import Base from '@/layouts/Base.astro'
-import HeroScene from '@/components/HeroScene.astro'
 import ContactForm from '@/components/ContactForm.astro'
-import LockerDistributor3D from '@/components/LockerDistributor3D.astro'
-import {
-  A_VOTRE_CHARGE,
-  ENGAGEMENTS,
-  OFFRES,
-  PMS_MESSAGE,
-  buildSegmentSchemas,
-} from '@/data/site'
+import DemoAppli from '@/components/DemoAppli.astro'
+import { OFFRES, buildSegmentSchemas } from '@/data/site'
 
-// Refonte de l'accueil, décembre 2026. Le fond reste celui de la version
-// précédente (camping d'abord, prix écrits, aucun chiffre d'usage inventé) ; ce
-// qui change, c'est la forme : clair, illustré, et une seule porte d'entrée —
-// devenir l'un des trois campings pilotes de la saison 2027.
-
-// Journée type, de 7 h à 24 h. Les horaires d'accueil sont un exemple : le
-// graphique dit « voilà ce qu'une borne couvre », pas « voilà vos horaires ».
-const DEBUT = 7
-const FIN = 24
-const pct = (h: number) => ((h - DEBUT) / (FIN - DEBUT)) * 100
-const seg = (de: number, a: number) =>
-  `left:${pct(de).toFixed(2)}%;width:${(pct(a) - pct(de)).toFixed(2)}%`
-const accueil = [seg(9, 12.5), seg(14, 19)]
-const accueilFerme = [seg(7, 9), seg(12.5, 14), seg(19, 24)]
-const repères = [8, 12, 16, 20, 24]
-
-const parcours = [
-  {
-    titre: 'Il scanne, puis s’identifie',
-    texte: 'Numéro de séjour et nom de famille : ceux de son contrat, que votre accueil a déjà vérifiés. Ni compte à créer, ni carte bancaire, ni application à installer.',
-  },
-  {
-    titre: 'Il choisit son matériel',
-    texte: 'Il voit ce qui est disponible dans la borne et ce qui est déjà sorti. Un article à la fois : il en reste pour les autres.',
-  },
-  {
-    titre: 'La porte s’ouvre',
-    texte: 'Le numéro du casier s’affiche et se lit sur la porte. En fin de partie, il rend le matériel dans un casier libre et la borne enregistre le retour.',
-  },
-]
-
-const gains = [
-  {
-    titre: 'Ouvert quand l’accueil ne l’est pas',
-    texte: 'Entre midi et deux, le soir, le dimanche : le prêt ne dépend plus de qui est derrière le comptoir. Votre accueil garde son temps pour les arrivées et les questions.',
-  },
-  {
-    titre: 'Vous savez enfin ce qui sort',
-    texte: 'Chaque emprunt est nominatif et horodaté. Ce qui n’est pas rentré apparaît avec le nom du client et son emplacement, sur un écran qui sert au quotidien.',
-  },
-  {
-    titre: 'Rien à encaisser pour nous',
-    texte: 'Le prêt peut être gratuit, ou porté sur le compte séjour comme le pain et la laverie. SportLocker ne touche jamais l’argent de vos clients.',
-  },
-  {
-    titre: 'Deux critères de la grille de classement',
-    texte: 'La grille des campings demande, au niveau 4 étoiles, de la location de matériel sur place et le prêt de jeux et de raquettes. Une borne de huit casiers répond aux deux. Référentiel Atout France : vérifiez le libellé exact avec votre organisme évaluateur.',
-  },
-]
+// Accueil en quatre blocs (décembre 2026) : ce que c'est, comment ça marche, ce que ça
+// coûte, le contact. Le reste (engagements, installation, charge du camping) vit sur
+// ses propres pages. Les objets 3D sont dans le menu du haut, plus dans la page.
 ---
 
 <Base
-  variant="verre"
+  variant="sport"
   title="Matériel de sport de camping, libre-service"
   description="Une borne de 8 casiers connectés dans votre camping. Vos clients empruntent ballon ou raquette 24 h/24 avec leur numéro de séjour. Dès 149 € HT/mois."
   extraJsonLd={buildSegmentSchemas('camping')}
 >
-  <!-- HERO -->
+  <!-- 1. CE QUE C'EST -->
   <section class="e-hero">
     <div class="e-wrap e-hero-grid">
       <div>
@@ -88,191 +35,77 @@ const gains = [
           <li><b>10 minutes</b> pour former un saisonnier</li>
         </ul>
       </div>
-      <div>
-        <HeroScene />
-      </div>
+      <figure class="e-borne" aria-label="La borne : huit casiers, un code à scanner, un casier ouvert avec un ballon.">
+        <svg viewBox="0 0 360 560" role="img" aria-hidden="true">
+          <ellipse cx="180" cy="536" rx="150" ry="14" fill="#000" opacity=".35" />
+          <rect x="30" y="12" width="300" height="512" rx="26" fill="#1b2a3c" stroke="#3a516d" stroke-width="2" />
+          <rect x="48" y="30" width="264" height="108" rx="14" fill="#0f1a27" />
+          <text x="64" y="76" class="b-nom">SPORTLOCKER</text>
+          <text x="64" y="106" class="b-leg">Scannez pour emprunter</text>
+          <rect x="226" y="44" width="72" height="72" rx="6" fill="#fff" />
+          <g fill="#0f1a27">
+            <rect x="232" y="50" width="20" height="20" /><rect x="272" y="50" width="20" height="20" /><rect x="232" y="90" width="20" height="20" />
+            <rect x="258" y="76" width="10" height="10" /><rect x="274" y="92" width="14" height="14" /><rect x="260" y="56" width="8" height="8" /><rect x="258" y="96" width="8" height="8" />
+          </g>
+          {
+            Array.from({ length: 8 }, (_, i) => {
+              const col = i % 2
+              const ligne = Math.floor(i / 2)
+              const x = 48 + col * 134
+              const y = 152 + ligne * 92
+              return (
+                <g>
+                  <rect x={x} y={y} width="130" height="84" rx="10" fill={i === 4 ? '#070d14' : '#2b3f58'} stroke="#42607f" stroke-width="1.5" />
+                  <text x={x + 12} y={y + 22} class="b-num">{i + 1}</text>
+                  {i !== 4 && <rect x={x + 96} y={y + 36} width="22" height="6" rx="3" fill="#d6f23a" />}
+                </g>
+              )
+            })
+          }
+          <!-- les objets : un ballon dans le casier ouvert, des pictogrammes sur les autres portes -->
+          <!-- 3 : raquette -->
+          <ellipse cx="102" cy="278" rx="17" ry="21" fill="#f4f7f9" opacity=".92" /><rect x="99" y="297" width="7" height="18" rx="2" fill="#c8a36a" />
+          <!-- 1 : raquette de tennis · 2 : balle de tennis -->
+          <circle cx="82" cy="190" r="13" fill="none" stroke="#f4f7f9" stroke-width="3" />
+          <path d="M70 190 h24 M82 177 v26" stroke="#f4f7f9" stroke-width="2" fill="none" opacity=".7" />
+          <circle cx="216" cy="190" r="13" fill="#d6f23a" />
+          <path d="M205 186 q11 5 22 0" stroke="#0f1a27" stroke-width="2" fill="none" />
+          <!-- 5 : casier ouvert, le ballon -->
+          <circle cx="113" cy="382" r="27" fill="#f4f7f9" />
+          <path d="M113 362 l12 9 -5 14 h-14 l-5 -14z" fill="#1b2a3c" />
+          <!-- 6 : raquette · 7 : ballon de basket · 8 : boule -->
+          <ellipse cx="216" cy="372" rx="14" ry="17" fill="#f4f7f9" opacity=".92" /><rect x="213" y="387" width="7" height="16" rx="2" fill="#c8a36a" />
+          <circle cx="82" cy="462" r="15" fill="#e87b2a" />
+          <path d="M67 462 h30 M82 447 v30" stroke="#6b2d08" stroke-width="2" fill="none" />
+          <circle cx="216" cy="462" r="12" fill="#c9ced4" />
+        </svg>
+        <figcaption>Un casier est ouvert : le ballon attend son emprunteur.</figcaption>
+      </figure>
     </div>
   </section>
 
-  <!-- UNE JOURNÉE -->
-  <section class="e-block">
+  <!-- 2. COMMENT ÇA MARCHE -->
+  <section class="e-block e-clair" id="comment">
     <div class="e-wrap">
-      <h2 class="e-h2">Le terrain est là. Le ballon est à l’accueil.</h2>
+      <h2 class="e-h2">Cinq écrans, aucun compte à créer.</h2>
       <p class="e-lead">
-        Presque tous les campings prêtent du matériel. Presque aucun ne sait combien il en perd,
-        ni combien de temps son accueil y passe en juillet. Et le prêt s’arrête quand l’accueil
-        ferme.
+        Voilà ce que vit votre client, du code collé sur la borne jusqu’au retour du matériel. Un
+        seul écran à la fois, une seule action possible : il n’y a rien à lui expliquer.
       </p>
 
-      <div class="e-day" role="img" aria-label="Exemple de journée : l'accueil est ouvert de 9 h à 12 h 30 et de 14 h à 19 h, la borne est disponible toute la journée.">
-        <div class="e-day-row">
-          <span class="e-day-label">Accueil</span>
-          <div class="e-day-track">
-            {accueil.map((s) => <span class="e-day-seg e-day-open" style={s} />)}
-            {accueilFerme.map((s) => <span class="e-day-play" style={s} />)}
-          </div>
-        </div>
-        <div class="e-day-row">
-          <span class="e-day-label">Borne</span>
-          <div class="e-day-track">
-            <span class="e-day-seg e-day-borne"></span>
-          </div>
-        </div>
-        <div class="e-day-axis">
-          <span></span>
-          <div class="e-day-ticks" aria-hidden="true">
-            {repères.map((h) => <span style={`left:${pct(h).toFixed(2)}%`}>{h} h</span>)}
-          </div>
-        </div>
-        <p class="e-day-legend">
-          <span><i class="e-lg-open" aria-hidden="true"></i>Accueil ouvert</span>
-          <span><i aria-hidden="true"></i>Accueil fermé : la borne continue de prêter</span>
-        </p>
-        <p class="e-note">Exemple d’horaires, à remplacer par les vôtres.</p>
-      </div>
-    </div>
-  </section>
+      <DemoAppli />
 
-  <!-- CÔTÉ VACANCIER -->
-  <section class="e-block" style="padding-top:0">
-    <div class="e-wrap">
-      <h2 class="e-h2">Vos clients n’ont rien à apprendre.</h2>
-      <p class="e-lead">
-        Un seul écran à la fois, une seule action possible. Le téléphone et le contrat de séjour
-        suffisent. L’écran existe en français, anglais, allemand et néerlandais, pour la clientèle
-        étrangère de l’été.
-      </p>
-      <ol class="e-steps">
-        <li class="e-step">
-          <div class="e-phone" aria-hidden="true">
-            <div class="e-ph-bar"><i></i>SportLocker</div>
-            <p class="e-ph-title">Bonjour ! Vous séjournez ici ?</p>
-            <p class="e-ph-hint">Votre numéro de séjour et votre nom suffisent. Aucun compte, aucune carte bancaire.</p>
-            <div class="e-ph-field"><small>Numéro de séjour</small><span>214</span></div>
-            <div class="e-ph-field"><small>Nom de famille</small><span>Martin</span></div>
-            <div class="e-ph-btn">Continuer</div>
-          </div>
-          <h3>{parcours[0].titre}</h3>
-          <p>{parcours[0].texte}</p>
-        </li>
-        <li class="e-step">
-          <div class="e-phone" aria-hidden="true">
-            <div class="e-ph-bar"><i></i>SportLocker</div>
-            <p class="e-ph-title">Qu’est-ce qui vous ferait plaisir ?</p>
-            <ul class="e-ph-list">
-              <li><b>Ballon de football</b><span>2 disponibles</span></li>
-              <li><b>Ballon de basket</b><span>1 disponible</span></li>
-              <li><b>Raquettes de ping-pong</b><span>2 disponibles</span></li>
-              <li class="e-ph-off"><b>Raquettes de plage</b><span>Tout est sorti</span></li>
-            </ul>
-            <p class="e-ph-hint">Un article à la fois. Rapportez-le quand vous avez fini, un autre vacancier l’attend peut-être.</p>
-          </div>
-          <h3>{parcours[1].titre}</h3>
-          <p>{parcours[1].texte}</p>
-        </li>
-        <li class="e-step">
-          <div class="e-phone e-phone-ok" aria-hidden="true">
-            <div class="e-ph-bar"><i></i>SportLocker</div>
-            <p class="e-ph-title">C’est ouvert</p>
-            <div class="e-ph-door"><small>Casier</small><span>4</span></div>
-            <p class="e-ph-hint">Prenez le matériel et refermez la porte. Bon match !</p>
-            <div class="e-ph-btn">J’ai pris, voir mon emprunt</div>
-          </div>
-          <h3>{parcours[2].titre}</h3>
-          <p>{parcours[2].texte}</p>
-        </li>
-      </ol>
-      <p class="e-note" style="margin-top:8px">Écrans de la version de démonstration, noms fictifs.</p>
-    </div>
-  </section>
-
-  <!-- CÔTÉ ACCUEIL -->
-  <section class="e-block e-sky">
-    <div class="e-wrap">
-      <h2 class="e-h2">Votre accueil n’a plus qu’un écran à regarder.</h2>
-      <p class="e-lead">
-        Le matin, les casiers à regarnir. Ensuite, ce qui n’est pas rentré, avec l’emplacement et
-        le nom du client, à porter sur son compte séjour si besoin. Un saisonnier s’y retrouve
-        après dix minutes de formation, depuis son téléphone en faisant le tour du camping.
-      </p>
-      <div class="e-screens">
-        <figure class="e-screen e-glass" aria-label="Écran Réassort : huit casiers dont un vide à regarnir.">
-          <figcaption>
-            <h3>Réassort</h3>
-            <p>Les casiers vides à regarnir, borne par borne.</p>
-          </figcaption>
-          <div class="e-sc-head"><b>Borne <span>SL-001</span></b><em>1 casier(s) à regarnir</em></div>
-          <ul class="e-sc-grid" aria-hidden="true">
-            <li class="ok"><small>Casier</small><b>1</b><span>Ballon de football</span></li>
-            <li class="ok"><small>Casier</small><b>2</b><span>Ballon de basket</span></li>
-            <li class="ok"><small>Casier</small><b>3</b><span>Raquettes de ping-pong</span></li>
-            <li class="busy"><small>Casier</small><b>4</b><span>Emprunté</span></li>
-            <li class="low"><small>Casier</small><b>5</b><span>Vide</span></li>
-            <li class="ok"><small>Casier</small><b>6</b><span>Frisbee</span></li>
-            <li class="ok"><small>Casier</small><b>7</b><span>Set de badminton</span></li>
-            <li class="busy"><small>Casier</small><b>8</b><span>Emprunté</span></li>
-          </ul>
-        </figure>
-        <figure class="e-screen e-glass" aria-label="Écran Non rendus : deux articles encore dehors, avec l'emplacement et le nom du client.">
-          <figcaption>
-            <h3>Non rendus</h3>
-            <p>Le matériel encore dehors. À porter sur le compte séjour si besoin.</p>
-          </figcaption>
-          <ul class="e-sc-rows" aria-hidden="true">
-            <li>
-              <div><b>Emplacement 214 · Camille Martin</b><span>Ballon de football</span><small>Borne SL-001 · casier 4 · départ le 21 juillet</small></div>
-              <em>26 h</em>
-              <u>À passer</u>
-            </li>
-            <li>
-              <div><b>Emplacement 87 · Jean Dupont</b><span>Raquettes de ping-pong</span><small>Borne SL-001 · casier 3 · départ le 18 juillet</small></div>
-              <em>2 j</em>
-              <u>À passer</u>
-            </li>
-          </ul>
-        </figure>
-      </div>
-      <p class="e-note" style="margin-top:16px">Écrans de la version de démonstration, noms et dates fictifs.</p>
-    </div>
-  </section>
-
-  <!-- CAMPINGS PILOTES -->
-  <section class="e-block e-pilot" id="pilotes">
-    <div class="e-wrap">
-      <div class="e-pilot-grid">
-      <div>
-        <h2 class="e-h2">Trois campings pilotes pour la saison 2027.</h2>
-        <p class="e-lead">
-          En Vendée et en Loire-Atlantique. Si vous voulez d’abord nous raconter comment vous
-          prêtez du matériel aujourd’hui, c’est utile aussi : c’est ce qui nous intéresse le plus
-          en ce moment.
-        </p>
-      </div>
-      <a class="e-btn e-btn-main" href="#formulaire">Je suis intéressé</a>
-    </div>
-    </div>
-  </section>
-
-  <!-- CE QUE ÇA CHANGE -->
-  <section class="e-block">
-    <div class="e-wrap">
-      <h2 class="e-h2">Ce que ça change pour vous.</h2>
-      <ul class="e-gains">
-        {gains.map((g) => (
-          <li class="e-gain">
-            <h3>{g.titre}</h3>
-            <p>{g.texte}</p>
-          </li>
-        ))}
-      </ul>
       <p class="e-note" style="margin-top:20px">
-        La borne s’installe aussi en <a class="e-inline-link" href="/pour-qui">hôtel, village vacances ou base de loisirs</a>.
+        Côté accueil, deux écrans : le matin, les casiers à regarnir ; ensuite, ce qui n’est pas
+        rentré, avec le nom du client et son emplacement.
+        <a class="e-inline-link" href="/comment-ca-marche">Le détail, pas à pas</a>.
+        Écrans de la version de démonstration, noms fictifs.
       </p>
     </div>
   </section>
 
-  <!-- FORMULES -->
-  <section class="e-block e-sky" id="tarifs">
+  <!-- 3. CE QUE ÇA COÛTE -->
+  <section class="e-block e-clair e-clair-2" id="tarifs">
     <div class="e-wrap">
       <h2 class="e-h2">Les prix sont écrits.</h2>
       <p class="e-lead">
@@ -304,69 +137,20 @@ const gains = [
       </div>
 
       <p class="e-note" style="margin-top:28px">
-        <a class="e-inline-link" href="/tarifs">Le détail de chaque formule</a>
+        <a class="e-inline-link" href="/tarifs">Le détail de chaque formule</a> ·
+        <a class="e-inline-link" href="/installation-sav">Installation, assistance, ce qui reste à votre charge</a>
       </p>
     </div>
   </section>
 
-  <!-- ENGAGEMENTS -->
-  <section class="e-block">
-    <div class="e-wrap">
-      <h2 class="e-h2">Ce qui se passe quand ça casse.</h2>
-      <p class="e-lead">C’est la vraie question quand on achète à quelqu’un qu’on ne connaît pas encore.</p>
-
-      <dl class="e-promesses">
-        {ENGAGEMENTS.map((e) => (
-          <div class="e-promesse">
-            <dt>{e.titre}</dt>
-            <dd>{e.detail}</dd>
-          </div>
-        ))}
-      </dl>
-
-      <div class="e-charge">
-        <h3>Et ce qui reste à votre charge</h3>
-        <ul>
-          {A_VOTRE_CHARGE.map((item) => <li>{item}</li>)}
-        </ul>
-      </div>
-
-      <p class="e-note" style="margin-top:20px">
-        <a class="e-inline-link" href="/installation-sav">Installation, SAV et fin de contrat</a>
-      </p>
-    </div>
-  </section>
-
-  <!-- COMPATIBILITÉ -->
-  <section class="e-block e-sky" style="padding-block:clamp(48px,6vw,80px)">
-    <div class="e-wrap">
-      <h2 class="e-h2" style="max-width:26ch">{PMS_MESSAGE.titre}</h2>
-      <p class="e-lead">{PMS_MESSAGE.corps}</p>
-      <p class="e-note" style="margin-top:14px">{PMS_MESSAGE.cite}</p>
-    </div>
-  </section>
-
-  <!-- LA BORNE -->
-  <section class="e-block">
-    <div class="e-wrap">
-      <h2 class="e-h2">Voilà ce qui arrive dans votre camping.</h2>
-      <p class="e-lead">
-        Faites-la pivoter, ouvrez les portes. Huit casiers, une prise 230 V, une carte SIM. Pas de
-        génie civil, pas de raccordement à votre réseau. Le détail des cotes est sur la
-        <a class="e-inline-link" href="/la-borne">fiche technique</a>.
-      </p>
-      <div class="e-stage">
-        <LockerDistributor3D />
-      </div>
-    </div>
-  </section>
-
-  <!-- FORMULAIRE -->
-  <section class="e-block e-sky" id="formulaire">
+  <!-- 4. CONTACT -->
+  <section class="e-block" id="formulaire">
     <div class="e-wrap" style="max-width:760px">
       <h2 class="e-h2">Racontez-nous votre camping.</h2>
       <p class="e-lead">
-        Devis sous 48 h, visite offerte en Vendée, Loire-Atlantique et Charente-Maritime.
+        Nous cherchons trois campings pilotes pour la saison 2027, en Vendée et en
+        Loire-Atlantique. Devis sous 48 h, visite offerte en Vendée, Loire-Atlantique et
+        Charente-Maritime.
       </p>
       <div style="margin-top:32px">
         <ContactForm segment="camping" />
