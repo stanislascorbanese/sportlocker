@@ -10,9 +10,8 @@ import { commonStrings } from '../lib/i18n/common'
  * Bouton soleil/lune dans la sidebar dashboard. Toggle direct dark↔light
  * (le mode `system` reste accessible via API mais pas par l'UI).
  *
- * Le dashboard démarre en dark par défaut (toutes les pages legacy
- * supposent un fond navy). Light mode est opt-in et peut révéler des
- * inconsistances sur les pages pas encore refactorées avec les atomes.
+ * Le dashboard démarre en clair, comme le site et l'appli vacancier. Le
+ * sombre est opt-in.
  */
 export function ThemeToggle() {
   const { resolved, toggle } = useTheme()

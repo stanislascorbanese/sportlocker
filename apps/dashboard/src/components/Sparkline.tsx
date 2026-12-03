@@ -63,7 +63,7 @@ export function Sparkline({
   const wd = WEEKDAYS[lang]
 
   if (points.length === 0) {
-    return <div className="text-xs text-white/40">{s.noData}</div>
+    return <div className="text-xs text-gray-500 dark:text-white/40">{s.noData}</div>
   }
 
   const max = Math.max(1, ...points.map((p) => p.count))
@@ -76,8 +76,8 @@ export function Sparkline({
   return (
     <div>
       <div className="mb-2 flex items-baseline gap-3">
-        <span className="font-display text-2xl tabular-nums text-white">{total}</span>
-        <span className="text-xs text-white/55">
+        <span className="font-display text-2xl tabular-nums text-navy-900 dark:text-white">{total}</span>
+        <span className="text-xs text-gray-600 dark:text-white/55">
           {s.reservations} · {n} {n > 1 ? s.dayMany : s.day1} · {s.avgPerDay} {avg.toFixed(1)}/{lang === 'fr' ? 'j' : 'd'}
         </span>
       </div>
@@ -113,7 +113,7 @@ export function Sparkline({
                 x={x + barWidth / 2}
                 y={SVG_HEIGHT - 2}
                 textAnchor="middle"
-                className="fill-white/40 text-[10px]"
+                className="fill-gray-500 text-[10px] dark:fill-white/40"
               >
                 {dow}
               </text>
