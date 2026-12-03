@@ -297,8 +297,10 @@ export async function demarrerFilSport(): Promise<void> {
     grains(cc, L, H, L * 22, 2.4, 3.8, 'rgba(232,135,68,0.4)', 'rgba(100,35,5,0.3)')
     grains(rc, L, H, L * 22, 2.4, 3.8, 'rgba(255,255,255,0.9)', 'rgba(70,70,70,0.8)')
     // Les sillons sont calculés sur la sphère elle-même (pas dessinés à plat) :
-    // ils ont la même largeur partout et se rejoignent proprement aux pôles.
-    // Dessin (d'après un ballon officiel) : huit sillons de pôle à pôle, un tous les 45°.
+    // ils ont la même largeur partout, quel que soit l'angle de vue.
+    // Dessin d'un ballon officiel, vérifié sous plusieurs angles : deux grands cercles
+    // perpendiculaires (la croix) + une courbe en S du type couture de balle de tennis
+    // qui contourne la croix. Jamais plus de quatre lignes en un même point.
     const dep = toile(L, H)
     const cdn = cc.getImageData(0, 0, L, H)
     const rdn = rc.getImageData(0, 0, L, H)
@@ -308,15 +310,59 @@ export async function demarrerFilSport(): Promise<void> {
       const t = Math.min(1, Math.max(0, (x - a) / (b - a)))
       return t * t * (3 - 2 * t)
     }
+    // Échantillons de la courbe (axe polaire = y), rangés dans une grille 3D.
+    const A = 0.55
+    const NB = 2600
+    const cp = new Float32Array(NB * 3)
+    for (let i = 0; i < NB; i++) {
+      const T = (i / NB) * Math.PI * 4
+      const th = Math.PI / 2 - (Math.PI / 2 - A) * Math.cos(T)
+      const ph = T / 2 + A * Math.sin(2 * T)
+      cp[i * 3] = Math.sin(th) * Math.cos(ph)
+      cp[i * 3 + 1] = Math.cos(th)
+      cp[i * 3 + 2] = Math.sin(th) * Math.sin(ph)
+    }
+    const CEL = 0.05
+    const GN = Math.ceil(2 / CEL) + 3
+    const cellule = (v: number) => Math.floor((v + 1) / CEL) + 1
+    const debut = new Int32Array(GN * GN * GN + 1)
+    const idxCel = (ix: number, iy: number, iz: number) => (ix * GN + iy) * GN + iz
+    for (let i = 0; i < NB; i++) debut[idxCel(cellule(cp[i * 3]), cellule(cp[i * 3 + 1]), cellule(cp[i * 3 + 2])) + 1]++
+    for (let i = 0; i < debut.length - 1; i++) debut[i + 1] += debut[i]
+    const rempli = new Int32Array(GN * GN * GN)
+    const liste = new Int32Array(NB)
+    for (let i = 0; i < NB; i++) {
+      const c = idxCel(cellule(cp[i * 3]), cellule(cp[i * 3 + 1]), cellule(cp[i * 3 + 2]))
+      liste[debut[c] + rempli[c]++] = i
+    }
+    const distCourbe = (px: number, py: number, pz: number) => {
+      const cx = cellule(px)
+      const cy = cellule(py)
+      const cz = cellule(pz)
+      let m = 9
+      for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (let c = -1; c <= 1; c++) {
+        const k = idxCel(cx + a, cy + b, cz + c)
+        for (let j = debut[k]; j < debut[k + 1]; j++) {
+          const q = liste[j] * 3
+          const dx = cp[q] - px
+          const dy = cp[q + 1] - py
+          const dz = cp[q + 2] - pz
+          const d2 = dx * dx + dy * dy + dz * dz
+          if (d2 < m) m = d2
+        }
+      }
+      return Math.sqrt(m)
+    }
     for (let y = 0; y < H; y++) {
       const lat = Math.PI / 2 - ((y + 0.5) / H) * Math.PI
       const cl = Math.cos(lat)
       const sl = Math.sin(lat)
       for (let x = 0; x < L; x++) {
         const lon = ((x + 0.5) / L) * Math.PI * 2 - Math.PI
-        const pasLon = Math.PI / 4
-        const sLon = lon / pasLon
-        const d = cl * Math.abs(sLon - Math.round(sLon)) * pasLon
+        const nx = cl * Math.cos(lon)
+        const nz = cl * Math.sin(lon)
+        const dCroix = Math.min(Math.abs(Math.asin(nz)), Math.abs(Math.asin(nx)))
+        const d = Math.min(dCroix, distCourbe(nx, sl, nz))
         const g = 1 - pas(W * 0.5, W, d)
         const ao = 1 - pas(W, W * 2.4, d)
         const i = (y * L + x) * 4
@@ -334,10 +380,10 @@ export async function demarrerFilSport(): Promise<void> {
     cc.putImageData(cdn, 0, 0)
     rc.putImageData(rdn, 0, 0)
     dep.c.putImageData(ddn, 0, 0)
-    // Le nom du produit, à la place de la marque : dans le sens des sillons, sur deux panneaux.
-    for (const lon of [22.5, -157.5]) {
-      imprimer(cc, ['SportLocker'], lon, 0, 150, -Math.PI / 2, '#15110e', '#d8d2c4')
-      imprimer(rc, ['SportLocker'], lon, 0, 150, -Math.PI / 2, 'rgb(175,175,175)')
+    // Le nom du produit, à la place de la marque : dans les deux plus grands panneaux, dans le sens des sillons.
+    for (const lon of [16, -164]) {
+      imprimer(cc, ['SportLocker'], lon, 0, 125, -Math.PI / 2, '#15110e', '#d8d2c4')
+      imprimer(rc, ['SportLocker'], lon, 0, 125, -Math.PI / 2, 'rgb(175,175,175)')
     }
     mat.map = tex(couleur.cv, true)
     mat.normalMap = normales(relief.cv, 9)
