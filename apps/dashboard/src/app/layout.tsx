@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 /**
  * Script anti-FOUC : pose la classe `dark` sur <html> AVANT le premier
  * paint quand l'utilisateur a stocké `dark` ou n'a aucune préférence
- * (dashboard est dark par défaut — pas de detection prefers-color-scheme
+ * (dashboard est clair par défaut — pas de detection prefers-color-scheme
  * pour ne pas surprendre les admins habitués au look navy).
  *
  * IMPORTANT : la logique doit rester en sync avec `resolveTheme()` dans
@@ -26,16 +26,12 @@ const themeBootstrapScript = `
 (function() {
   try {
     var stored = localStorage.getItem('sl-dashboard-theme');
-    if (stored === 'light') {
-      // light explicite → on ne pose pas .dark
-    } else {
-      // dark (défaut), 'dark' explicite, ou 'system' → on pose .dark sauf si
-      // system + prefers-light. Le dashboard étant historiquement navy, on
-      // privilégie dark par sécurité.
-      var prefersLight = stored === 'system'
-        && window.matchMedia('(prefers-color-scheme: light)').matches;
-      if (!prefersLight) document.documentElement.classList.add('dark');
-    }
+    // Clair par défaut. Le sombre n'est posé que si l'utilisateur l'a choisi,
+    // ou s'il suit le système (mode 'system') et que celui-ci est sombre.
+    var dark = stored === 'dark'
+      || (stored === 'system'
+        && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    if (dark) document.documentElement.classList.add('dark');
   } catch (e) {}
 })();
 `

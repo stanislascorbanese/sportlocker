@@ -14,8 +14,8 @@ import {
  * Provider de thème dashboard — copié de `apps/citizen/src/lib/theme.tsx`
  * avec quelques ajustements :
  *
- *   - Le dashboard démarre **toujours en dark** par défaut (le design legacy
- *     suppose un fond navy partout). Light mode est opt-in via le toggle.
+ *   - Le dashboard démarre en **clair** par défaut, comme le site et l'appli
+ *     vacancier (décembre 2026). Le sombre reste disponible via le toggle.
  *   - Pas de meta theme-color à toucher (le dashboard n'est pas PWA).
  *
  * `system` reste disponible côté API mais le toggle UI ne propose que
@@ -38,7 +38,7 @@ const STORAGE_KEY = 'sl-dashboard-theme'
 function resolveTheme(mode: ThemeMode): ResolvedTheme {
   if (mode !== 'system') return mode
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
-    return 'dark'
+    return 'light'
   }
   return window.matchMedia('(prefers-color-scheme: dark)').matches
     ? 'dark'
@@ -51,7 +51,7 @@ function applyTheme(resolved: ResolvedTheme) {
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [mode, setModeState] = useState<ThemeMode>('dark')
+  const [mode, setModeState] = useState<ThemeMode>('light')
   const [mounted, setMounted] = useState(false)
 
   useEffect(() => {
