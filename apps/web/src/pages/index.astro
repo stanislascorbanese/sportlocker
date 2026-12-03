@@ -1,6 +1,5 @@
 ---
 import Base from '@/layouts/Base.astro'
-import HeroScene from '@/components/HeroScene.astro'
 import ContactForm from '@/components/ContactForm.astro'
 import LockerDistributor3D from '@/components/LockerDistributor3D.astro'
 import {
@@ -11,7 +10,7 @@ import {
   buildSegmentSchemas,
 } from '@/data/site'
 
-// Refonte de l'accueil, décembre 2026. Le fond reste celui de la version
+// Refonte de l'accueil, décembre 2026 (« nuit de match »). Le fond reste celui de la version
 // précédente (camping d'abord, prix écrits, aucun chiffre d'usage inventé) ; ce
 // qui change, c'est la forme : clair, illustré, et une seule porte d'entrée —
 // devenir l'un des trois campings pilotes de la saison 2027.
@@ -63,13 +62,13 @@ const gains = [
 ---
 
 <Base
-  variant="verre"
+  variant="sport"
   title="Matériel de sport de camping, libre-service"
   description="Une borne de 8 casiers connectés dans votre camping. Vos clients empruntent ballon ou raquette 24 h/24 avec leur numéro de séjour. Dès 149 € HT/mois."
   extraJsonLd={buildSegmentSchemas('camping')}
 >
   <!-- HERO -->
-  <section class="e-hero">
+  <section class="e-hero" data-sport="football" data-cote="d">
     <div class="e-wrap e-hero-grid">
       <div>
         <h1>Le matériel de sport de votre camping, en libre-service.</h1>
@@ -88,14 +87,24 @@ const gains = [
           <li><b>10 minutes</b> pour former un saisonnier</li>
         </ul>
       </div>
-      <div>
-        <HeroScene />
+      <div class="e-hero-phone">
+        <div class="e-phone" aria-hidden="true">
+          <div class="e-ph-bar"><i></i>SportLocker</div>
+          <p class="e-ph-title">Qu’est-ce qui vous ferait plaisir ?</p>
+          <ul class="e-ph-list">
+            <li><b>Ballon de football</b><span>2 disponibles</span></li>
+            <li><b>Ballon de basket</b><span>1 disponible</span></li>
+            <li><b>Raquettes de ping-pong</b><span>2 disponibles</span></li>
+            <li class="e-ph-off"><b>Raquettes de plage</b><span>Tout est sorti</span></li>
+          </ul>
+          <p class="e-ph-hint">Un article à la fois. Rapportez-le quand vous avez fini, un autre vacancier l’attend peut-être.</p>
+        </div>
       </div>
     </div>
   </section>
 
   <!-- UNE JOURNÉE -->
-  <section class="e-block">
+  <section class="e-block" data-sport="basket" data-cote="g">
     <div class="e-wrap">
       <h2 class="e-h2">Le terrain est là. Le ballon est à l’accueil.</h2>
       <p class="e-lead">
@@ -134,7 +143,7 @@ const gains = [
   </section>
 
   <!-- CÔTÉ VACANCIER -->
-  <section class="e-block" style="padding-top:0">
+  <section class="e-block" style="padding-top:0" data-sport="raquette" data-cote="d">
     <div class="e-wrap">
       <h2 class="e-h2">Vos clients n’ont rien à apprendre.</h2>
       <p class="e-lead">
@@ -187,7 +196,7 @@ const gains = [
   </section>
 
   <!-- CÔTÉ ACCUEIL -->
-  <section class="e-block e-sky">
+  <section class="e-block e-sky" data-sport="volant" data-cote="g">
     <div class="e-wrap">
       <h2 class="e-h2">Votre accueil n’a plus qu’un écran à regarder.</h2>
       <p class="e-lead">
@@ -237,7 +246,7 @@ const gains = [
   </section>
 
   <!-- CAMPINGS PILOTES -->
-  <section class="e-block e-pilot" id="pilotes">
+  <section class="e-block e-pilot" id="pilotes" data-sport="tennis" data-cote="d">
     <div class="e-wrap">
       <div class="e-pilot-grid">
       <div>
@@ -254,7 +263,7 @@ const gains = [
   </section>
 
   <!-- CE QUE ÇA CHANGE -->
-  <section class="e-block">
+  <section class="e-block" data-sport="boule" data-cote="g">
     <div class="e-wrap">
       <h2 class="e-h2">Ce que ça change pour vous.</h2>
       <ul class="e-gains">
@@ -272,7 +281,7 @@ const gains = [
   </section>
 
   <!-- FORMULES -->
-  <section class="e-block e-sky" id="tarifs">
+  <section class="e-block e-sky" id="tarifs" data-sport="football" data-cote="d">
     <div class="e-wrap">
       <h2 class="e-h2">Les prix sont écrits.</h2>
       <p class="e-lead">
@@ -310,7 +319,7 @@ const gains = [
   </section>
 
   <!-- ENGAGEMENTS -->
-  <section class="e-block">
+  <section class="e-block" data-sport="basket" data-cote="g">
     <div class="e-wrap">
       <h2 class="e-h2">Ce qui se passe quand ça casse.</h2>
       <p class="e-lead">C’est la vraie question quand on achète à quelqu’un qu’on ne connaît pas encore.</p>
@@ -362,7 +371,7 @@ const gains = [
   </section>
 
   <!-- FORMULAIRE -->
-  <section class="e-block e-sky" id="formulaire">
+  <section class="e-block e-sky" id="formulaire" data-sport="tennis" data-cote="g">
     <div class="e-wrap" style="max-width:760px">
       <h2 class="e-h2">Racontez-nous votre camping.</h2>
       <p class="e-lead">
@@ -380,3 +389,11 @@ const gains = [
     </div>
   </section>
 </Base>
+
+<script>
+  import { demarrerFilSport } from '@/scripts/sport-journey'
+  // Après l'affichage de la page : l'objet de sport est un plus, jamais un frein.
+  const lancer = () => void demarrerFilSport()
+  if (document.readyState === 'complete') lancer()
+  else addEventListener('load', lancer, { once: true })
+</script>
