@@ -2,6 +2,7 @@
 import Base from '@/layouts/Base.astro'
 import Hero from '@/components/Hero.astro'
 import FinalCta from '@/components/FinalCta.astro'
+import DemoAppli from '@/components/DemoAppli.astro'
 import LockerDistributor3D from '@/components/LockerDistributor3D.astro'
 import { SITE, SPECS } from '@/data/site'
 
@@ -100,32 +101,18 @@ const jsonLd = [
     secondary={{ href: '/tarifs', label: 'Voir les tarifs' }}
   />
 
-  <!-- PARCOURS VACANCIER -->
-  <section class="section-alt">
-    <div class="container-x max-w-4xl">
-      <div class="text-center mb-14">
-        <span class="eyebrow" data-reveal>Côté vacancier</span>
-        <h2 class="section-title mt-3" data-reveal data-reveal-delay="1">
-          Trente secondes,<br/>de la borne au terrain.
-        </h2>
-        <p class="section-sub mt-4 mx-auto text-center" data-reveal data-reveal-delay="2">
-          Sans application à installer, sans compte à créer, sans passer par l’accueil. Le
-          matériel disponible est celui de la <a href="/la-borne" class="lien-texte">dotation
-          choisie avec vous</a> ; ce que ça coûte est sur la page
-          <a href="/tarifs" class="lien-texte">tarifs</a>.
-        </p>
-      </div>
-      <ol class="space-y-4">
-        {vacancier.map((s, i) => (
-          <li class="card-dark p-6 flex gap-5" data-reveal data-reveal-delay={String(i + 1)}>
-            <div class="font-extrabold text-2xl text-brand-400 leading-none w-10 shrink-0">{s.n}</div>
-            <div>
-              <div class="font-bold text-white mb-1.5">{s.title}</div>
-              <div class="text-sm text-white/60 font-light leading-relaxed">{s.desc}</div>
-            </div>
-          </li>
-        ))}
-      </ol>
+  <!-- PARCOURS VACANCIER : la démo de l'appli, écran par écran -->
+  <section class="e-block e-demo" id="parcours-vacancier">
+    <div class="e-wrap">
+      <h2 class="e-h2">Trente secondes, de la borne au terrain.</h2>
+      <p class="e-lead">
+        Sans application à installer, sans compte à créer, sans passer par l’accueil. Le
+        matériel disponible est celui de la <a href="/la-borne" class="e-inline-link">dotation
+        choisie avec vous</a> ; ce que ça coûte est sur la page
+        <a href="/tarifs" class="e-inline-link">tarifs</a>.
+      </p>
+      <DemoAppli />
+      <p class="e-note" style="margin-top:16px">Écrans de la version de démonstration, noms fictifs.</p>
     </div>
   </section>
 

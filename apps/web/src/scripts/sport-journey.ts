@@ -1,9 +1,10 @@
 /**
  * Le fil du matériel : un objet de sport, en 3D, qui suit la page.
  *
- * Il est posé sur un « sol » en bas de l'écran. Quand on fait défiler, il
- * roule et il rebondit ; quand on change de section, un autre objet tombe d'en
- * haut et rebondit à son tour. Chaque section de l'accueil porte un attribut
+ * Il est posé sur un « sol » en bas de l'écran et roule sur place quand on
+ * défile. Quand on change de section, il rétrécit en tournant et un autre
+ * prend sa place, avec un seul léger dépassement. Chaque section de l'accueil
+ * porte un attribut
  * `data-sport` (football, basket, raquette, volant, boule, tennis) et
  * `data-cote` (g, d, c) : c'est tout ce que ce script lit de la page.
  *
@@ -36,8 +37,6 @@ interface Etape {
   cote: Cote
 }
 
-const GRAVITE = 2600 // px/s²
-const REBOND = 0.5
 
 export async function demarrerFilSport(): Promise<void> {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
@@ -796,6 +795,8 @@ export async function demarrerFilSport(): Promise<void> {
     pivot: THREE_NS.Group
     sport: Sport
     echelle: number // 0 → 1
+    vel: number // vitesse du ressort d'apparition
+    retard: number // attente avant l'apparition (s)
     sortie: boolean
   }
   const rangement: Actif[] = []
@@ -835,8 +836,6 @@ export async function demarrerFilSport(): Promise<void> {
   }
 
   let x = xCible('d')
-  let hauteur = 0 // px au-dessus du sol
-  let vy = 0
   let spin = 0
   let derniereEtape: Etape | null = null
 
@@ -844,11 +843,9 @@ export async function demarrerFilSport(): Promise<void> {
     if (courant) courant.sortie = true
     const pivot = fabriquer(etape.sport)
     scene.add(pivot)
-    courant = { pivot, sport: etape.sport, echelle: 0.2, sortie: false }
+    courant = { pivot, sport: etape.sport, echelle: 0, vel: 0, retard: 0.14, sortie: false }
     rangement.push(courant)
-    hauteur = h * 0.85
-    vy = 0
-    spin = 7
+    spin = 5
     derniereEtape = etape
   }
 
@@ -886,18 +883,16 @@ export async function demarrerFilSport(): Promise<void> {
       ecartX = xCible(cote) - x
       x += ecartX * Math.min(1, dt * 5)
 
-      // Sol : un petit saut quand on défile vite.
-      if (hauteur <= 1 && vitesse > 500) vy = Math.min(520, vitesse * 0.22)
-      vy -= GRAVITE * dt
-      hauteur += vy * dt
-      if (hauteur < 0) {
-        hauteur = 0
-        vy = Math.abs(vy) > 90 ? -vy * REBOND : 0
-      }
-      spin += (Math.min(9, vitesse / 260) - spin) * Math.min(1, dt * 2.2)
+      // Plus de sauts : l'objet reste posé et roule. Il tourne plus vite quand on défile.
+      spin += (Math.min(4, vitesse / 420) - spin) * Math.min(1, dt * 2.2)
       spin = Math.max(spin, 0.35)
 
-      courant.echelle += (1 - courant.echelle) * Math.min(1, dt * 9)
+      // Apparition : un ressort amorti, un seul léger dépassement.
+      if (courant.retard > 0) courant.retard -= dt
+      else {
+        courant.vel += ((1 - courant.echelle) * 170 - courant.vel * 16) * dt
+        courant.echelle += courant.vel * dt
+      }
     }
 
     // La bande suit l'objet.
@@ -908,15 +903,14 @@ export async function demarrerFilSport(): Promise<void> {
 
     for (const a of rangement) {
       const r = rayon * (a.sport === 'tennis' ? 0.78 : a.sport === 'boule' ? 0.7 : a.sport === 'volant' ? 0.58 : a.sport === 'raquette' ? 0.66 : 1)
-      const e = a.sortie ? 0 : a.echelle
-      if (a.sortie) a.echelle += (0 - a.echelle) * Math.min(1, dt * 12)
-      const s = Math.max(0.0001, (a.sortie ? a.echelle : e)) * r
+      if (a.sortie) a.echelle += (0 - a.echelle) * Math.min(1, dt * 9)
+      const s = Math.max(0.0001, a.echelle) * r
       a.pivot.scale.setScalar(s)
-      a.pivot.position.set(x, sol + r * 0.9 + (a === courant ? hauteur : 0), 0)
+      a.pivot.position.set(x, sol + r * 0.9, 0)
       if (a === courant) {
         a.pivot.rotation.y += spin * dt
-        if (a.sport !== 'volant' && a.sport !== 'raquette') a.pivot.rotation.x += spin * 0.45 * dt
-      }
+        if (a.sport !== 'volant' && a.sport !== 'raquette') a.pivot.rotation.x += spin * 0.3 * dt
+      } else if (a.sortie) a.pivot.rotation.y += 9 * dt
     }
     for (let i = rangement.length - 1; i >= 0; i--) {
       const a = rangement[i]
@@ -926,18 +920,18 @@ export async function demarrerFilSport(): Promise<void> {
       }
     }
 
-    // Deux ombres : une large et douce, une petite et dense au contact.
-    const hauteurRel = Math.min(1, hauteur / (h * 0.5))
+    // Deux ombres : une large et douce, une petite et dense au contact (qui suivent la taille de l'objet).
+    const taille = courant ? Math.min(1.1, Math.max(0, courant.echelle)) : 1
     ombre.position.set(x, sol - 2, -10)
-    ombre.scale.set(rayon * (2.5 - hauteurRel * 1), rayon * 0.55 * (1 - hauteurRel * 0.4), 1)
-    ombre.material.opacity = 0.7 - hauteurRel * 0.5
+    ombre.scale.set(rayon * 2.5 * taille, rayon * 0.55 * taille, 1)
+    ombre.material.opacity = 0.7 * Math.min(1, taille)
     contact.position.set(x, sol - 1, -9)
-    contact.scale.set(rayon * (1.25 - hauteurRel * 0.6), rayon * 0.2 * (1 - hauteurRel * 0.5), 1)
-    contact.material.opacity = Math.max(0, 0.95 - hauteurRel * 1.4)
+    contact.scale.set(rayon * 1.25 * taille, rayon * 0.2 * taille, 1)
+    contact.material.opacity = 0.95 * Math.min(1, taille)
 
     renderer.render(scene, camera)
 
-    const actif = vitesse > 5 || Math.abs(vy) > 5 || hauteur > 0.5 || spin > 0.6 || Math.abs(ecartX) > 0.5 || (courant && courant.echelle < 0.99) || rangement.length > 1
+    const actif = vitesse > 5 || spin > 0.6 || Math.abs(ecartX) > 0.5 || (courant && (courant.retard > 0 || Math.abs(1 - courant.echelle) > 0.004 || Math.abs(courant.vel) > 0.02)) || rangement.length > 1
     if (actif) calme = 0
     else calme += dt
     if (calme > 0.6) {
