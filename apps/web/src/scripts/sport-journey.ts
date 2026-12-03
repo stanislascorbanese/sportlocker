@@ -269,7 +269,7 @@ export async function demarrerFilSport(): Promise<void> {
     grains(rc, L, H, L * 28, 2, 4.5, 'rgba(255,255,255,0.95)', 'rgba(60,60,60,0.9)')
     // Les sillons sont calculés sur la sphère elle-même (pas dessinés à plat) :
     // ils ont la même largeur partout et se rejoignent proprement aux pôles.
-    // Dessin : l'équateur, un grand cercle méridien, et deux arcs latéraux en parenthèse.
+    // Dessin : trois grands cercles perpendiculaires (équateur + deux méridiens) = huit panneaux égaux.
     const dep = toile(L, H)
     const cdn = cc.getImageData(0, 0, L, H)
     const rdn = rc.getImageData(0, 0, L, H)
@@ -279,25 +279,16 @@ export async function demarrerFilSport(): Promise<void> {
       const t = Math.min(1, Math.max(0, (x - a) / (b - a)))
       return t * t * (3 - 2 * t)
     }
-    const ecartLon = (a: number, b: number) => {
-      let d = a - b
-      while (d > Math.PI) d -= Math.PI * 2
-      while (d < -Math.PI) d += Math.PI * 2
-      return Math.abs(d)
-    }
     for (let y = 0; y < H; y++) {
       const lat = Math.PI / 2 - ((y + 0.5) / H) * Math.PI
       const cl = Math.cos(lat)
       const sl = Math.sin(lat)
-      const arc = 0.62 * cl
-      const pente = 1 / Math.sqrt(1 + (cl * 0.62 * sl) ** 2)
       for (let x = 0; x < L; x++) {
         const lon = ((x + 0.5) / L) * Math.PI * 2 - Math.PI
         const dEq = Math.abs(Math.asin(sl))
         const dMer = Math.min(Math.abs(Math.asin(cl * Math.sin(lon))), 9)
-        const dA = cl * ecartLon(lon, Math.PI / 2 - arc) * pente
-        const dB = cl * ecartLon(lon, -Math.PI / 2 + arc) * pente
-        const d = Math.min(dEq, dMer, dA, dB)
+        const dTrois = Math.abs(Math.asin(Math.max(-1, Math.min(1, cl * Math.cos(lon)))))
+        const d = Math.min(dEq, dMer, dTrois)
         const g = 1 - pas(W * 0.5, W, d)
         const ao = 1 - pas(W, W * 2.4, d)
         const i = (y * L + x) * 4
