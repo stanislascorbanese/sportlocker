@@ -9,7 +9,50 @@ const path = Astro.url.pathname
 // (mairies / campings / hôtels). Depuis le pivot il n'y a plus qu'un segment,
 // « Pour les campings », qui vit directement dans la barre : un sous-menu à une
 // entrée coûte un clic pour rien.
-const mainNav = NAV
+// Chaque onglet ouvre un panneau avec un objet en 3D (src/scripts/menu-3d.ts).
+// Les textes ne promettent rien que le reste du site ne dise déjà.
+const PANNEAUX: Record<string, { objet: string; titre: string; texte: string; liens: { href: string; label: string }[] }> = {
+  '/la-borne': {
+    objet: 'borne',
+    titre: 'Huit casiers, un QR code, une prise.',
+    texte: 'Une borne posée près du terrain. Une prise 230 V et une carte SIM : pas de génie civil.',
+    liens: [{ href: '/la-borne', label: 'La fiche de la borne' }],
+  },
+  '/pour-qui': {
+    objet: 'football',
+    titre: 'Le camping d’abord.',
+    texte: 'Et partout où l’accueil ferme avant la fin du jeu : hôtel, village vacances, base de loisirs.',
+    liens: [
+      { href: '/pour-qui', label: 'Voir qui peut en profiter' },
+      { href: '/villages-vacances', label: 'Villages vacances' },
+    ],
+  },
+  '/tarifs': {
+    objet: 'etiquette',
+    titre: 'Les prix sont écrits.',
+    texte: 'Achat de la borne ou location à la saison. Vous le savez avant de demander un rendez-vous.',
+    liens: [
+      { href: '/tarifs', label: 'Voir les formules' },
+      { href: '/contact#formulaire', label: 'Demander un devis' },
+    ],
+  },
+  '/installation-sav': {
+    objet: 'cle',
+    titre: 'On la pose, on la suit.',
+    texte: 'Installation, mise en route, assistance, et ce qui se passe quand ça casse.',
+    liens: [{ href: '/installation-sav', label: 'Installation et assistance' }],
+  },
+  '/comment-ca-marche': {
+    objet: 'telephone',
+    titre: 'Du QR code au retour du matériel.',
+    texte: 'Cinq écrans, aucun compte à créer pour le vacancier.',
+    liens: [
+      { href: '/comment-ca-marche', label: 'Voir le parcours' },
+      { href: '/comment-ca-marche#parcours-vacancier', label: 'L’appli, écran par écran' },
+    ],
+  },
+}
+const mainNav = NAV.map((item) => ({ ...item, panneau: PANNEAUX[item.href] }))
 ---
 
 <nav id="nav">
@@ -27,19 +70,29 @@ const mainNav = NAV
           mainNav.map((item) => {
             const isActive = path === item.href
             return (
-              <>
-                <li>
-                  <a
-                    href={item.href}
-                    class:list={[
-                      'nav-link',
-                      isActive ? 'nav-link-active' : '',
-                    ]}
-                  >
-                    {item.label}
-                  </a>
-                </li>
-              </>
+              <li class="nav-item" data-3d-item data-3d={item.panneau?.objet}>
+                <a
+                  href={item.href}
+                  class:list={['nav-link', isActive ? 'nav-link-active' : '']}
+                  aria-current={isActive ? 'page' : undefined}
+                >
+                  {item.label}
+                </a>
+                {item.panneau && (
+                  <div class="nav-panel" role="group" aria-label={item.label}>
+                    <div class="nav-3d-slot" aria-hidden="true" />
+                    <div class="nav-panel-body">
+                      <p class="nav-panel-titre">{item.panneau.titre}</p>
+                      <p class="nav-panel-texte">{item.panneau.texte}</p>
+                      <ul class="nav-panel-liens">
+                        {item.panneau.liens.map((l) => (
+                          <li><a href={l.href}>{l.label}</a></li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                )}
+              </li>
             )
           })
         }
@@ -76,10 +129,11 @@ const mainNav = NAV
 
 <div
   id="mobile-menu"
-  class="hidden md:hidden fixed inset-x-0 top-[68px] bottom-0 bg-navy-900 z-[99] p-8 flex-col gap-6 border-t border-white/10 overflow-y-auto"
+  class="hidden md:hidden fixed inset-x-0 top-[68px] bottom-0 bg-navy-900 z-[99] p-6 flex-col gap-4 border-t border-white/10 overflow-y-auto"
 >
-  {NAV.map((item) => (
-    <a href={item.href} class="text-lg text-white/85 border-b border-white/10 pb-3">
+  <div class="mobile-3d-slot" aria-hidden="true"></div>
+  {mainNav.map((item) => (
+    <a href={item.href} data-3d={item.panneau?.objet} class="text-lg text-white/85 border-b border-white/10 pb-3">
       {item.label}
     </a>
   ))}
@@ -103,4 +157,10 @@ const mainNav = NAV
     })
   }
 
+</script>
+
+<script>
+  import { demarrerMenu3D } from '@/scripts/menu-3d'
+  // Rien n'est chargé avant le premier survol d'un onglet : le menu fonctionne sans le 3D.
+  demarrerMenu3D()
 </script>

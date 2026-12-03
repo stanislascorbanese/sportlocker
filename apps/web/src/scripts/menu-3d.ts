@@ -1,12 +1,7 @@
 /**
- * Le fil du matériel : un objet de sport, en 3D, qui suit la page.
- *
- * Il est posé sur un « sol » en bas de l'écran et roule sur place quand on
- * défile. Quand on change de section, il rétrécit en tournant et un autre
- * prend sa place, avec un seul léger dépassement. Chaque section de l'accueil
- * porte un attribut
- * `data-sport` (football, basket, raquette, volant, boule, tennis) et
- * `data-cote` (g, d, c) : c'est tout ce que ce script lit de la page.
+ * Les objets 3D du menu : un objet de sport (ou la borne, une étiquette, une clé,
+ * un téléphone) tourne dans le panneau de chaque onglet du haut de page, et fait
+ * un demi-tour quand on clique avant que la page s'ouvre.
  *
  * Réalisme : aucun modèle téléchargé, tout est calculé.
  *   - football : le vrai dessin d'un icosaèdre tronqué (12 pentagones noirs,
@@ -15,40 +10,21 @@
  *   - tennis : feutre (bruit fin + reflet de fibres), couture blanche en relief ;
  *   - boule : acier poli, reflets de l'environnement, stries de fabrication ;
  *   - raquette : picots de caoutchouc, bois veiné ;
- *   - volant : dix-huit plumes qui se recouvrent, jupe ligaturée, tête en liège.
+ *   - volant : seize plumes qui se recouvrent, jupe ligaturée, tête en liège ;
+ *   - borne, étiquette de prix, clé, téléphone : formes simples, matériaux réels.
  * Les matériaux sont physiques (reflets, vernis, duvet) et éclairés par un
- * environnement de studio. Les textures font 2048 × 1024.
+ * environnement de studio.
  *
- * Netteté et fluidité : le canevas n'est pas plein écran mais une bande étroite
- * qui suit l'objet. Cela permet de le dessiner à haute densité de pixels (jusqu'à
- * × 3 sur écran Retina) sans coût disproportionné. La boucle suit la cadence de
- * l'écran (120 images/s sur un écran 120 Hz si le téléphone suit) et s'arrête
- * quand rien ne bouge. Elle ne démarre pas si l'utilisateur demande moins de
- * mouvement.
+ * Légèreté : rien n'est chargé avant le premier survol d'un onglet ; un seul
+ * canevas, déplacé dans le panneau ouvert ; la boucle s'arrête dès que tous les
+ * panneaux sont fermés. Aucune animation si l'utilisateur demande moins de mouvement.
  */
 import type * as THREE_NS from 'three'
 
-type Sport = 'football' | 'basket' | 'raquette' | 'volant' | 'boule' | 'tennis'
-type Cote = 'g' | 'd' | 'c'
-
-interface Etape {
-  el: HTMLElement
-  sport: Sport
-  cote: Cote
-}
+type Sport = 'football' | 'basket' | 'raquette' | 'volant' | 'boule' | 'tennis' | 'borne' | 'etiquette' | 'cle' | 'telephone'
 
 
-export async function demarrerFilSport(): Promise<void> {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
-  const etapes: Etape[] = Array.from(document.querySelectorAll<HTMLElement>('[data-sport]')).map(
-    (el) => ({
-      el,
-      sport: el.dataset.sport as Sport,
-      cote: (el.dataset.cote as Cote) ?? 'd',
-    }),
-  )
-  if (etapes.length === 0) return
-
+async function moteur3D(): Promise<Moteur | null> {
   // La police du titre sert aussi à « imprimer » le nom sur les ballons.
   try {
     await document.fonts.load('800 64px "Big Shoulders Display"')
@@ -56,25 +32,25 @@ export async function demarrerFilSport(): Promise<void> {
     /* repli : Arial Narrow */
   }
   let THREE: typeof THREE_NS
+  let RoundedBoxGeometry: typeof import('three/examples/jsm/geometries/RoundedBoxGeometry.js').RoundedBoxGeometry
   let RoomEnvironment: typeof import('three/examples/jsm/environments/RoomEnvironment.js').RoomEnvironment
   try {
     THREE = await import('three')
     ;({ RoomEnvironment } = await import('three/examples/jsm/environments/RoomEnvironment.js'))
+    ;({ RoundedBoxGeometry } = await import('three/examples/jsm/geometries/RoundedBoxGeometry.js'))
   } catch {
-    return
+    return null
   }
 
   const canevas = document.createElement('canvas')
-  canevas.className = 's-fil'
+  canevas.className = 'nav-3d-canvas'
   canevas.setAttribute('aria-hidden', 'true')
-  document.body.prepend(canevas)
 
   let renderer: THREE_NS.WebGLRenderer
   try {
     renderer = new THREE.WebGLRenderer({ canvas: canevas, alpha: true, antialias: true, powerPreference: 'high-performance' })
   } catch {
-    canevas.remove()
-    return
+    return null
   }
   renderer.setClearColor(0x000000, 0)
   renderer.toneMapping = THREE.ACESFilmicToneMapping
@@ -87,8 +63,8 @@ export async function demarrerFilSport(): Promise<void> {
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.03).texture
   scene.environmentIntensity = 0.42
 
-  const camera = new THREE.OrthographicCamera(0, 1, 1, 0, -2000, 2000)
-  camera.position.z = 1000
+  const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 50)
+  camera.position.set(0, 0, 7.2)
 
   scene.add(new THREE.HemisphereLight(0xdfe9ff, 0x0b1220, 0.22))
   const cle = new THREE.DirectionalLight(0xfff1de, 4.2)
@@ -766,199 +742,345 @@ export async function demarrerFilSport(): Promise<void> {
         g2.rotation.z = -0.4
         return g2
       }
+      case 'borne': {
+        // La borne : un meuble bleu nuit, huit portes (2 × 4), un bandeau et un QR code.
+        const acier = new THREE.MeshPhysicalMaterial({ color: 0x2a3d54, roughness: 0.42, metalness: 0.45, clearcoat: 0.5, clearcoatRoughness: 0.35 })
+        const porte = new THREE.MeshPhysicalMaterial({ color: 0x40597a, roughness: 0.38, metalness: 0.35, clearcoat: 0.6, clearcoatRoughness: 0.3 })
+        const lime = new THREE.MeshStandardMaterial({ color: 0xd6f23a, roughness: 0.4, emissive: 0xd6f23a, emissiveIntensity: 0.35 })
+        const corps = new THREE.Mesh(new RoundedBoxGeometry(1.5, 2.3, 0.7, 4, 0.06), acier)
+        g.add(corps)
+        const z = 0.36
+        // Bandeau du haut : nom + QR code.
+        const { cv, c } = toile(512, 256)
+        c.fillStyle = '#0f1a27'
+        c.fillRect(0, 0, 512, 256)
+        c.fillStyle = '#d6f23a'
+        c.font = '800 70px "Big Shoulders Display", "Arial Narrow", sans-serif'
+        c.textBaseline = 'middle'
+        c.fillText('SPORTLOCKER', 22, 78)
+        c.fillStyle = '#9fb2c4'
+        c.font = '600 28px "Instrument Sans", sans-serif'
+        c.fillText('Scannez pour emprunter', 22, 160)
+        c.fillStyle = '#ffffff'
+        c.fillRect(372, 40, 124, 124)
+        c.fillStyle = '#0f1a27'
+        for (let i = 0; i < 9; i++) for (let j = 0; j < 9; j++) if (alea() > 0.5 || (i < 3 && j < 3)) c.fillRect(380 + i * 12, 48 + j * 12, 10, 10)
+        const bandeau = new THREE.Mesh(new THREE.PlaneGeometry(1.34, 0.67), new THREE.MeshStandardMaterial({ map: tex(cv, true), roughness: 0.5 }))
+        bandeau.position.set(0, 0.84, z - 0.005)
+        g.add(bandeau)
+        for (let col = 0; col < 2; col++) {
+          for (let ligne = 0; ligne < 4; ligne++) {
+            const d = new THREE.Mesh(new RoundedBoxGeometry(0.64, 0.36, 0.05, 3, 0.02), porte)
+            d.position.set(-0.34 + col * 0.68, 0.22 - ligne * 0.4 - 0.04, z)
+            g.add(d)
+            const poignee = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.11, 16), lime)
+            poignee.rotation.z = Math.PI / 2
+            poignee.position.set(d.position.x + 0.2, d.position.y, z + 0.04)
+            g.add(poignee)
+          }
+        }
+        g.scale.setScalar(0.62)
+        break
+      }
+      case 'etiquette': {
+        // Une étiquette de prix : lime, ficelle, texte imprimé.
+        const f = new THREE.Shape()
+        f.moveTo(-1.1, 0)
+        f.lineTo(-0.7, 0.62)
+        f.lineTo(1.05, 0.62)
+        f.quadraticCurveTo(1.2, 0.62, 1.2, 0.47)
+        f.lineTo(1.2, -0.47)
+        f.quadraticCurveTo(1.2, -0.62, 1.05, -0.62)
+        f.lineTo(-0.7, -0.62)
+        f.closePath()
+        const trou = new THREE.Path()
+        trou.absarc(-0.6, 0, 0.12, 0, Math.PI * 2, true)
+        f.holes.push(trou)
+        const mat = new THREE.MeshPhysicalMaterial({ color: 0xd6f23a, roughness: 0.45, clearcoat: 0.5, clearcoatRoughness: 0.4 })
+        const corps = new THREE.Mesh(new THREE.ExtrudeGeometry(f, { depth: 0.08, bevelEnabled: true, bevelSize: 0.025, bevelThickness: 0.025, bevelSegments: 3, curveSegments: 24 }), mat)
+        corps.geometry.translate(0, 0, -0.04)
+        g.add(corps)
+        const { cv, c } = toile(512, 256)
+        c.clearRect(0, 0, 512, 256)
+        c.fillStyle = '#0f1a27'
+        c.font = '800 118px "Big Shoulders Display", "Arial Narrow", sans-serif'
+        c.textAlign = 'center'
+        c.textBaseline = 'middle'
+        c.fillText('TARIFS', 256, 118)
+        const texte = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.8), new THREE.MeshBasicMaterial({ map: tex(cv, true), transparent: true }))
+        texte.position.set(0.42, 0, 0.075)
+        g.add(texte)
+        const ficelle = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.025, 12, 48), new THREE.MeshStandardMaterial({ color: 0xe9e2d0, roughness: 0.9 }))
+        ficelle.position.set(-0.6, 0, 0)
+        g.add(ficelle)
+        g.rotation.z = 0.35
+        g.scale.setScalar(0.85)
+        break
+      }
+      case 'cle': {
+        // Une clé : anneau, tige, deux dents. Acier brossé.
+        const acier = new THREE.MeshStandardMaterial({ color: 0xc9ced4, metalness: 1, roughness: 0.28, envMapIntensity: 1.7 })
+        const anneau = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.14, 24, 64), acier)
+        anneau.position.y = 0.95
+        const tige = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 1.9, 32), acier)
+        tige.position.y = -0.05
+        g.add(anneau, tige)
+        for (const [y, l] of [[-0.8, 0.42], [-0.45, 0.3]] as const) {
+          const dent = new THREE.Mesh(new RoundedBoxGeometry(l, 0.18, 0.18, 3, 0.04), acier)
+          dent.position.set(l / 2 + 0.05, y, 0)
+          g.add(dent)
+        }
+        const lime = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.045, 12, 64), new THREE.MeshStandardMaterial({ color: 0xd6f23a, roughness: 0.4, emissive: 0xd6f23a, emissiveIntensity: 0.3 }))
+        lime.position.y = 0.95
+        lime.position.z = 0.15
+        g.add(lime)
+        g.rotation.z = 0.5
+        g.scale.setScalar(0.78)
+        break
+      }
+      case 'telephone': {
+        // Un téléphone qui affiche l'écran de scan.
+        const boitier = new THREE.MeshPhysicalMaterial({ color: 0x131c27, roughness: 0.35, metalness: 0.5, clearcoat: 0.6 })
+        g.add(new THREE.Mesh(new RoundedBoxGeometry(1.1, 2.2, 0.13, 5, 0.12), boitier))
+        const { cv, c } = toile(440, 880)
+        c.fillStyle = '#15202c'
+        c.fillRect(0, 0, 440, 880)
+        c.fillStyle = '#2bc295'
+        c.fillRect(34, 60, 24, 24)
+        c.fillStyle = '#f4f7f9'
+        c.font = '700 34px "Instrument Sans", sans-serif'
+        c.textBaseline = 'middle'
+        c.fillText('SportLocker', 70, 73)
+        c.font = '600 44px "Instrument Sans", sans-serif'
+        c.fillText('Scannez le', 34, 170)
+        c.fillText('QR code', 34, 224)
+        c.fillStyle = '#ffffff'
+        c.fillRect(70, 300, 300, 300)
+        c.fillStyle = '#0f1a27'
+        for (let i = 0; i < 15; i++) for (let j = 0; j < 15; j++) if (alea() > 0.52 || (i < 4 && j < 4) || (i > 10 && j < 4) || (i < 4 && j > 10)) c.fillRect(82 + i * 18, 312 + j * 18, 16, 16)
+        c.strokeStyle = '#d6f23a'
+        c.lineWidth = 8
+        for (const [x0, y0, dx, dy] of [[50, 280, 1, 1], [390, 280, -1, 1], [50, 620, 1, -1], [390, 620, -1, -1]] as const) {
+          c.beginPath()
+          c.moveTo(x0, y0 + dy * 40)
+          c.lineTo(x0, y0)
+          c.lineTo(x0 + dx * 40, y0)
+          c.stroke()
+        }
+        const ecran = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 2.0), new THREE.MeshBasicMaterial({ map: tex(cv, true) }))
+        ecran.position.z = 0.067
+        g.add(ecran)
+        g.scale.setScalar(0.7)
+        break
+      }
     }
     return g
   }
 
-  // ── Scène ───────────────────────────────────────────────────────────────
-  const ombreTex = (() => {
-    const { cv, c } = toile(256, 256)
-    const d = c.createRadialGradient(128, 128, 6, 128, 128, 124)
-    d.addColorStop(0, 'rgba(0,0,0,.85)')
-    d.addColorStop(0.35, 'rgba(0,0,0,.45)')
-    d.addColorStop(1, 'rgba(0,0,0,0)')
-    c.fillStyle = d
-    c.fillRect(0, 0, 256, 256)
-    return tex(cv, false)
-  })()
-  const ombre = new THREE.Mesh(
-    new THREE.PlaneGeometry(1, 1),
-    new THREE.MeshBasicMaterial({ map: ombreTex, transparent: true, depthWrite: false }),
-  )
-  const contact = new THREE.Mesh(
-    new THREE.PlaneGeometry(1, 1),
-    new THREE.MeshBasicMaterial({ map: ombreTex, transparent: true, depthWrite: false }),
-  )
-  scene.add(ombre, contact)
-
-  interface Actif {
-    pivot: THREE_NS.Group
-    sport: Sport
-    echelle: number // 0 → 1
-    vel: number // vitesse du ressort d'apparition
-    retard: number // attente avant l'apparition (s)
-    sortie: boolean
-  }
-  const rangement: Actif[] = []
-  let courant: Actif | null = null
-
-  let w = 0
-  let h = 0
-  let mobile = false
-  let rayon = 90
-  let sol = 100
-  let marge = 0
-  let bande = 300
-  const redimensionner = () => {
-    w = innerWidth
-    h = innerHeight
-    mobile = w < 720
-    // Sur grand écran, l'objet vit dans la marge, à côté du contenu (1120 px de large) :
-    // il ne passe jamais derrière un texte. Sur téléphone, il n'y a pas de marge.
-    marge = Math.max(0, (w - 1120) / 2)
-    rayon = mobile ? 38 : Math.max(52, Math.min(100, marge * 0.5))
-    sol = h * (mobile ? 0.07 : 0.13)
-    // Une bande étroite qui suit l'objet : on peut la dessiner très finement.
-    bande = Math.ceil(rayon * 3.8)
-    renderer.setPixelRatio(Math.max(2, Math.min(devicePixelRatio, 3)))
-    renderer.setSize(bande, h, false)
-    canevas.style.width = `${bande}px`
-    canevas.style.height = `${h}px`
-    camera.top = h
-    camera.bottom = 0
-  }
-  redimensionner()
-
-  const xCible = (c: Cote) => {
-    if (c === 'c') return w / 2
-    const dec = mobile ? w * 0.1 : Math.max(rayon * 1.1, marge / 2)
-    return c === 'g' ? dec : w - dec
-  }
-
-  let x = xCible('d')
-  let spin = 0
-  let derniereEtape: Etape | null = null
-
-  const poser = (etape: Etape) => {
-    if (courant) courant.sortie = true
-    const pivot = fabriquer(etape.sport)
-    scene.add(pivot)
-    courant = { pivot, sport: etape.sport, echelle: 0, vel: 0, retard: 0.14, sortie: false }
-    rangement.push(courant)
-    spin = 5
-    derniereEtape = etape
-  }
-
-  const etapeActive = (): Etape => {
-    const milieu = h * 0.55
-    let meilleure = etapes[0]
-    let d = Infinity
-    for (const e of etapes) {
-      const r = e.el.getBoundingClientRect()
-      const dist = r.top <= milieu && r.bottom >= milieu ? 0 : Math.min(Math.abs(r.top - milieu), Math.abs(r.bottom - milieu))
-      if (dist < d) { d = dist; meilleure = e }
-    }
-    return meilleure
-  }
-
-  let dernierY = scrollY
+  // ── Scène : un seul objet à la fois, dans le panneau ouvert ───────────────
+  const echelleSport: Partial<Record<Sport, number>> = { tennis: 0.78, boule: 0.7, volant: 0.58, raquette: 0.66, borne: 1.25, telephone: 1.15 }
+  const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches
+  const cache = new Map<Sport, THREE_NS.Group>()
+  let sportAffiche: Sport | null = null
+  let objet: THREE_NS.Group | null = null
+  let echelle = 0
+  let vel = 0
+  let retard = 0
+  let accel = 0 // 0 → 1 : le curseur est dans le panneau
+  let accelCible = 0
+  let demi = 0 // reste à tourner, en radians (demi-tour au clic)
+  let ouvert = false
   let enMarche = false
   let t0 = performance.now()
-  let calme = 0
+
+  const mesurer = (slot: HTMLElement) => {
+    const l = Math.max(120, slot.clientWidth)
+    const h = Math.max(120, slot.clientHeight)
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2.5))
+    renderer.setSize(l, h, false)
+    camera.aspect = l / h
+    camera.updateProjectionMatrix()
+  }
 
   const image = (maintenant: number) => {
     const dt = Math.min(0.033, (maintenant - t0) / 1000)
     t0 = maintenant
-
-    const cible = etapeActive()
-    if (cible !== derniereEtape) poser(cible)
-
-    const dy = scrollY - dernierY
-    dernierY = scrollY
-    const vitesse = Math.abs(dy) / Math.max(dt, 0.001) // px/s
-
-    let ecartX = 0
-    if (courant) {
-      const cote = derniereEtape?.cote ?? 'd'
-      ecartX = xCible(cote) - x
-      x += ecartX * Math.min(1, dt * 5)
-
-      // Plus de sauts : l'objet reste posé et roule. Il tourne plus vite quand on défile.
-      spin += (Math.min(4, vitesse / 420) - spin) * Math.min(1, dt * 2.2)
-      spin = Math.max(spin, 0.35)
-
-      // Apparition : un ressort amorti, un seul léger dépassement.
-      if (courant.retard > 0) courant.retard -= dt
-      else {
-        courant.vel += ((1 - courant.echelle) * 170 - courant.vel * 16) * dt
-        courant.echelle += courant.vel * dt
-      }
+    if (objet) {
+      accel += (accelCible - accel) * Math.min(1, dt * 6)
+      if (!reduit) {
+        if (retard > 0) retard -= dt
+        else {
+          vel += ((1 - echelle) * 170 - vel * 16) * dt
+          echelle += vel * dt
+        }
+        let tour = (0.7 + accel * 1.8) * dt
+        if (demi > 0) {
+          const pas = Math.min(demi, (Math.PI / 0.3) * dt)
+          demi -= pas
+          tour += pas
+        }
+        objet.rotation.y += tour
+      } else echelle = 1
+      const e = Math.max(0.0001, echelle) * (echelleSport[sportAffiche!] ?? 1)
+      objet.scale.setScalar(e)
     }
-
-    // La bande suit l'objet.
-    canevas.style.transform = `translate3d(${(x - bande / 2).toFixed(2)}px,0,0)`
-    camera.left = x - bande / 2
-    camera.right = x + bande / 2
-    camera.updateProjectionMatrix()
-
-    for (const a of rangement) {
-      const r = rayon * (a.sport === 'tennis' ? 0.78 : a.sport === 'boule' ? 0.7 : a.sport === 'volant' ? 0.58 : a.sport === 'raquette' ? 0.66 : 1)
-      if (a.sortie) a.echelle += (0 - a.echelle) * Math.min(1, dt * 9)
-      const s = Math.max(0.0001, a.echelle) * r
-      a.pivot.scale.setScalar(s)
-      a.pivot.position.set(x, sol + r * 0.9, 0)
-      if (a === courant) {
-        a.pivot.rotation.y += spin * dt
-        if (a.sport !== 'volant' && a.sport !== 'raquette') a.pivot.rotation.x += spin * 0.3 * dt
-      } else if (a.sortie) a.pivot.rotation.y += 9 * dt
-    }
-    for (let i = rangement.length - 1; i >= 0; i--) {
-      const a = rangement[i]
-      if (a.sortie && a.echelle < 0.02) {
-        scene.remove(a.pivot)
-        rangement.splice(i, 1)
-      }
-    }
-
-    // Deux ombres : une large et douce, une petite et dense au contact (qui suivent la taille de l'objet).
-    const taille = courant ? Math.min(1.1, Math.max(0, courant.echelle)) : 1
-    ombre.position.set(x, sol - 2, -10)
-    ombre.scale.set(rayon * 2.5 * taille, rayon * 0.55 * taille, 1)
-    ombre.material.opacity = 0.7 * Math.min(1, taille)
-    contact.position.set(x, sol - 1, -9)
-    contact.scale.set(rayon * 1.25 * taille, rayon * 0.2 * taille, 1)
-    contact.material.opacity = 0.95 * Math.min(1, taille)
-
     renderer.render(scene, camera)
-
-    const actif = vitesse > 5 || spin > 0.6 || Math.abs(ecartX) > 0.5 || (courant && (courant.retard > 0 || Math.abs(1 - courant.echelle) > 0.004 || Math.abs(courant.vel) > 0.02)) || rangement.length > 1
-    if (actif) calme = 0
-    else calme += dt
-    if (calme > 0.6) {
-      enMarche = false
-      return
-    }
-    requestAnimationFrame(image)
+    if (ouvert) requestAnimationFrame(image)
+    else enMarche = false
   }
-
   const reveiller = () => {
-    if (enMarche || document.hidden) return
+    if (enMarche || document.hidden || !ouvert) return
     enMarche = true
     t0 = performance.now()
-    calme = 0
     requestAnimationFrame(image)
   }
-  reveil = reveiller
-
-  addEventListener('scroll', reveiller, { passive: true })
-  addEventListener('resize', () => {
-    redimensionner()
+  reveil = () => {
+    renderer.render(scene, camera)
     reveiller()
-  })
-  document.addEventListener('visibilitychange', reveiller)
+  }
   void prets
 
-  poser(etapeActive())
-  canevas.classList.add('s-fil-visible')
-  reveiller()
+  return {
+    afficher(sport, slot) {
+      slot.appendChild(canevas)
+      mesurer(slot)
+      ouvert = true
+      if (sport !== sportAffiche || !objet) {
+        if (objet) scene.remove(objet)
+        let o = cache.get(sport)
+        if (!o) {
+          o = fabriquer(sport)
+          if (sport === 'football' || sport === 'basket' || sport === 'tennis' || sport === 'boule') o.rotation.x = 0.25
+          cache.set(sport, o)
+        }
+        objet = o
+        sportAffiche = sport
+        scene.add(o)
+        echelle = reduit ? 1 : 0
+        vel = 0
+        retard = 0.05
+        demi = 0
+      }
+      reveiller()
+    },
+    fermer() {
+      ouvert = false
+      accelCible = 0
+    },
+    survol(actif) {
+      accelCible = actif ? 1 : 0
+      reveiller()
+    },
+    demiTour() {
+      if (reduit) return
+      demi = Math.PI
+      reveiller()
+    },
+  }
+}
+
+// ── Le branchement avec la page ─────────────────────────────────────────────
+interface Moteur {
+  afficher: (sport: Sport, slot: HTMLElement) => void
+  fermer: () => void
+  survol: (actif: boolean) => void
+  demiTour: () => void
+}
+
+export function demarrerMenu3D(): void {
+  const nav = document.getElementById('nav')
+  if (!nav) return
+  const items = Array.from(nav.querySelectorAll<HTMLElement>('[data-3d-item]'))
+  const menuMobile = document.getElementById('mobile-menu')
+  const hamburger = document.getElementById('hamburger')
+  const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  let moteur: Moteur | null = null
+  let chargement: Promise<Moteur | null> | null = null
+  const charger = () => (chargement ??= moteur3D().then((m) => (moteur = m)).catch(() => null))
+
+  let ouvertCourant: HTMLElement | null = null
+  let minuterie = 0
+
+  const montrer = async (sport: Sport, slot: HTMLElement | null) => {
+    if (!slot) return
+    const m = await charger()
+    // La personne a peut-être changé d'onglet pendant le chargement.
+    if (m && slot.isConnected && slot.offsetParent !== null) m.afficher(sport, slot)
+  }
+
+  const fermerTout = () => {
+    clearTimeout(minuterie)
+    for (const it of items) it.classList.remove('is-open')
+    ouvertCourant = null
+    moteur?.fermer()
+  }
+  const ouvrir = (item: HTMLElement) => {
+    clearTimeout(minuterie)
+    if (ouvertCourant === item) return
+    for (const it of items) if (it !== item) it.classList.remove('is-open')
+    item.classList.add('is-open')
+    ouvertCourant = item
+    void montrer(item.dataset['3d'] as Sport, item.querySelector<HTMLElement>('.nav-3d-slot'))
+  }
+  const fermerPlusTard = () => {
+    clearTimeout(minuterie)
+    minuterie = window.setTimeout(fermerTout, 180)
+  }
+
+  for (const item of items) {
+    item.addEventListener('pointerenter', (e) => {
+      if (e.pointerType === 'mouse') ouvrir(item)
+    })
+    item.addEventListener('pointerleave', (e) => {
+      if (e.pointerType === 'mouse') fermerPlusTard()
+    })
+    item.addEventListener('focusin', () => ouvrir(item))
+    item.addEventListener('focusout', (e) => {
+      if (!item.contains(e.relatedTarget as Node | null)) fermerPlusTard()
+    })
+    const panneau = item.querySelector<HTMLElement>('.nav-panel')
+    panneau?.addEventListener('pointerenter', () => moteur?.survol(true))
+    panneau?.addEventListener('pointerleave', () => moteur?.survol(false))
+    // Sur écran tactile : un premier toucher ouvre le panneau, le second suit le lien.
+    item.querySelector<HTMLAnchorElement>('.nav-link')?.addEventListener('click', (e) => {
+      if ((e as PointerEvent).pointerType === 'touch' && ouvertCourant !== item) {
+        e.preventDefault()
+        ouvrir(item)
+      }
+    })
+  }
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') fermerTout()
+  })
+  document.addEventListener('pointerdown', (e) => {
+    if (ouvertCourant && !nav.contains(e.target as Node)) fermerTout()
+  })
+
+  // Menu téléphone : l'objet est en haut du menu, il change quand on touche un lien.
+  const slotMobile = menuMobile?.querySelector<HTMLElement>('.mobile-3d-slot') ?? null
+  hamburger?.addEventListener('click', () => {
+    window.setTimeout(() => {
+      if (menuMobile && !menuMobile.classList.contains('hidden')) void montrer('borne', slotMobile)
+      else moteur?.fermer()
+    }, 0)
+  })
+  menuMobile?.querySelectorAll<HTMLAnchorElement>('a[data-3d]').forEach((a) => {
+    a.addEventListener('pointerdown', () => {
+      void montrer(a.dataset['3d'] as Sport, slotMobile)
+    })
+  })
+
+  // Au clic sur un lien : demi-tour de l'objet, puis la page s'ouvre.
+  nav.parentElement?.querySelectorAll<HTMLAnchorElement>('[data-3d-item] a[href], #mobile-menu a[data-3d]').forEach((a) => {
+    a.addEventListener('click', (e) => {
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0 || a.target === '_blank') return
+      if (reduit || !moteur) return // navigation immédiate
+      e.preventDefault()
+      moteur.demiTour()
+      window.setTimeout(() => {
+        location.href = a.href
+      }, 320)
+    })
+  })
 }

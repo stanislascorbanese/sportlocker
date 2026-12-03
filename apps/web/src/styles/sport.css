@@ -5,8 +5,8 @@
  * comme sur un panneau de score, et une seule couleur vive, le jaune d'une
  * balle de tennis, réservée à ce sur quoi on doit cliquer et aux chiffres.
  * Le vert du logo ne sert plus qu'à dire « disponible, ça marche ».
- * Le mouvement vient d'un objet de sport en 3D qui suit la page
- * (src/scripts/sport-journey.ts), pas de décors qui bougent partout.
+ * Le mouvement vient des objets 3D du menu du haut (src/scripts/menu-3d.ts),
+ * pas de décors qui bougent partout.
  *
  * Les couleurs viennent des jetons partagés (packages/config/tailwind/tokens.css,
  * thème sombre) ; les noms --e-* ci-dessous n'en sont que des alias locaux.
@@ -19,7 +19,7 @@ html:has(body.sport) {
 
 body.sport {
   --e-ink: rgb(244 247 249);
-  --e-ink-2: rgb(152 167 180);
+  --e-ink-2: rgb(168 182 195);
   --e-green: #2bc295;
   --e-lime: #d6f23a;
   --e-line: rgba(255, 255, 255, 0.12);
@@ -1428,4 +1428,217 @@ body.sport main :where(h1, h2, h3, h4, p, li, span, a, dd, dt) {
 }
 .sport .e-device .e-screen-app .e-ph-hint {
   font-size: 0.82rem;
+}
+
+
+/* ─── Menu du haut : panneaux avec un objet en 3D ─────────────────────────── */
+#nav .nav-item {
+  list-style: none;
+}
+#nav .nav-panel {
+  position: fixed;
+  top: 70px;
+  left: 50%;
+  z-index: 120;
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 8px;
+  width: min(640px, 100vw - 32px);
+  padding: 14px 24px 14px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 22px;
+  background: linear-gradient(150deg, #172434, #0e1722);
+  box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate(-50%, -6px);
+  transition: opacity 0.18s ease, transform 0.22s ease, visibility 0s linear 0.22s;
+}
+#nav .nav-item.is-open > .nav-panel {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate(-50%, 0);
+  transition-delay: 0s;
+}
+#nav .nav-3d-slot,
+#mobile-menu .mobile-3d-slot {
+  position: relative;
+  min-height: 190px;
+  border-radius: 16px;
+  background:
+    radial-gradient(70% 60% at 50% 100%, rgba(214, 242, 58, 0.18), transparent 70%),
+    radial-gradient(90% 70% at 50% 0%, rgba(43, 120, 194, 0.22), transparent 70%), #0b131c;
+  overflow: hidden;
+}
+.nav-3d-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+#nav .nav-panel-body {
+  align-self: center;
+  padding-left: 12px;
+}
+#nav .nav-panel-titre {
+  font-family: var(--e-ui);
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--e-ink);
+}
+#nav .nav-panel-texte {
+  margin-top: 8px;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: var(--e-ink-2);
+}
+#nav .nav-panel-liens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 0;
+  list-style: none;
+}
+#nav .nav-panel-liens a {
+  display: inline-block;
+  padding: 9px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--e-ink);
+  text-decoration: none;
+}
+#nav .nav-panel-liens li:first-child a {
+  border-color: transparent;
+  background: var(--e-lime);
+  color: #0b131c;
+}
+#nav .nav-panel-liens a:hover {
+  border-color: var(--e-lime);
+}
+#nav .nav-panel-liens li:first-child a:hover {
+  filter: brightness(1.06);
+}
+#nav .nav-panel-liens a:focus-visible {
+  outline: 2px solid var(--e-lime);
+  outline-offset: 2px;
+}
+@media (max-width: 900px) {
+  #nav .nav-panel {
+    grid-template-columns: 170px 1fr;
+  }
+}
+/* Menu téléphone : l'objet en haut, les liens dessous. */
+#mobile-menu .mobile-3d-slot {
+  flex: none;
+  height: 200px;
+}
+@media (prefers-reduced-motion: reduce) {
+  #nav .nav-panel {
+    transition: none;
+  }
+}
+
+/* ─── Accueil allégé : titres plus calmes, sections claires ───────────────── */
+.sport .e-hero h1 {
+  font-size: clamp(2.7rem, 6vw, 4.8rem);
+  max-width: 14ch;
+}
+.sport .e-h2 {
+  font-size: clamp(2.1rem, 4.2vw, 3.3rem);
+  max-width: 18ch;
+}
+/* Le titre des écrans de la démo reste modeste : l'appli, pas la phrase, est la vedette. */
+.sport .e-demo-step h3 {
+  font-size: clamp(1.7rem, 2.8vw, 2.3rem);
+}
+
+.sport .e-borne {
+  margin: 0;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+.sport .e-borne svg {
+  width: min(330px, 80%);
+  height: auto;
+  filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.5));
+}
+.sport .e-borne figcaption {
+  font-size: 0.85rem;
+  color: var(--e-ink-2);
+}
+.sport .e-borne .b-nom {
+  font: 800 32px var(--e-title);
+  fill: #d6f23a;
+  letter-spacing: 1px;
+}
+.sport .e-borne .b-leg {
+  font: 600 15px var(--e-ui);
+  fill: #9fb2c4;
+}
+.sport .e-borne .b-num {
+  font: 800 18px var(--e-title);
+  fill: #9fb2c4;
+}
+
+/* Sections claires : on change les jetons, les composants suivent. */
+body.sport .e-clair {
+  --e-ink: #0f1a27;
+  --e-ink-2: #46586b;
+  --e-line: rgba(15, 26, 39, 0.14);
+  background: #f3f6f5;
+  color: var(--e-ink);
+}
+body.sport .e-clair-2 {
+  background: #e9eff0;
+}
+body.sport .e-clair .e-h2,
+body.sport .e-clair .e-demo-step h3 {
+  color: var(--e-ink);
+}
+body.sport .e-clair .e-demo-atout {
+  background: rgba(21, 122, 91, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(21, 122, 91, 0.4);
+  color: #0f5c45;
+}
+body.sport .e-clair .e-inline-link {
+  color: #0f5c45;
+}
+body.sport .e-clair .e-offre:not(.e-offre-vedette) {
+  background: #ffffff;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 1px solid rgba(15, 26, 39, 0.12);
+  box-shadow: 0 24px 50px -32px rgba(15, 26, 39, 0.35);
+}
+body.sport .e-clair .e-offre:not(.e-offre-vedette) .e-offre-limit {
+  background: rgba(15, 26, 39, 0.06);
+}
+body.sport .e-clair .e-btn-ghost {
+  background: transparent;
+  color: var(--e-ink);
+  box-shadow: inset 0 0 0 1.5px rgba(15, 26, 39, 0.3);
+}
+body.sport .e-clair .e-badge {
+  color: #0c1408;
+}
+
+/* Le téléphone garde ses couleurs d'écran sombre, même dans une section claire. */
+body.sport .e-clair .e-phone,
+body.sport .e-clair .e-device {
+  --e-ink: rgb(244 247 249);
+  --e-ink-2: rgb(168 182 195);
+  --e-line: rgba(255, 255, 255, 0.12);
+  color: var(--e-ink);
+}
+body.sport nav#nav {
+  background: rgba(9, 15, 22, 0.94) !important;
 }
