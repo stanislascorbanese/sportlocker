@@ -219,19 +219,21 @@ export async function demarrerFilSport(): Promise<void> {
           } else if (d > second) second = d
         }
         const ecart = meilleur - second
-        // 0 sur la couture, 1 au cœur du panneau.
-        const t = Math.min(1, ecart / 0.022)
-        const bombe = Math.pow(t, 0.35)
+        // Couture : une gorge étroite et nette entre deux panneaux.
+        let g = Math.max(0, 1 - ecart / 0.014)
+        g = g * g * (3 - 2 * g)
+        const halo = Math.max(0, 1 - ecart / 0.06)
+        const dome = Math.min(1, ecart / 0.14)
         const grain = (bruit() - 0.5) * 7
         const i4 = (y * L + x) * 4
         const noir = idx < 12
-        const base = noir ? 20 : 246
-        const teinte = noir ? base * (0.5 + 0.5 * t) : base * (0.55 + 0.45 * Math.min(1, t * 1.6))
+        const base = noir ? 24 : 247
+        const teinte = noir ? base + g * 34 : base * (1 - 0.05 * halo) * (1 - 0.62 * g)
         cd.data[i4] = teinte + grain
         cd.data[i4 + 1] = teinte + grain
         cd.data[i4 + 2] = teinte + grain * 0.9 + (noir ? 3 : 0)
         cd.data[i4 + 3] = 255
-        const h = 90 + bombe * 70 + grain * 1.6
+        const h = 165 - g * 120 + dome * 22 + grain * 1.6
         rd.data[i4] = rd.data[i4 + 1] = rd.data[i4 + 2] = h
         rd.data[i4 + 3] = 255
       }
@@ -243,7 +245,7 @@ export async function demarrerFilSport(): Promise<void> {
     mat.normalScale.set(1.4, 1.4)
     mat.displacementMap = tex(relief.cv, false)
     mat.displacementScale = 0.07
-    mat.displacementBias = -0.63 * 0.07
+    mat.displacementBias = -0.65 * 0.07
     mat.needsUpdate = true
     reveil()
   }
@@ -265,37 +267,54 @@ export async function demarrerFilSport(): Promise<void> {
     // Granulation : des milliers de petits dômes.
     grains(cc, L, H, L * 28, 2, 4.5, 'rgba(255,150,70,0.45)', 'rgba(120,40,5,0.28)')
     grains(rc, L, H, L * 28, 2, 4.5, 'rgba(255,255,255,0.95)', 'rgba(60,60,60,0.9)')
-    const sillons = (c: CanvasRenderingContext2D, couleurSillon: string, largeur: number, flou: number) => {
-      c.save()
-      c.filter = `blur(${flou}px)`
-      c.strokeStyle = couleurSillon
-      c.lineCap = 'round'
-      c.lineWidth = largeur
-      c.beginPath()
-      c.moveTo(0, H / 2)
-      c.lineTo(L, H / 2)
-      for (const lon of [-180, 0, 180]) {
-        c.moveTo(lonX(lon), 0)
-        c.lineTo(lonX(lon), H)
-      }
-      c.stroke()
-      for (const lon of [-90, 90]) {
-        c.beginPath()
-        for (let y = 0; y <= H; y += 6) {
-          const lat = 90 - (y / H) * 180
-          const x = lonX(lon) + (lon < 0 ? 1 : -1) * Math.cos((lat * Math.PI) / 180) * (L * 0.1)
-          y ? c.lineTo(x, y) : c.moveTo(x, y)
-        }
-        c.stroke()
-      }
-      c.restore()
-    }
-    sillons(cc, '#140d08', 13, 1.2)
-    sillons(rc, 'rgb(0,0,0)', 20, 4)
+    // Les sillons sont calculés sur la sphère elle-même (pas dessinés à plat) :
+    // ils ont la même largeur partout et se rejoignent proprement aux pôles.
+    // Dessin : l'équateur, un grand cercle méridien, et deux arcs latéraux en parenthèse.
     const dep = toile(L, H)
-    dep.c.fillStyle = 'rgb(150,150,150)'
-    dep.c.fillRect(0, 0, L, H)
-    sillons(dep.c, 'rgb(0,0,0)', 26, 5)
+    const cdn = cc.getImageData(0, 0, L, H)
+    const rdn = rc.getImageData(0, 0, L, H)
+    const ddn = dep.c.createImageData(L, H)
+    const W = 0.036
+    const pas = (a: number, b: number, x: number) => {
+      const t = Math.min(1, Math.max(0, (x - a) / (b - a)))
+      return t * t * (3 - 2 * t)
+    }
+    const ecartLon = (a: number, b: number) => {
+      let d = a - b
+      while (d > Math.PI) d -= Math.PI * 2
+      while (d < -Math.PI) d += Math.PI * 2
+      return Math.abs(d)
+    }
+    for (let y = 0; y < H; y++) {
+      const lat = Math.PI / 2 - ((y + 0.5) / H) * Math.PI
+      const cl = Math.cos(lat)
+      const sl = Math.sin(lat)
+      const arc = 0.62 * cl
+      const pente = 1 / Math.sqrt(1 + (cl * 0.62 * sl) ** 2)
+      for (let x = 0; x < L; x++) {
+        const lon = ((x + 0.5) / L) * Math.PI * 2 - Math.PI
+        const dEq = Math.abs(Math.asin(sl))
+        const dMer = Math.min(Math.abs(Math.asin(cl * Math.sin(lon))), 9)
+        const dA = cl * ecartLon(lon, Math.PI / 2 - arc) * pente
+        const dB = cl * ecartLon(lon, -Math.PI / 2 + arc) * pente
+        const d = Math.min(dEq, dMer, dA, dB)
+        const g = 1 - pas(W * 0.5, W, d)
+        const ao = 1 - pas(W, W * 2.4, d)
+        const i = (y * L + x) * 4
+        const k = 1 - 0.18 * ao
+        cdn.data[i] = cdn.data[i] * k * (1 - g) + 20 * g
+        cdn.data[i + 1] = cdn.data[i + 1] * k * (1 - g) + 13 * g
+        cdn.data[i + 2] = cdn.data[i + 2] * k * (1 - g) + 9 * g
+        const hv = rdn.data[i] * (1 - g) + 10 * g - ao * 6
+        rdn.data[i] = rdn.data[i + 1] = rdn.data[i + 2] = hv
+        const dv = 150 - g * 150
+        ddn.data[i] = ddn.data[i + 1] = ddn.data[i + 2] = dv
+        ddn.data[i + 3] = 255
+      }
+    }
+    cc.putImageData(cdn, 0, 0)
+    rc.putImageData(rdn, 0, 0)
+    dep.c.putImageData(ddn, 0, 0)
     mat.map = tex(couleur.cv, true)
     mat.normalMap = normales(relief.cv, 9)
     mat.normalScale.set(1.3, 1.3)
