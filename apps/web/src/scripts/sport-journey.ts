@@ -157,7 +157,8 @@ export async function demarrerFilSport(): Promise<void> {
       for (const c of [-1, 1]) hexagones.push(norm([a, b, c]))
     }
     const pts = [...pentagones, ...hexagones]
-    const biais = pts.map((_, i) => (i < 12 ? 0.045 : 0))
+    // Distance du plan de chaque face au centre (arête = 1) : pentagone 2,3274, hexagone 2,2673.
+    const echelle = pts.map((_, i) => (i < 12 ? 1 : 2.2673 / 2.3274))
     const px = new Float32Array(pts.map((p) => p[0]))
     const py = new Float32Array(pts.map((p) => p[1]))
     const pz = new Float32Array(pts.map((p) => p[2]))
@@ -187,7 +188,7 @@ export async function demarrerFilSport(): Promise<void> {
         let second = -9
         let idx = 0
         for (let k = 0; k < 32; k++) {
-          const d = nx * px[k] + ny * py[k] + nz * pz[k] - biais[k]
+          const d = (nx * px[k] + ny * py[k] + nz * pz[k]) / echelle[k]
           if (d > meilleur) {
             second = meilleur
             meilleur = d
@@ -196,18 +197,18 @@ export async function demarrerFilSport(): Promise<void> {
         }
         const ecart = meilleur - second
         // 0 sur la couture, 1 au cœur du panneau.
-        const t = Math.min(1, ecart / 0.05)
-        const bombe = Math.sqrt(t)
+        const t = Math.min(1, ecart / 0.022)
+        const bombe = Math.pow(t, 0.35)
         const grain = (bruit() - 0.5) * 7
         const i4 = (y * L + x) * 4
         const noir = idx < 12
-        const base = noir ? 22 : 244
-        const teinte = base * (0.42 + 0.58 * Math.min(1, t * 1.4)) + (noir ? 0 : 8 * (1 - t))
+        const base = noir ? 20 : 246
+        const teinte = noir ? base * (0.5 + 0.5 * t) : base * (0.55 + 0.45 * Math.min(1, t * 1.6))
         cd.data[i4] = teinte + grain
         cd.data[i4 + 1] = teinte + grain
         cd.data[i4 + 2] = teinte + grain * 0.9 + (noir ? 3 : 0)
         cd.data[i4 + 3] = 255
-        const h = 70 + bombe * 150 + grain * 2.2
+        const h = 90 + bombe * 70 + grain * 1.6
         rd.data[i4] = rd.data[i4 + 1] = rd.data[i4 + 2] = h
         rd.data[i4 + 3] = 255
       }
@@ -501,13 +502,14 @@ export async function demarrerFilSport(): Promise<void> {
       case 'volant': {
         plumesTex ??= construirePlumes()
         cuirTex ??= construireCuir()
-        const NB = 18
-        const R0 = 0.36
+        const NB = 16
+        const R0 = 0.37
         const R1 = 1
-        const HT = 1.5
+        const HT = 1.75
+        const rayonA = (t: number) => R0 + (R1 - R0) * Math.pow(t, 0.9)
         const matPlume = new THREE.MeshPhysicalMaterial({
           map: plumesTex,
-          roughness: 0.55,
+          roughness: 0.5,
           side: THREE.DoubleSide,
           sheen: 0.6,
           sheenRoughness: 0.5,
@@ -518,12 +520,12 @@ export async function demarrerFilSport(): Promise<void> {
           const pos: number[] = []
           const uv: number[] = []
           const idx: number[] = []
-          const rangs = 8
-          const jitter = 1 + (i % 2 ? 0.018 : -0.018)
+          const rangs = 10
+          const jitter = 1 + (i % 2 ? 0.02 : -0.02)
           for (let j = 0; j <= rangs; j++) {
             const t = j / rangs
-            const r = (R0 + (R1 - R0) * t) * jitter
-            const larg = 0.1 + 0.3 * t
+            const r = rayonA(t) * jitter
+            const larg = 0.07 + 0.21 * t
             const cx = Math.cos(th) * r
             const cz = Math.sin(th) * r
             const tx = -Math.sin(th)
@@ -543,18 +545,19 @@ export async function demarrerFilSport(): Promise<void> {
           geo.computeVertexNormals()
           g.add(new THREE.Mesh(geo, matPlume))
         }
-        const fil = new THREE.MeshStandardMaterial({ color: 0xe8e2cf, roughness: 0.8 })
-        for (const [y, r] of [[0.42, 0.62], [1.2, 0.92]] as [number, number][]) {
-          const anneau = new THREE.Mesh(new THREE.TorusGeometry(r, 0.014, 8, 96), fil)
+        // Deux ligatures de fil, comme sur un vrai volant.
+        const fil = new THREE.MeshStandardMaterial({ color: 0xd9d2b8, roughness: 0.8 })
+        for (const t of [0.22, 0.78]) {
+          const anneau = new THREE.Mesh(new THREE.TorusGeometry(rayonA(t) * 1.01, 0.016, 8, 96), fil)
           anneau.rotation.x = Math.PI / 2
-          anneau.position.y = y
+          anneau.position.y = t * HT
           g.add(anneau)
         }
-        const tete = sphere(0.44, new THREE.MeshPhysicalMaterial({ map: cuirTex, roughness: 0.55, clearcoat: 0.3 }), 48)
-        tete.scale.y = 0.92
-        tete.position.y = -0.04
+        // Tête : demi-sphère de liège recouverte de cuir, plus sombre que les plumes.
+        const tete = sphere(R0 * 1.02, new THREE.MeshPhysicalMaterial({ map: cuirTex, color: 0xd9b27a, roughness: 0.5, clearcoat: 0.35 }), 48)
+        tete.scale.y = 0.95
         g.add(tete)
-        g.position.y = -0.7
+        g.position.y = -0.85
         const parent = new THREE.Group()
         parent.add(g)
         parent.rotation.z = 0.32
@@ -567,22 +570,42 @@ export async function demarrerFilSport(): Promise<void> {
           const p = matRaquette.picots!.clone()
           p.needsUpdate = true
           p.repeat.set(6, 6)
-          return new THREE.MeshPhysicalMaterial({ color: couleur, roughness: 0.55, sheen: 0.4, sheenRoughness: 0.5, sheenColor: new THREE.Color(0xff9a8a), envMapIntensity: 1.1, bumpMap: p, bumpScale: 0.7 })
+          return new THREE.MeshPhysicalMaterial({ color: couleur, roughness: 0.5, sheen: couleur === 0x15171b ? 0 : 0.4, sheenRoughness: 0.5, sheenColor: new THREE.Color(0xff9a8a), envMapIntensity: 1.1, bumpMap: p, bumpScale: 0.7 })
         }
-        const lame = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.1, 96), bois)
-        const face = new THREE.Mesh(new THREE.CylinderGeometry(0.94, 0.94, 0.034, 96), caoutchouc(0x15171b))
-        face.position.y = 0.067
-        const dos = new THREE.Mesh(new THREE.CylinderGeometry(0.94, 0.94, 0.034, 96), caoutchouc(0xb3121a))
-        dos.position.y = -0.067
-        const eponge = new THREE.Mesh(new THREE.CylinderGeometry(0.945, 0.945, 0.12, 96, 1, true), new THREE.MeshStandardMaterial({ color: 0x2a1a10, roughness: 0.95 }))
-        const manche = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.17, 0.95, 32), bois)
-        manche.rotation.x = Math.PI / 2
-        manche.scale.y = 1
-        manche.scale.x = 1.5
-        manche.position.z = 1.42
+        // Raquette de ping-pong : lame ronde en bois, manche évasé (forme « anatomique »),
+        // une mousse + un revêtement rouge d'un côté, noir de l'autre.
+        const EP = 0.1
+        const reglage = { depth: EP, bevelEnabled: true, bevelSize: 0.018, bevelThickness: 0.02, bevelSegments: 3, curveSegments: 64 }
+        const forme = new THREE.Shape()
+        forme.absarc(0, 0, 1, 0, Math.PI * 2, false)
+        const lame = new THREE.Mesh(new THREE.ExtrudeGeometry(forme, reglage), bois)
+        lame.geometry.translate(0, 0, -EP / 2)
+        const m = new THREE.Shape()
+        m.moveTo(-0.17, -0.88)
+        m.bezierCurveTo(-0.17, -1.25, -0.27, -1.5, -0.27, -1.9)
+        m.quadraticCurveTo(0, -2.08, 0.27, -1.9)
+        m.bezierCurveTo(0.27, -1.5, 0.17, -1.25, 0.17, -0.88)
+        m.closePath()
+        const manche = new THREE.Mesh(new THREE.ExtrudeGeometry(m, { ...reglage, depth: EP + 0.02 }), bois)
+        manche.geometry.translate(0, 0, -(EP + 0.02) / 2)
+        const mousse = new THREE.MeshStandardMaterial({ color: 0xe8d8a0, roughness: 0.9 })
+        const disque = (rayon: number, ep: number, z: number, mat: THREE_NS.Material) => {
+          const d = new THREE.Mesh(new THREE.CylinderGeometry(rayon, rayon, ep, 96), mat)
+          d.rotation.x = Math.PI / 2
+          d.position.z = z
+          return d
+        }
         const plat = new THREE.Group()
-        plat.add(lame, face, dos, eponge, manche)
-        plat.rotation.x = Math.PI / 2 - 0.35
+        plat.add(
+          lame,
+          manche,
+          disque(0.93, 0.03, EP / 2 + 0.025, mousse),
+          disque(0.93, 0.03, -EP / 2 - 0.025, mousse),
+          disque(0.945, 0.03, EP / 2 + 0.055, caoutchouc(0xb3121a)),
+          disque(0.945, 0.03, -EP / 2 - 0.055, caoutchouc(0x15171b)),
+        )
+        plat.position.y = 0.52
+        plat.rotation.x = -0.22
         const g2 = new THREE.Group()
         g2.add(plat)
         g2.rotation.z = -0.4
@@ -728,7 +751,7 @@ export async function demarrerFilSport(): Promise<void> {
     camera.updateProjectionMatrix()
 
     for (const a of rangement) {
-      const r = rayon * (a.sport === 'tennis' ? 0.78 : a.sport === 'boule' ? 0.7 : a.sport === 'volant' ? 0.62 : 1)
+      const r = rayon * (a.sport === 'tennis' ? 0.78 : a.sport === 'boule' ? 0.7 : a.sport === 'volant' ? 0.58 : a.sport === 'raquette' ? 0.66 : 1)
       const e = a.sortie ? 0 : a.echelle
       if (a.sortie) a.echelle += (0 - a.echelle) * Math.min(1, dt * 12)
       const s = Math.max(0.0001, (a.sortie ? a.echelle : e)) * r
