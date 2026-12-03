@@ -1,6 +1,7 @@
 ---
 import Base from '@/layouts/Base.astro'
 import ContactForm from '@/components/ContactForm.astro'
+import AppScreen from '@/components/AppScreen.astro'
 import LockerDistributor3D from '@/components/LockerDistributor3D.astro'
 import {
   A_VOTRE_CHARGE,
@@ -26,18 +27,39 @@ const accueil = [seg(9, 12.5), seg(14, 19)]
 const accueilFerme = [seg(7, 9), seg(12.5, 14), seg(19, 24)]
 const repères = [8, 12, 16, 20, 24]
 
-const parcours = [
+// Le parcours du vacancier, écran par écran. Les écrans eux-mêmes vivent dans
+// AppScreen.astro et reprennent les textes de l'appli ; ici, ce que chacun apporte
+// au camping, en faits que la borne tient déjà.
+const demo = [
   {
-    titre: 'Il scanne, puis s’identifie',
-    texte: 'Numéro de séjour et nom de famille : ceux de son contrat, que votre accueil a déjà vérifiés. Ni compte à créer, ni carte bancaire, ni application à installer.',
+    n: 1 as const,
+    atout: 'Rien à installer',
+    titre: 'Il scanne le code collé sur la borne',
+    texte: 'L’appareil photo du téléphone suffit : le code ouvre la page dans le navigateur. Pas d’application à télécharger, pas de borne à toucher.',
   },
   {
-    titre: 'Il choisit son matériel',
-    texte: 'Il voit ce qui est disponible dans la borne et ce qui est déjà sorti. Un article à la fois : il en reste pour les autres.',
+    n: 2 as const,
+    atout: 'Aucun compte à créer',
+    titre: 'Il s’identifie avec son contrat de séjour',
+    texte: 'Numéro de séjour et nom de famille : ceux que votre accueil a déjà vérifiés. Ni mot de passe, ni e-mail, ni carte bancaire.',
   },
   {
-    titre: 'La porte s’ouvre',
-    texte: 'Le numéro du casier s’affiche et se lit sur la porte. En fin de partie, il rend le matériel dans un casier libre et la borne enregistre le retour.',
+    n: 3 as const,
+    atout: 'Plus de file à l’accueil',
+    titre: 'Il voit ce qu’il reste, et choisit',
+    texte: 'Disponible ou déjà sorti : l’écran dit la vérité. Un article à la fois, il en reste pour les autres. L’écran existe en français, anglais, allemand et néerlandais.',
+  },
+  {
+    n: 4 as const,
+    atout: 'Un emprunt nominatif',
+    titre: 'La porte s’ouvre, le numéro s’affiche',
+    texte: 'Le casier s’ouvre, son numéro est écrit sur la porte. L’emprunt est enregistré au nom du séjour, avec la date et l’heure.',
+  },
+  {
+    n: 5 as const,
+    atout: 'Un retour enregistré',
+    titre: 'Il rend, la borne enregistre',
+    texte: 'Un casier libre s’ouvre pour déposer le matériel. Le retour est noté tout seul : votre accueil n’a rien à vérifier.',
   },
 ]
 
@@ -142,56 +164,50 @@ const gains = [
     </div>
   </section>
 
-  <!-- CÔTÉ VACANCIER -->
-  <section class="e-block" style="padding-top:0" data-sport="raquette" data-cote="d">
+  <!-- CÔTÉ VACANCIER : l'appli, écran par écran -->
+  <section class="e-block e-demo" style="padding-top:0" data-sport="raquette" data-cote="d">
     <div class="e-wrap">
-      <h2 class="e-h2">Vos clients n’ont rien à apprendre.</h2>
+      <h2 class="e-h2">Cinq écrans, aucun compte à créer.</h2>
       <p class="e-lead">
-        Un seul écran à la fois, une seule action possible. Le téléphone et le contrat de séjour
-        suffisent. L’écran existe en français, anglais, allemand et néerlandais, pour la clientèle
-        étrangère de l’été.
+        Voilà ce que vit votre client, du code collé sur la borne jusqu’au retour du matériel. Un
+        seul écran à la fois, une seule action possible : il n’y a rien à lui expliquer.
       </p>
-      <ol class="e-steps">
-        <li class="e-step">
-          <div class="e-phone" aria-hidden="true">
-            <div class="e-ph-bar"><i></i>SportLocker</div>
-            <p class="e-ph-title">Bonjour ! Vous séjournez ici ?</p>
-            <p class="e-ph-hint">Votre numéro de séjour et votre nom suffisent. Aucun compte, aucune carte bancaire.</p>
-            <div class="e-ph-field"><small>Numéro de séjour</small><span>214</span></div>
-            <div class="e-ph-field"><small>Nom de famille</small><span>Martin</span></div>
-            <div class="e-ph-btn">Continuer</div>
+
+      <div class="e-demo-grid" data-demo>
+        <ol class="e-demo-steps">
+          {demo.map((d) => (
+            <li class="e-demo-step" data-step={d.n}>
+              <div class="e-demo-inline" aria-hidden="true">
+                <div class="e-phone e-phone-inline">
+                  <AppScreen n={d.n} />
+                </div>
+              </div>
+              <span class="e-demo-atout">{d.atout}</span>
+              <h3>{d.titre}</h3>
+              <p>{d.texte}</p>
+            </li>
+          ))}
+        </ol>
+
+        <div class="e-demo-stick" aria-hidden="true">
+          <div class="e-device" data-step="1">
+            {demo.map((d) => (
+              <div class="e-screen-app" data-screen={d.n}>
+                <AppScreen n={d.n} />
+              </div>
+            ))}
           </div>
-          <h3>{parcours[0].titre}</h3>
-          <p>{parcours[0].texte}</p>
-        </li>
-        <li class="e-step">
-          <div class="e-phone" aria-hidden="true">
-            <div class="e-ph-bar"><i></i>SportLocker</div>
-            <p class="e-ph-title">Qu’est-ce qui vous ferait plaisir ?</p>
-            <ul class="e-ph-list">
-              <li><b>Ballon de football</b><span>2 disponibles</span></li>
-              <li><b>Ballon de basket</b><span>1 disponible</span></li>
-              <li><b>Raquettes de ping-pong</b><span>2 disponibles</span></li>
-              <li class="e-ph-off"><b>Raquettes de plage</b><span>Tout est sorti</span></li>
-            </ul>
-            <p class="e-ph-hint">Un article à la fois. Rapportez-le quand vous avez fini, un autre vacancier l’attend peut-être.</p>
+          <div class="e-demo-dots">
+            {demo.map((d) => <i data-dot={d.n}></i>)}
           </div>
-          <h3>{parcours[1].titre}</h3>
-          <p>{parcours[1].texte}</p>
-        </li>
-        <li class="e-step">
-          <div class="e-phone e-phone-ok" aria-hidden="true">
-            <div class="e-ph-bar"><i></i>SportLocker</div>
-            <p class="e-ph-title">C’est ouvert</p>
-            <div class="e-ph-door"><small>Casier</small><span>4</span></div>
-            <p class="e-ph-hint">Prenez le matériel et refermez la porte. Bon match !</p>
-            <div class="e-ph-btn">J’ai pris, voir mon emprunt</div>
-          </div>
-          <h3>{parcours[2].titre}</h3>
-          <p>{parcours[2].texte}</p>
-        </li>
-      </ol>
-      <p class="e-note" style="margin-top:8px">Écrans de la version de démonstration, noms fictifs.</p>
+        </div>
+      </div>
+
+      <div class="e-demo-cta">
+        <a class="e-btn e-btn-main" href="#formulaire">Demander un devis</a>
+        <a class="e-btn e-btn-ghost" href="/comment-ca-marche">Le détail, pas à pas</a>
+      </div>
+      <p class="e-note" style="margin-top:16px">Écrans de la version de démonstration, noms fictifs.</p>
     </div>
   </section>
 
@@ -241,6 +257,11 @@ const gains = [
           </ul>
         </figure>
       </div>
+      <ul class="e-pts">
+        <li><b>Le matin</b>Ce qu’il faut regarnir, borne par borne, sans ouvrir une seule porte.</li>
+        <li><b>Dans la journée</b>Ce qui n’est pas rentré, avec le nom du client et son emplacement.</li>
+        <li><b>À la fin du séjour</b>Vous le portez sur le compte séjour, comme le pain et la laverie.</li>
+      </ul>
       <p class="e-note" style="margin-top:16px">Écrans de la version de démonstration, noms et dates fictifs.</p>
     </div>
   </section>
@@ -394,6 +415,29 @@ const gains = [
   import { demarrerFilSport } from '@/scripts/sport-journey'
   // Après l'affichage de la page : l'objet de sport est un plus, jamais un frein.
   const lancer = () => void demarrerFilSport()
+
+  // Démo de l'appli : l'écran du téléphone suit l'étape qui est au milieu de l'écran.
+  const demo = document.querySelector<HTMLElement>('[data-demo]')
+  if (demo) {
+    const appareil = demo.querySelector<HTMLElement>('.e-device')
+    const points = Array.from(demo.querySelectorAll<HTMLElement>('[data-dot]'))
+    const etapes = Array.from(demo.querySelectorAll<HTMLElement>('.e-demo-step'))
+    const io = new IntersectionObserver(
+      (entrees) => {
+        for (const e of entrees) {
+          if (!e.isIntersecting) continue
+          const n = (e.target as HTMLElement).dataset.step ?? '1'
+          etapes.forEach((x) => x.classList.toggle('is-on', x === e.target))
+          appareil?.setAttribute('data-step', n)
+          points.forEach((p) => p.classList.toggle('on', p.dataset.dot === n))
+        }
+      },
+      { rootMargin: '-45% 0px -45% 0px' },
+    )
+    etapes.forEach((e) => io.observe(e))
+    points[0]?.classList.add('on')
+    etapes[0]?.classList.add('is-on')
+  }
   if (document.readyState === 'complete') lancer()
   else addEventListener('load', lancer, { once: true })
 </script>

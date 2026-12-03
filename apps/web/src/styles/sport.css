@@ -1100,3 +1100,332 @@ body.sport .hero-text-col {
 body.sport main :where(h1, h2, h3, h4, p, li, span, a, dd, dt) {
   text-shadow: none !important;
 }
+
+/* ─── La démo de l'appli : un téléphone qui suit le texte ─────────────────────── */
+.sport .e-demo-grid {
+  margin-top: 56px;
+}
+.sport .e-demo-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 56px;
+}
+.sport .e-demo-step {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.sport .e-demo-inline {
+  margin-bottom: 14px;
+}
+.sport .e-demo-inline .e-phone {
+  min-height: 360px;
+  margin: 0;
+  width: min(300px, 100%);
+}
+.sport .e-demo-atout {
+  align-self: flex-start;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(214, 242, 58, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(214, 242, 58, 0.45);
+  color: var(--e-lime);
+  font-weight: 600;
+  font-size: 0.82rem;
+}
+.sport .e-demo-step h3 {
+  font-family: var(--e-title);
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: clamp(1.9rem, 3.6vw, 2.8rem);
+  line-height: 0.98;
+  letter-spacing: 0.005em;
+  max-width: 18ch;
+}
+.sport .e-demo-step p {
+  max-width: 46ch;
+  color: var(--e-ink-2);
+  line-height: 1.65;
+}
+.sport .e-demo-stick {
+  display: none;
+}
+.sport .e-demo-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 40px;
+}
+
+@media (min-width: 960px) {
+  .sport .e-demo-grid {
+    display: grid;
+    grid-template-columns: 1fr 330px;
+    gap: 72px;
+    align-items: start;
+  }
+  .sport .e-demo-steps {
+    gap: 0;
+  }
+  .sport .e-demo-step {
+    min-height: 64vh;
+    justify-content: center;
+    opacity: 0.38;
+    transition: opacity 0.4s ease;
+  }
+  .sport .e-demo-step.is-on {
+    opacity: 1;
+  }
+  .sport .e-demo-inline {
+    display: none;
+  }
+  .sport .e-demo-stick {
+    display: block;
+    position: sticky;
+    top: calc(50vh - 290px);
+    padding-top: 0;
+  }
+}
+
+.sport .e-device {
+  position: relative;
+  width: 330px;
+  height: 580px;
+  border-radius: 46px;
+  padding: 18px;
+  background: linear-gradient(160deg, #202f41, #0f1823);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 0 0 6px #0a1017,
+    0 0 0 7px rgba(255, 255, 255, 0.1),
+    0 50px 90px -30px rgba(0, 0, 0, 0.85),
+    0 0 80px -30px rgba(214, 242, 58, 0.35);
+  overflow: hidden;
+}
+.sport .e-device::before {
+  content: '';
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  width: 84px;
+  height: 22px;
+  margin-left: -42px;
+  border-radius: 99px;
+  background: #05090d;
+  z-index: 2;
+}
+.sport .e-screen-app {
+  position: absolute;
+  inset: 18px;
+  padding-top: 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  opacity: 0;
+  transform: translateY(16px) scale(0.985);
+  transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+.sport .e-device[data-step='1'] [data-screen='1'],
+.sport .e-device[data-step='2'] [data-screen='2'],
+.sport .e-device[data-step='3'] [data-screen='3'],
+.sport .e-device[data-step='4'] [data-screen='4'],
+.sport .e-device[data-step='5'] [data-screen='5'] {
+  opacity: 1;
+  transform: none;
+}
+.sport .e-screen-app .e-ph-title {
+  font-size: 1.5rem;
+}
+.sport .e-screen-app .e-ph-hint {
+  font-size: 0.82rem;
+}
+.sport .e-screen-app .e-ph-list b {
+  font-size: 0.95rem;
+}
+.sport .e-screen-app .e-ph-list span {
+  font-size: 0.78rem;
+}
+.sport .e-screen-app .e-ph-btn {
+  padding: 14px;
+  font-size: 0.95rem;
+}
+.sport .e-screen-app .e-ph-door span {
+  font-size: 5rem;
+}
+.sport .e-demo-dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 26px;
+}
+.sport .e-demo-dots i {
+  width: 8px;
+  height: 8px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.22);
+  transition: width 0.3s ease, background 0.3s ease;
+}
+.sport .e-demo-dots i.on {
+  width: 28px;
+  background: var(--e-lime);
+}
+
+/* Le scan : un viseur, un code, une ligne qui balaie. */
+.sport .e-scan {
+  position: relative;
+  height: 250px;
+  border-radius: 20px;
+  background: radial-gradient(120% 90% at 50% 40%, #1a2a3a, #070c12);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.sport .e-qr {
+  display: grid;
+  grid-template-columns: repeat(15, 1fr);
+  width: 150px;
+  height: 150px;
+  padding: 8px;
+  gap: 1px;
+  background: #f3f6f8;
+  border-radius: 6px;
+  transform: rotate(-3deg);
+}
+.sport .e-qr b {
+  background: transparent;
+  border-radius: 1px;
+}
+.sport .e-qr b.on {
+  background: #0c1118;
+}
+.sport .e-scan-c {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  border: 3px solid var(--e-lime);
+}
+.sport .e-scan-c1 { top: 34px; left: 34px; border-right: 0; border-bottom: 0; border-radius: 8px 0 0 0; }
+.sport .e-scan-c2 { top: 34px; right: 34px; border-left: 0; border-bottom: 0; border-radius: 0 8px 0 0; }
+.sport .e-scan-c3 { bottom: 34px; left: 34px; border-right: 0; border-top: 0; border-radius: 0 0 0 8px; }
+.sport .e-scan-c4 { bottom: 34px; right: 34px; border-left: 0; border-top: 0; border-radius: 0 0 8px 0; }
+.sport .e-scan-line {
+  position: absolute;
+  left: 30px;
+  right: 30px;
+  top: 40px;
+  height: 2px;
+  background: var(--e-lime);
+  box-shadow: 0 0 14px 2px rgba(214, 242, 58, 0.7);
+}
+
+/* Les animations ne jouent que sur l'écran affiché (ou l'étape en cours sur téléphone). */
+.sport .e-type {
+  display: inline-block;
+  width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  vertical-align: bottom;
+  border-right: 2px solid var(--e-lime);
+}
+.sport .e-device[data-step='1'] .e-scan-line,
+.sport .e-demo-step.is-on [data-screen] .e-scan-line,
+.sport .e-demo-step.is-on .e-scan-line {
+  animation: s-scan 2.2s ease-in-out infinite alternate;
+}
+.sport .e-device[data-step='2'] .e-type-1,
+.sport .e-demo-step.is-on .e-type-1 {
+  animation: s-typing-3 0.8s steps(3) 0.5s forwards, s-caret 0.8s 0.5s forwards;
+}
+.sport .e-device[data-step='2'] .e-type-2,
+.sport .e-demo-step.is-on .e-type-2 {
+  animation: s-typing-6 1s steps(6) 1.4s forwards, s-caret 1s 1.4s forwards;
+}
+.sport .e-device[data-step='2'] .e-press,
+.sport .e-demo-step.is-on .e-press {
+  animation: s-press 0.5s ease 2.7s both;
+}
+.sport .e-device[data-step='3'] .e-pick,
+.sport .e-demo-step.is-on .e-pick {
+  animation: s-pick 0.5s ease 1.1s forwards;
+}
+.sport .e-device[data-step='4'] .e-pop,
+.sport .e-device[data-step='5'] .e-pop,
+.sport .e-demo-step.is-on .e-pop {
+  animation: s-pop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 0.2s both;
+}
+@keyframes s-scan { from { top: 40px; } to { top: 208px; } }
+@keyframes s-typing-3 { to { width: 3ch; } }
+@keyframes s-typing-6 { to { width: 6ch; } }
+@keyframes s-caret { to { border-right-color: transparent; } }
+@keyframes s-press {
+  50% { transform: scale(0.96); box-shadow: 0 0 0 8px rgba(214, 242, 58, 0.25); }
+}
+@keyframes s-pick {
+  to { background: rgba(214, 242, 58, 0.14); border-color: var(--e-lime); }
+}
+@keyframes s-pop {
+  from { transform: scale(0.6); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sport .e-type {
+    width: auto;
+    border-right: 0;
+  }
+  .sport .e-scan-line {
+    display: none;
+  }
+}
+
+/* Côté accueil : trois faits sous les écrans. */
+.sport .e-pts {
+  list-style: none;
+  margin: 28px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 18px;
+}
+@media (min-width: 860px) {
+  .sport .e-pts {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+  }
+}
+.sport .e-pts li {
+  padding-top: 14px;
+  border-top: 2px solid var(--e-lime);
+  color: var(--e-ink-2);
+  line-height: 1.55;
+}
+.sport .e-pts b {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--e-ink);
+  font-family: var(--e-ui);
+  font-weight: 700;
+}
+
+/* Le téléphone fixe reprend la typographie des écrans. */
+.sport .e-device .e-ph-title {
+  margin: 6px 0 0;
+  font-family: var(--e-ui);
+  font-weight: 700;
+  font-size: 1.15rem;
+  line-height: 1.2;
+  color: var(--e-ink);
+}
+.sport .e-device .e-ph-hint {
+  margin: 0;
+  font-size: 0.74rem;
+  line-height: 1.45;
+  color: var(--e-ink-2);
+}
+.sport .e-device .e-screen-app .e-ph-title {
+  font-size: 1.5rem;
+}
+.sport .e-device .e-screen-app .e-ph-hint {
+  font-size: 0.82rem;
+}
