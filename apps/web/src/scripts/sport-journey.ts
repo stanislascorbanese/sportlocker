@@ -80,14 +80,14 @@ export async function demarrerFilSport(): Promise<void> {
   const scene = new THREE.Scene()
   const pmrem = new THREE.PMREMGenerator(renderer)
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.03).texture
-  scene.environmentIntensity = 0.7
+  scene.environmentIntensity = 0.42
 
   const camera = new THREE.OrthographicCamera(0, 1, 1, 0, -2000, 2000)
   camera.position.z = 1000
 
-  scene.add(new THREE.HemisphereLight(0xdfe9ff, 0x0b1220, 0.45))
-  const cle = new THREE.DirectionalLight(0xfff4e6, 2.6)
-  cle.position.set(-340, 560, 720)
+  scene.add(new THREE.HemisphereLight(0xdfe9ff, 0x0b1220, 0.22))
+  const cle = new THREE.DirectionalLight(0xfff1de, 4.2)
+  cle.position.set(-620, 640, 460)
   scene.add(cle)
   const remplissage = new THREE.DirectionalLight(0x9db8ff, 0.5)
   remplissage.position.set(500, -120, 500)
@@ -133,6 +133,29 @@ export async function demarrerFilSport(): Promise<void> {
       c.arc(x, y, r, 0, Math.PI * 2)
       c.fill()
     }
+  }
+  // Carte de relief → carte de normales : l'éclairage « creuse » vraiment la surface.
+  const normales = (src: HTMLCanvasElement, force: number) => {
+    const l = src.width
+    const h = src.height
+    const sd = src.getContext('2d')!.getImageData(0, 0, l, h).data
+    const sortie = toile(l, h)
+    const od = sortie.c.createImageData(l, h)
+    const ht = (x: number, y: number) => sd[(Math.min(h - 1, Math.max(0, y)) * l + ((x + l) % l)) * 4] / 255
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < l; x++) {
+        const dx = (ht(x + 1, y) - ht(x - 1, y)) * force
+        const dy = (ht(x, y + 1) - ht(x, y - 1)) * force
+        const n = Math.hypot(dx, dy, 1)
+        const i = (y * l + x) * 4
+        od.data[i] = (-dx / n * 0.5 + 0.5) * 255
+        od.data[i + 1] = (dy / n * 0.5 + 0.5) * 255
+        od.data[i + 2] = (1 / n * 0.5 + 0.5) * 255
+        od.data[i + 3] = 255
+      }
+    }
+    sortie.c.putImageData(od, 0, 0)
+    return tex(sortie.cv, false)
   }
   const lonX = (lon: number, l = L) => ((lon + 180) / 360) * l
   const latY = (lat: number, h = H) => ((90 - lat) / 180) * h
@@ -216,8 +239,11 @@ export async function demarrerFilSport(): Promise<void> {
     couleur.c.putImageData(cd, 0, 0)
     relief.c.putImageData(rd, 0, 0)
     mat.map = tex(couleur.cv, true)
-    mat.bumpMap = tex(relief.cv, false)
-    mat.bumpScale = 5
+    mat.normalMap = normales(relief.cv, 20)
+    mat.normalScale.set(1.4, 1.4)
+    mat.displacementMap = tex(relief.cv, false)
+    mat.displacementScale = 0.07
+    mat.displacementBias = -0.63 * 0.07
     mat.needsUpdate = true
     reveil()
   }
@@ -266,9 +292,16 @@ export async function demarrerFilSport(): Promise<void> {
     }
     sillons(cc, '#140d08', 13, 1.2)
     sillons(rc, 'rgb(0,0,0)', 20, 4)
+    const dep = toile(L, H)
+    dep.c.fillStyle = 'rgb(150,150,150)'
+    dep.c.fillRect(0, 0, L, H)
+    sillons(dep.c, 'rgb(0,0,0)', 26, 5)
     mat.map = tex(couleur.cv, true)
-    mat.bumpMap = tex(relief.cv, false)
-    mat.bumpScale = 3.2
+    mat.normalMap = normales(relief.cv, 9)
+    mat.normalScale.set(1.3, 1.3)
+    mat.displacementMap = tex(dep.cv, false)
+    mat.displacementScale = 0.045
+    mat.displacementBias = -0.59 * 0.045
     mat.needsUpdate = true
   }
 
@@ -280,6 +313,9 @@ export async function demarrerFilSport(): Promise<void> {
     const rc = relief.c
     cc.fillStyle = '#c3dc22'
     cc.fillRect(0, 0, L, H)
+    const dep = toile(L, H)
+    dep.c.fillStyle = 'rgb(100,100,100)'
+    dep.c.fillRect(0, 0, L, H)
     rc.fillStyle = 'rgb(128,128,128)'
     rc.fillRect(0, 0, L, H)
     // Fibres : des milliers de traits minuscules dans toutes les directions.
@@ -319,10 +355,14 @@ export async function demarrerFilSport(): Promise<void> {
       }
       trace(cc, '#f4f6e6', 20, 1.4)
       trace(rc, 'rgb(255,255,255)', 24, 3.5)
+      trace(dep.c, 'rgb(255,255,255)', 24, 5)
     }
     mat.map = tex(couleur.cv, true)
-    mat.bumpMap = tex(relief.cv, false)
-    mat.bumpScale = 2.4
+    mat.normalMap = normales(relief.cv, 7)
+    mat.normalScale.set(1.2, 1.2)
+    mat.displacementMap = tex(dep.cv, false)
+    mat.displacementScale = 0.04
+    mat.displacementBias = -0.39 * 0.04
     mat.needsUpdate = true
   }
 
@@ -358,8 +398,7 @@ export async function demarrerFilSport(): Promise<void> {
       }
     }
     mat.roughnessMap = tex(rugosite.cv, false)
-    mat.bumpMap = tex(relief.cv, false)
-    mat.bumpScale = 3
+    mat.normalMap = normales(relief.cv, 8)
     mat.needsUpdate = true
   }
 
@@ -399,7 +438,7 @@ export async function demarrerFilSport(): Promise<void> {
       for (let x = 0; x <= 1024; x += 64) bc.lineTo(x, y + Math.sin(x * 0.01 + i) * 3 + (alea() - 0.5) * 1.5)
       bc.stroke()
     }
-    return { picots: tex(picots.cv, false, true), bois: tex(bois.cv, true) }
+    return { picots: tex(picots.cv, false, true), picotsNorm: normales(picots.cv, 6), bois: tex(bois.cv, true) }
   }
 
   // ── Volant : plumes ─────────────────────────────────────────────────────
@@ -450,7 +489,7 @@ export async function demarrerFilSport(): Promise<void> {
   const sphere = (rayon: number, mat: THREE_NS.Material, seg = 96) =>
     new THREE.Mesh(new THREE.SphereGeometry(rayon, Math.round(seg * detail), Math.round((seg * 0.75) * detail)), mat)
 
-  const matRaquette = { picots: null as THREE_NS.Texture | null, bois: null as THREE_NS.Texture | null }
+  const matRaquette = { picots: null as THREE_NS.Texture | null, picotsNorm: null as THREE_NS.Texture | null, bois: null as THREE_NS.Texture | null }
   let plumesTex: THREE_NS.Texture | null = null
   let cuirTex: THREE_NS.Texture | null = null
 
@@ -465,7 +504,7 @@ export async function demarrerFilSport(): Promise<void> {
           clearcoatRoughness: 0.28,
           sheen: 0.2,
         })
-        g.add(sphere(1, m, 128))
+        g.add(sphere(1, m, 190))
         // Le calcul est lourd : on l'attend après le premier affichage.
         setTimeout(() => construireFootball(m), 30)
         break
@@ -567,10 +606,11 @@ export async function demarrerFilSport(): Promise<void> {
         if (!matRaquette.picots) Object.assign(matRaquette, construireRaquette())
         const bois = new THREE.MeshStandardMaterial({ map: matRaquette.bois, roughness: 0.55 })
         const caoutchouc = (couleur: number) => {
-          const p = matRaquette.picots!.clone()
+          const p = matRaquette.picotsNorm!.clone()
+          p.wrapS = p.wrapT = THREE.RepeatWrapping
           p.needsUpdate = true
           p.repeat.set(6, 6)
-          return new THREE.MeshPhysicalMaterial({ color: couleur, roughness: 0.5, sheen: couleur === 0x15171b ? 0 : 0.4, sheenRoughness: 0.5, sheenColor: new THREE.Color(0xff9a8a), envMapIntensity: 1.1, bumpMap: p, bumpScale: 0.7 })
+          return new THREE.MeshPhysicalMaterial({ color: couleur, roughness: 0.5, sheen: couleur === 0x15171b ? 0 : 0.4, sheenRoughness: 0.5, sheenColor: new THREE.Color(0xff9a8a), envMapIntensity: 1.1, normalMap: p, normalScale: new THREE.Vector2(1.2, 1.2) })
         }
         // Raquette de ping-pong : lame ronde en bois, manche évasé (forme « anatomique »),
         // une mousse + un revêtement rouge d'un côté, noir de l'autre.
