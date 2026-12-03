@@ -42,6 +42,14 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     <html lang={lang}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeBootstrapScript }} />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        {/* En lien plutôt qu'en next/font : le build reste possible hors ligne,
+            la pile système prend le relais sans que la mise en page bouge. */}
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@600;700&display=swap"
+        />
       </head>
       <body className="min-h-screen bg-white font-sans text-navy-900 antialiased dark:bg-navy-900 dark:text-white">
         <ThemeProvider>

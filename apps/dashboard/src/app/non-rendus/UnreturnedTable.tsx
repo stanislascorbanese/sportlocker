@@ -169,9 +169,9 @@ function elapsed(hoursOut: number, t: ReturnType<typeof unreturnedStrings>): str
 function ElapsedBadge({ row, lang }: { row: LoanRow; lang: Lang }) {
   const t = unreturnedStrings(lang)
   const label = elapsed(row.hoursOut, t)
-  if (row.hoursOut >= 24) return <Badge tone="danger">{label}</Badge>
-  if (row.hoursOut >= 8) return <Badge tone="warning">{label}</Badge>
-  return <Badge tone="neutral">{label}</Badge>
+  if (row.hoursOut >= 24) return <Badge tone="danger" className="shrink-0 whitespace-nowrap">{label}</Badge>
+  if (row.hoursOut >= 8) return <Badge tone="warning" className="shrink-0 whitespace-nowrap">{label}</Badge>
+  return <Badge tone="neutral" className="shrink-0 whitespace-nowrap">{label}</Badge>
 }
 
 function formatDay(iso: string, lang: Lang): string {
