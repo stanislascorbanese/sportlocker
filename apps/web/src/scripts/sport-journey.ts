@@ -7,12 +7,22 @@
  * `data-sport` (football, basket, raquette, volant, boule, tennis) et
  * `data-cote` (g, d, c) : c'est tout ce que ce script lit de la page.
  *
- * Tout est construit dans le code : une sphère, un cylindre, une texture
- * dessinée sur un canevas. Aucun modèle à télécharger. Seul three.js est
- * chargé, et seulement après l'affichage de la page.
+ * Réalisme : aucun modèle téléchargé, tout est calculé.
+ *   - football : le vrai dessin d'un icosaèdre tronqué (12 pentagones noirs,
+ *     20 hexagones blancs), calculé pixel par pixel, avec des coutures creusées ;
+ *   - basket : cuir granuleux, sillons noirs en relief inversé ;
+ *   - tennis : feutre (bruit fin + reflet de fibres), couture blanche en relief ;
+ *   - boule : acier poli, reflets de l'environnement, stries de fabrication ;
+ *   - raquette : picots de caoutchouc, bois veiné ;
+ *   - volant : dix-huit plumes qui se recouvrent, jupe ligaturée, tête en liège.
+ * Les matériaux sont physiques (reflets, vernis, duvet) et éclairés par un
+ * environnement de studio. Les textures font 2048 × 1024.
  *
- * L'animation ne tourne que quand il se passe quelque chose : au repos, la
- * boucle s'arrête. Elle ne démarre pas si l'utilisateur demande moins de
+ * Netteté et fluidité : le canevas n'est pas plein écran mais une bande étroite
+ * qui suit l'objet. Cela permet de le dessiner à haute densité de pixels (jusqu'à
+ * × 3 sur écran Retina) sans coût disproportionné. La boucle suit la cadence de
+ * l'écran (120 images/s sur un écran 120 Hz si le téléphone suit) et s'arrête
+ * quand rien ne bouge. Elle ne démarre pas si l'utilisateur demande moins de
  * mouvement.
  */
 import type * as THREE_NS from 'three'
@@ -56,183 +66,494 @@ export async function demarrerFilSport(): Promise<void> {
 
   let renderer: THREE_NS.WebGLRenderer
   try {
-    renderer = new THREE.WebGLRenderer({ canvas: canevas, alpha: true, antialias: true })
+    renderer = new THREE.WebGLRenderer({ canvas: canevas, alpha: true, antialias: true, powerPreference: 'high-performance' })
   } catch {
     canevas.remove()
     return
   }
   renderer.setClearColor(0x000000, 0)
   renderer.toneMapping = THREE.ACESFilmicToneMapping
-  renderer.toneMappingExposure = 1.05
+  renderer.toneMappingExposure = 1.1
   renderer.outputColorSpace = THREE.SRGBColorSpace
+  const anisotropie = renderer.capabilities.getMaxAnisotropy()
 
   const scene = new THREE.Scene()
   const pmrem = new THREE.PMREMGenerator(renderer)
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture
-  scene.environmentIntensity = 0.55
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.03).texture
+  scene.environmentIntensity = 0.7
 
   const camera = new THREE.OrthographicCamera(0, 1, 1, 0, -2000, 2000)
   camera.position.z = 1000
 
-  scene.add(new THREE.HemisphereLight(0xdfe9ff, 0x0b1220, 0.5))
-  const cle = new THREE.DirectionalLight(0xffffff, 2.4)
-  cle.position.set(-300, 520, 700)
+  scene.add(new THREE.HemisphereLight(0xdfe9ff, 0x0b1220, 0.45))
+  const cle = new THREE.DirectionalLight(0xfff4e6, 2.6)
+  cle.position.set(-340, 560, 720)
   scene.add(cle)
-  const contre = new THREE.DirectionalLight(0xd6f23a, 1.5)
-  contre.position.set(420, 180, -320)
+  const remplissage = new THREE.DirectionalLight(0x9db8ff, 0.5)
+  remplissage.position.set(500, -120, 500)
+  scene.add(remplissage)
+  const contre = new THREE.DirectionalLight(0xd6f23a, 1.7)
+  contre.position.set(430, 200, -340)
   scene.add(contre)
 
-  // ── Textures dessinées ──────────────────────────────────────────────────
-  const texture = (l: number, h: number, dessiner: (c: CanvasRenderingContext2D) => void, couleur = true) => {
+  // ── Outils de texture ───────────────────────────────────────────────────
+  const L = innerWidth < 720 ? 1536 : 2048
+  const H = L / 2
+  const toile = (l: number, h: number) => {
     const cv = document.createElement('canvas')
     cv.width = l
     cv.height = h
-    const c = cv.getContext('2d')!
-    dessiner(c)
+    return { cv, c: cv.getContext('2d')! }
+  }
+  const tex = (cv: HTMLCanvasElement, couleur: boolean, repeter = false) => {
     const t = new THREE.CanvasTexture(cv)
-    t.anisotropy = 4
+    t.anisotropy = anisotropie
+    t.generateMipmaps = true
+    t.minFilter = THREE.LinearMipmapLinearFilter
     if (couleur) t.colorSpace = THREE.SRGBColorSpace
+    if (repeter) t.wrapS = t.wrapT = THREE.RepeatWrapping
     return t
   }
-  const bruit = (c: CanvasRenderingContext2D, l: number, h: number, n: number, a: number) => {
+  // Une graine fixe : le même ballon à chaque visite.
+  let graine = 1337
+  const alea = () => {
+    graine = (graine * 1664525 + 1013904223) >>> 0
+    return graine / 4294967296
+  }
+  const grains = (c: CanvasRenderingContext2D, l: number, h: number, n: number, rMin: number, rMax: number, clair: string, sombre: string) => {
     for (let i = 0; i < n; i++) {
-      const g = Math.random() * 255
-      c.fillStyle = `rgba(${g},${g},${g},${a})`
-      c.fillRect(Math.random() * l, Math.random() * h, 2, 2)
+      const x = alea() * l
+      const y = alea() * h
+      const r = rMin + alea() * (rMax - rMin)
+      const g = c.createRadialGradient(x, y, 0, x, y, r)
+      g.addColorStop(0, clair)
+      g.addColorStop(1, sombre)
+      c.fillStyle = g
+      c.beginPath()
+      c.arc(x, y, r, 0, Math.PI * 2)
+      c.fill()
     }
   }
+  const lonX = (lon: number, l = L) => ((lon + 180) / 360) * l
+  const latY = (lat: number, h = H) => ((90 - lat) / 180) * h
 
-  const L = 1024
-  const H = 512
-  const lonX = (lon: number) => ((lon + 180) / 360) * L
-  const latY = (lat: number) => ((90 - lat) / 180) * H
+  const prets: (() => void)[] = []
+  let reveil: () => void = () => {}
 
-  // Football : douze pentagones noirs aux sommets d'un icosaèdre.
-  const texFoot = texture(L, H, (c) => {
-    c.fillStyle = '#f4f4f1'
-    c.fillRect(0, 0, L, H)
-    c.strokeStyle = 'rgba(40,40,40,.55)'
-    c.lineWidth = 3
-    const sommets: [number, number][] = [[90, 0], [-90, 0]]
-    for (let k = 0; k < 5; k++) {
-      sommets.push([26.565, -180 + k * 72], [-26.565, -144 + k * 72])
+  // ── Football : icosaèdre tronqué, calculé pixel par pixel ───────────────
+  const construireFootball = (mat: THREE_NS.MeshPhysicalMaterial) => {
+    const phi = (1 + Math.sqrt(5)) / 2
+    const norm = (v: number[]) => {
+      const n = Math.hypot(v[0], v[1], v[2])
+      return [v[0] / n, v[1] / n, v[2] / n]
     }
-    c.fillStyle = '#16181b'
-    for (const [lat, lon] of sommets) {
-      const dx = 1 / Math.max(0.25, Math.cos((lat * Math.PI) / 180))
-      for (const decal of [0, -L, L]) {
+    const pentagones: number[][] = []
+    for (const a of [-1, 1]) for (const b of [-1, 1]) {
+      pentagones.push(norm([0, a, b * phi]), norm([a, b * phi, 0]), norm([b * phi, 0, a]))
+    }
+    const hexagones: number[][] = []
+    for (const a of [-1, 1]) for (const b of [-1, 1]) {
+      hexagones.push(norm([0, a / phi, b * phi]), norm([a / phi, b * phi, 0]), norm([b * phi, 0, a / phi]))
+      for (const c of [-1, 1]) hexagones.push(norm([a, b, c]))
+    }
+    const pts = [...pentagones, ...hexagones]
+    const biais = pts.map((_, i) => (i < 12 ? 0.045 : 0))
+    const px = new Float32Array(pts.map((p) => p[0]))
+    const py = new Float32Array(pts.map((p) => p[1]))
+    const pz = new Float32Array(pts.map((p) => p[2]))
+
+    const couleur = toile(L, H)
+    const relief = toile(L, H)
+    const cd = couleur.c.createImageData(L, H)
+    const rd = relief.c.createImageData(L, H)
+    const cosLon = new Float32Array(L)
+    const sinLon = new Float32Array(L)
+    for (let x = 0; x < L; x++) {
+      const lon = (x / L) * Math.PI * 2 - Math.PI
+      cosLon[x] = Math.cos(lon)
+      sinLon[x] = Math.sin(lon)
+    }
+    let s = 99
+    const bruit = () => ((s = (s * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff)
+    for (let y = 0; y < H; y++) {
+      const lat = Math.PI / 2 - (y / H) * Math.PI
+      const cl = Math.cos(lat)
+      const sl = Math.sin(lat)
+      for (let x = 0; x < L; x++) {
+        const nx = cl * cosLon[x]
+        const ny = sl
+        const nz = cl * sinLon[x]
+        let meilleur = -9
+        let second = -9
+        let idx = 0
+        for (let k = 0; k < 32; k++) {
+          const d = nx * px[k] + ny * py[k] + nz * pz[k] - biais[k]
+          if (d > meilleur) {
+            second = meilleur
+            meilleur = d
+            idx = k
+          } else if (d > second) second = d
+        }
+        const ecart = meilleur - second
+        // 0 sur la couture, 1 au cœur du panneau.
+        const t = Math.min(1, ecart / 0.05)
+        const bombe = Math.sqrt(t)
+        const grain = (bruit() - 0.5) * 7
+        const i4 = (y * L + x) * 4
+        const noir = idx < 12
+        const base = noir ? 22 : 244
+        const teinte = base * (0.42 + 0.58 * Math.min(1, t * 1.4)) + (noir ? 0 : 8 * (1 - t))
+        cd.data[i4] = teinte + grain
+        cd.data[i4 + 1] = teinte + grain
+        cd.data[i4 + 2] = teinte + grain * 0.9 + (noir ? 3 : 0)
+        cd.data[i4 + 3] = 255
+        const h = 70 + bombe * 150 + grain * 2.2
+        rd.data[i4] = rd.data[i4 + 1] = rd.data[i4 + 2] = h
+        rd.data[i4 + 3] = 255
+      }
+    }
+    couleur.c.putImageData(cd, 0, 0)
+    relief.c.putImageData(rd, 0, 0)
+    mat.map = tex(couleur.cv, true)
+    mat.bumpMap = tex(relief.cv, false)
+    mat.bumpScale = 5
+    mat.needsUpdate = true
+    reveil()
+  }
+
+  // ── Basket : cuir granuleux, sillons profonds ───────────────────────────
+  const construireBasket = (mat: THREE_NS.MeshStandardMaterial) => {
+    const couleur = toile(L, H)
+    const relief = toile(L, H)
+    const cc = couleur.c
+    const rc = relief.c
+    const fond = cc.createLinearGradient(0, 0, 0, H)
+    fond.addColorStop(0, '#d9561a')
+    fond.addColorStop(0.5, '#ea6a1e')
+    fond.addColorStop(1, '#d9561a')
+    cc.fillStyle = fond
+    cc.fillRect(0, 0, L, H)
+    rc.fillStyle = 'rgb(150,150,150)'
+    rc.fillRect(0, 0, L, H)
+    // Granulation : des milliers de petits dômes.
+    grains(cc, L, H, L * 28, 2, 4.5, 'rgba(255,150,70,0.45)', 'rgba(120,40,5,0.28)')
+    grains(rc, L, H, L * 28, 2, 4.5, 'rgba(255,255,255,0.95)', 'rgba(60,60,60,0.9)')
+    const sillons = (c: CanvasRenderingContext2D, couleurSillon: string, largeur: number, flou: number) => {
+      c.save()
+      c.filter = `blur(${flou}px)`
+      c.strokeStyle = couleurSillon
+      c.lineCap = 'round'
+      c.lineWidth = largeur
+      c.beginPath()
+      c.moveTo(0, H / 2)
+      c.lineTo(L, H / 2)
+      for (const lon of [-180, 0, 180]) {
+        c.moveTo(lonX(lon), 0)
+        c.lineTo(lonX(lon), H)
+      }
+      c.stroke()
+      for (const lon of [-90, 90]) {
         c.beginPath()
-        for (let i = 0; i < 5; i++) {
-          const a = (i / 5) * Math.PI * 2 + Math.PI / 2
-          const x = lonX(lon) + decal + Math.cos(a) * 46 * dx
-          const y = latY(lat) + Math.sin(a) * 46
-          i ? c.lineTo(x, y) : c.moveTo(x, y)
+        for (let y = 0; y <= H; y += 6) {
+          const lat = 90 - (y / H) * 180
+          const x = lonX(lon) + Math.sin((lat * Math.PI) / 90) * (L * 0.07)
+          y ? c.lineTo(x, y) : c.moveTo(x, y)
         }
-        c.closePath()
-        c.fill()
+        c.stroke()
       }
-      // Coutures vers les sommets voisins.
-      for (const [lat2, lon2] of sommets) {
-        if (Math.abs(lat - lat2) < 70 && Math.abs(lon - lon2) < 80 && (lat !== lat2 || lon !== lon2)) {
-          c.beginPath()
-          c.moveTo(lonX(lon), latY(lat))
-          c.lineTo(lonX(lon2), latY(lat2))
-          c.stroke()
-        }
-      }
+      c.restore()
     }
-  })
+    sillons(cc, '#140d08', 13, 1.2)
+    sillons(rc, 'rgb(0,0,0)', 20, 4)
+    mat.map = tex(couleur.cv, true)
+    mat.bumpMap = tex(relief.cv, false)
+    mat.bumpScale = 3.2
+    mat.needsUpdate = true
+  }
 
-  // Basket : orange granuleux, sillons noirs.
-  const texBasket = texture(L, H, (c) => {
-    c.fillStyle = '#e4611a'
-    c.fillRect(0, 0, L, H)
-    bruit(c, L, H, 22000, 0.09)
-    c.strokeStyle = '#1b130e'
-    c.lineWidth = 7
-    c.beginPath()
-    c.moveTo(0, H / 2); c.lineTo(L, H / 2)
-    for (const lon of [0, 180, 360]) { c.moveTo(lonX(lon - 180), 0); c.lineTo(lonX(lon - 180), H) }
-    c.stroke()
-    for (const lon of [-90, 90]) {
-      c.beginPath()
-      for (let y = 0; y <= H; y += 8) {
-        const lat = 90 - (y / H) * 180
-        const x = lonX(lon) + Math.sin((lat * Math.PI) / 90) * 70
-        y ? c.lineTo(x, y) : c.moveTo(x, y)
-      }
-      c.stroke()
+  // ── Tennis : feutre et couture en relief ─────────────────────────────────
+  const construireTennis = (mat: THREE_NS.MeshPhysicalMaterial) => {
+    const couleur = toile(L, H)
+    const relief = toile(L, H)
+    const cc = couleur.c
+    const rc = relief.c
+    cc.fillStyle = '#c3dc22'
+    cc.fillRect(0, 0, L, H)
+    rc.fillStyle = 'rgb(128,128,128)'
+    rc.fillRect(0, 0, L, H)
+    // Fibres : des milliers de traits minuscules dans toutes les directions.
+    for (let i = 0; i < L * 90; i++) {
+      const x = alea() * L
+      const y = alea() * H
+      const a = alea() * Math.PI
+      const l = 2 + alea() * 4
+      const claire = alea() > 0.5
+      cc.strokeStyle = claire ? 'rgba(232,247,120,0.5)' : 'rgba(120,150,10,0.45)'
+      cc.lineWidth = 1
+      cc.beginPath()
+      cc.moveTo(x, y)
+      cc.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l)
+      cc.stroke()
+      rc.strokeStyle = claire ? 'rgba(255,255,255,0.55)' : 'rgba(0,0,0,0.5)'
+      rc.beginPath()
+      rc.moveTo(x, y)
+      rc.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l)
+      rc.stroke()
     }
-  })
-
-  // Tennis : jaune-vert duveteux, couture blanche en vague.
-  const texTennis = texture(L, H, (c) => {
-    c.fillStyle = '#c9e02d'
-    c.fillRect(0, 0, L, H)
-    bruit(c, L, H, 40000, 0.14)
-    c.strokeStyle = '#f6f8ea'
-    c.lineWidth = 14
     for (const dec of [0, Math.PI]) {
-      c.beginPath()
-      for (let x = 0; x <= L; x += 6) {
-        const lon = (x / L) * Math.PI * 2
-        const y = H / 2 + Math.sin(lon * 2 + dec) * 95
-        x ? c.lineTo(x, y) : c.moveTo(x, y)
+      const trace = (c: CanvasRenderingContext2D, style: string, largeur: number, flou: number) => {
+        c.save()
+        c.filter = `blur(${flou}px)`
+        c.strokeStyle = style
+        c.lineWidth = largeur
+        c.lineCap = 'round'
+        c.beginPath()
+        for (let x = 0; x <= L; x += 4) {
+          const lon = (x / L) * Math.PI * 2
+          const y = H / 2 + Math.sin(lon * 2 + dec) * (H * 0.19)
+          x ? c.lineTo(x, y) : c.moveTo(x, y)
+        }
+        c.stroke()
+        c.restore()
       }
+      trace(cc, '#f4f6e6', 20, 1.4)
+      trace(rc, 'rgb(255,255,255)', 24, 3.5)
+    }
+    mat.map = tex(couleur.cv, true)
+    mat.bumpMap = tex(relief.cv, false)
+    mat.bumpScale = 2.4
+    mat.needsUpdate = true
+  }
+
+  // ── Boule : acier, stries de fabrication ─────────────────────────────────
+  const construireBoule = (mat: THREE_NS.MeshStandardMaterial) => {
+    const rugosite = toile(L, H)
+    const relief = toile(L, H)
+    rugosite.c.fillStyle = 'rgb(70,70,70)'
+    rugosite.c.fillRect(0, 0, L, H)
+    relief.c.fillStyle = 'rgb(140,140,140)'
+    relief.c.fillRect(0, 0, L, H)
+    // Micro-rayures circulaires autour de l'axe.
+    for (let i = 0; i < 5200; i++) {
+      const y = alea() * H
+      const x = alea() * L
+      const l = 40 + alea() * 260
+      const v = 40 + Math.floor(alea() * 90)
+      rugosite.c.strokeStyle = `rgba(${v + 60},${v + 60},${v + 60},0.16)`
+      rugosite.c.lineWidth = 1
+      rugosite.c.beginPath()
+      rugosite.c.moveTo(x, y)
+      rugosite.c.lineTo(x + l, y + (alea() - 0.5) * 3)
+      rugosite.c.stroke()
+    }
+    // Deux jeux de stries gravées, comme sur une boule de compétition.
+    for (const [lat, n] of [[24, 3], [-24, 3], [8, 1], [-8, 1]] as [number, number][]) {
+      for (let k = 0; k < n; k++) {
+        const y = latY(lat + k * 3.2)
+        relief.c.fillStyle = 'rgba(20,20,20,0.9)'
+        relief.c.fillRect(0, y - 3, L, 6)
+        rugosite.c.fillStyle = 'rgba(200,200,200,0.9)'
+        rugosite.c.fillRect(0, y - 3, L, 6)
+      }
+    }
+    mat.roughnessMap = tex(rugosite.cv, false)
+    mat.bumpMap = tex(relief.cv, false)
+    mat.bumpScale = 3
+    mat.needsUpdate = true
+  }
+
+  // ── Raquette : picots de caoutchouc, bois veiné ─────────────────────────
+  const construireRaquette = () => {
+    const picots = toile(1024, 1024)
+    const rc = picots.c
+    rc.fillStyle = 'rgb(90,90,90)'
+    rc.fillRect(0, 0, 1024, 1024)
+    const pas = 24
+    for (let y = 0, r = 0; y < 1024 + pas; y += pas * 0.866, r++) {
+      for (let x = (r % 2) * (pas / 2); x < 1024 + pas; x += pas) {
+        const g = rc.createRadialGradient(x, y, 0, x, y, pas * 0.42)
+        g.addColorStop(0, 'rgb(255,255,255)')
+        g.addColorStop(0.7, 'rgb(190,190,190)')
+        g.addColorStop(1, 'rgb(90,90,90)')
+        rc.fillStyle = g
+        rc.beginPath()
+        rc.arc(x, y, pas * 0.42, 0, Math.PI * 2)
+        rc.fill()
+      }
+    }
+    const bois = toile(1024, 512)
+    const bc = bois.c
+    const fond = bc.createLinearGradient(0, 0, 1024, 0)
+    fond.addColorStop(0, '#b98650')
+    fond.addColorStop(0.5, '#caa06a')
+    fond.addColorStop(1, '#b4804a')
+    bc.fillStyle = fond
+    bc.fillRect(0, 0, 1024, 512)
+    for (let i = 0; i < 520; i++) {
+      const y = alea() * 512
+      bc.strokeStyle = `rgba(${90 + Math.floor(alea() * 40)},${55 + Math.floor(alea() * 25)},25,${0.1 + alea() * 0.22})`
+      bc.lineWidth = 0.6 + alea() * 1.6
+      bc.beginPath()
+      bc.moveTo(0, y)
+      for (let x = 0; x <= 1024; x += 64) bc.lineTo(x, y + Math.sin(x * 0.01 + i) * 3 + (alea() - 0.5) * 1.5)
+      bc.stroke()
+    }
+    return { picots: tex(picots.cv, false, true), bois: tex(bois.cv, true) }
+  }
+
+  // ── Volant : plumes ─────────────────────────────────────────────────────
+  const construirePlumes = () => {
+    const { cv, c } = toile(256, 512)
+    const fond = c.createLinearGradient(0, 0, 0, 512)
+    fond.addColorStop(0, '#fbfbf7')
+    fond.addColorStop(1, '#ecebe2')
+    c.fillStyle = fond
+    c.fillRect(0, 0, 256, 512)
+    // Tige centrale et barbes obliques.
+    c.strokeStyle = 'rgba(150,146,130,0.8)'
+    c.lineWidth = 3
+    c.beginPath()
+    c.moveTo(128, 0)
+    c.lineTo(128, 512)
+    c.stroke()
+    for (let y = 0; y < 512; y += 4) {
+      c.strokeStyle = `rgba(160,156,140,${0.1 + alea() * 0.18})`
+      c.lineWidth = 1
+      c.beginPath()
+      c.moveTo(128, y)
+      c.lineTo(10 + alea() * 12, y - 26 - alea() * 10)
+      c.moveTo(128, y)
+      c.lineTo(246 - alea() * 12, y - 26 - alea() * 10)
       c.stroke()
     }
-  })
-
-  // Boule de pétanque : acier, sillons en anneaux.
-  const bumpBoule = texture(L, H, (c) => {
-    c.fillStyle = '#888'
-    c.fillRect(0, 0, L, H)
-    c.strokeStyle = '#222'
-    c.lineWidth = 6
-    for (const y of [H * 0.3, H * 0.36, H * 0.64, H * 0.7]) { c.beginPath(); c.moveTo(0, y); c.lineTo(L, y); c.stroke() }
-  }, false)
-
-  const plumes = texture(256, 256, (c) => {
-    c.fillStyle = '#f2f2ee'
-    c.fillRect(0, 0, 256, 256)
-    c.strokeStyle = 'rgba(120,120,115,.55)'
-    c.lineWidth = 2
-    for (let x = 0; x <= 256; x += 16) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, 256); c.stroke() }
-    c.strokeStyle = 'rgba(120,120,115,.35)'
-    c.beginPath(); c.moveTo(0, 40); c.lineTo(256, 40); c.stroke()
-  })
+    return tex(cv, true)
+  }
+  const construireCuir = () => {
+    const { cv, c } = toile(512, 256)
+    c.fillStyle = '#f2efe6'
+    c.fillRect(0, 0, 512, 256)
+    grains(c, 512, 256, 5200, 1.2, 2.6, 'rgba(255,255,255,0.9)', 'rgba(150,140,120,0.4)')
+    c.strokeStyle = 'rgba(120,110,95,0.7)'
+    c.lineWidth = 3
+    for (let x = 0; x <= 512; x += 64) {
+      c.beginPath()
+      c.moveTo(x, 0)
+      c.lineTo(x, 256)
+      c.stroke()
+    }
+    return tex(cv, true)
+  }
 
   // ── Objets ──────────────────────────────────────────────────────────────
-  const sphere = (rayon: number, mat: THREE_NS.Material) =>
-    new THREE.Mesh(new THREE.SphereGeometry(rayon, 64, 48), mat)
+  const detail = innerWidth < 720 ? 1 : 1.4
+  const sphere = (rayon: number, mat: THREE_NS.Material, seg = 96) =>
+    new THREE.Mesh(new THREE.SphereGeometry(rayon, Math.round(seg * detail), Math.round((seg * 0.75) * detail)), mat)
+
+  const matRaquette = { picots: null as THREE_NS.Texture | null, bois: null as THREE_NS.Texture | null }
+  let plumesTex: THREE_NS.Texture | null = null
+  let cuirTex: THREE_NS.Texture | null = null
 
   const fabriquer = (sport: Sport): THREE_NS.Group => {
     const g = new THREE.Group()
     switch (sport) {
-      case 'football':
-        g.add(sphere(1, new THREE.MeshPhysicalMaterial({ map: texFoot, roughness: 0.42, clearcoat: 0.5, clearcoatRoughness: 0.35 })))
+      case 'football': {
+        const m = new THREE.MeshPhysicalMaterial({
+          color: 0xffffff,
+          roughness: 0.38,
+          clearcoat: 0.7,
+          clearcoatRoughness: 0.28,
+          sheen: 0.2,
+        })
+        g.add(sphere(1, m, 128))
+        // Le calcul est lourd : on l'attend après le premier affichage.
+        setTimeout(() => construireFootball(m), 30)
         break
-      case 'basket':
-        g.add(sphere(1, new THREE.MeshStandardMaterial({ map: texBasket, bumpMap: texBasket, bumpScale: 1.2, roughness: 0.78 })))
+      }
+      case 'basket': {
+        const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.62, metalness: 0 })
+        g.add(sphere(1, m, 128))
+        construireBasket(m)
         break
-      case 'tennis':
-        g.add(sphere(0.78, new THREE.MeshStandardMaterial({ map: texTennis, bumpMap: texTennis, bumpScale: 1.8, roughness: 0.95 })))
+      }
+      case 'tennis': {
+        const m = new THREE.MeshPhysicalMaterial({
+          color: 0xffffff,
+          roughness: 0.96,
+          sheen: 1,
+          sheenRoughness: 0.55,
+          sheenColor: new THREE.Color(0xeaff7a),
+        })
+        g.add(sphere(0.78, m, 128))
+        construireTennis(m)
         break
-      case 'boule':
-        g.add(sphere(0.85, new THREE.MeshStandardMaterial({ color: 0xb9c0c8, metalness: 1, roughness: 0.28, bumpMap: bumpBoule, bumpScale: 2, envMapIntensity: 1.6 })))
+      }
+      case 'boule': {
+        const m = new THREE.MeshStandardMaterial({
+          color: 0xc4cbd3,
+          metalness: 1,
+          roughness: 1,
+          envMapIntensity: 1.9,
+        })
+        g.add(sphere(0.85, m, 128))
+        construireBoule(m)
         break
+      }
       case 'volant': {
-        const jupe = new THREE.Mesh(
-          new THREE.CylinderGeometry(1, 0.36, 1.5, 40, 1, true),
-          new THREE.MeshStandardMaterial({ map: plumes, side: THREE.DoubleSide, roughness: 0.7, transparent: true, opacity: 0.96 }),
-        )
-        jupe.position.y = 0.75
-        const bague = new THREE.Mesh(new THREE.TorusGeometry(1, 0.025, 8, 64), new THREE.MeshStandardMaterial({ color: 0x1d9e75, roughness: 0.5 }))
-        bague.rotation.x = Math.PI / 2
-        bague.position.y = 1.5
-        const liege = sphere(0.4, new THREE.MeshStandardMaterial({ color: 0xe9d3a6, roughness: 0.6 }))
-        liege.position.y = -0.05
-        g.add(jupe, bague, liege)
+        plumesTex ??= construirePlumes()
+        cuirTex ??= construireCuir()
+        const NB = 18
+        const R0 = 0.36
+        const R1 = 1
+        const HT = 1.5
+        const matPlume = new THREE.MeshPhysicalMaterial({
+          map: plumesTex,
+          roughness: 0.55,
+          side: THREE.DoubleSide,
+          sheen: 0.6,
+          sheenRoughness: 0.5,
+          sheenColor: new THREE.Color(0xffffff),
+        })
+        for (let i = 0; i < NB; i++) {
+          const th = (i / NB) * Math.PI * 2
+          const pos: number[] = []
+          const uv: number[] = []
+          const idx: number[] = []
+          const rangs = 8
+          const jitter = 1 + (i % 2 ? 0.018 : -0.018)
+          for (let j = 0; j <= rangs; j++) {
+            const t = j / rangs
+            const r = (R0 + (R1 - R0) * t) * jitter
+            const larg = 0.1 + 0.3 * t
+            const cx = Math.cos(th) * r
+            const cz = Math.sin(th) * r
+            const tx = -Math.sin(th)
+            const tz = Math.cos(th)
+            const y = t * HT
+            pos.push(cx - tx * larg, y, cz - tz * larg, cx + tx * larg, y, cz + tz * larg)
+            uv.push(0, t, 1, t)
+          }
+          for (let j = 0; j < rangs; j++) {
+            const a = j * 2
+            idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2)
+          }
+          const geo = new THREE.BufferGeometry()
+          geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
+          geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2))
+          geo.setIndex(idx)
+          geo.computeVertexNormals()
+          g.add(new THREE.Mesh(geo, matPlume))
+        }
+        const fil = new THREE.MeshStandardMaterial({ color: 0xe8e2cf, roughness: 0.8 })
+        for (const [y, r] of [[0.42, 0.62], [1.2, 0.92]] as [number, number][]) {
+          const anneau = new THREE.Mesh(new THREE.TorusGeometry(r, 0.014, 8, 96), fil)
+          anneau.rotation.x = Math.PI / 2
+          anneau.position.y = y
+          g.add(anneau)
+        }
+        const tete = sphere(0.44, new THREE.MeshPhysicalMaterial({ map: cuirTex, roughness: 0.55, clearcoat: 0.3 }), 48)
+        tete.scale.y = 0.92
+        tete.position.y = -0.04
+        g.add(tete)
         g.position.y = -0.7
         const parent = new THREE.Group()
         parent.add(g)
@@ -240,16 +561,27 @@ export async function demarrerFilSport(): Promise<void> {
         return parent
       }
       case 'raquette': {
-        const lame = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.1, 64), new THREE.MeshStandardMaterial({ color: 0xc8a06a, roughness: 0.6 }))
-        const caoutchouc = new THREE.MeshStandardMaterial({ color: 0xd8262b, roughness: 0.85 })
-        const face = new THREE.Mesh(new THREE.CylinderGeometry(0.93, 0.93, 0.03, 64), caoutchouc)
-        face.position.y = 0.065
-        const dos = new THREE.Mesh(new THREE.CylinderGeometry(0.93, 0.93, 0.03, 64), new THREE.MeshStandardMaterial({ color: 0x14161a, roughness: 0.85 }))
-        dos.position.y = -0.065
-        const manche = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.1, 0.95), new THREE.MeshStandardMaterial({ color: 0xa9783f, roughness: 0.55 }))
-        manche.position.z = 1.35
+        if (!matRaquette.picots) Object.assign(matRaquette, construireRaquette())
+        const bois = new THREE.MeshStandardMaterial({ map: matRaquette.bois, roughness: 0.55 })
+        const caoutchouc = (couleur: number) => {
+          const p = matRaquette.picots!.clone()
+          p.needsUpdate = true
+          p.repeat.set(6, 6)
+          return new THREE.MeshPhysicalMaterial({ color: couleur, roughness: 0.55, sheen: 0.4, sheenRoughness: 0.5, sheenColor: new THREE.Color(0xff9a8a), envMapIntensity: 1.1, bumpMap: p, bumpScale: 0.7 })
+        }
+        const lame = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.1, 96), bois)
+        const face = new THREE.Mesh(new THREE.CylinderGeometry(0.94, 0.94, 0.034, 96), caoutchouc(0x15171b))
+        face.position.y = 0.067
+        const dos = new THREE.Mesh(new THREE.CylinderGeometry(0.94, 0.94, 0.034, 96), caoutchouc(0xb3121a))
+        dos.position.y = -0.067
+        const eponge = new THREE.Mesh(new THREE.CylinderGeometry(0.945, 0.945, 0.12, 96, 1, true), new THREE.MeshStandardMaterial({ color: 0x2a1a10, roughness: 0.95 }))
+        const manche = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.17, 0.95, 32), bois)
+        manche.rotation.x = Math.PI / 2
+        manche.scale.y = 1
+        manche.scale.x = 1.5
+        manche.position.z = 1.42
         const plat = new THREE.Group()
-        plat.add(lame, face, dos, manche)
+        plat.add(lame, face, dos, eponge, manche)
         plat.rotation.x = Math.PI / 2 - 0.35
         const g2 = new THREE.Group()
         g2.add(plat)
@@ -261,18 +593,25 @@ export async function demarrerFilSport(): Promise<void> {
   }
 
   // ── Scène ───────────────────────────────────────────────────────────────
-  const ombreTex = texture(128, 128, (c) => {
-    const d = c.createRadialGradient(64, 64, 4, 64, 64, 62)
-    d.addColorStop(0, 'rgba(0,0,0,.65)')
+  const ombreTex = (() => {
+    const { cv, c } = toile(256, 256)
+    const d = c.createRadialGradient(128, 128, 6, 128, 128, 124)
+    d.addColorStop(0, 'rgba(0,0,0,.85)')
+    d.addColorStop(0.35, 'rgba(0,0,0,.45)')
     d.addColorStop(1, 'rgba(0,0,0,0)')
     c.fillStyle = d
-    c.fillRect(0, 0, 128, 128)
-  }, false)
+    c.fillRect(0, 0, 256, 256)
+    return tex(cv, false)
+  })()
   const ombre = new THREE.Mesh(
     new THREE.PlaneGeometry(1, 1),
     new THREE.MeshBasicMaterial({ map: ombreTex, transparent: true, depthWrite: false }),
   )
-  scene.add(ombre)
+  const contact = new THREE.Mesh(
+    new THREE.PlaneGeometry(1, 1),
+    new THREE.MeshBasicMaterial({ map: ombreTex, transparent: true, depthWrite: false }),
+  )
+  scene.add(ombre, contact)
 
   interface Actif {
     pivot: THREE_NS.Group
@@ -289,6 +628,7 @@ export async function demarrerFilSport(): Promise<void> {
   let rayon = 90
   let sol = 100
   let marge = 0
+  let bande = 300
   const redimensionner = () => {
     w = innerWidth
     h = innerHeight
@@ -298,15 +638,14 @@ export async function demarrerFilSport(): Promise<void> {
     marge = Math.max(0, (w - 1120) / 2)
     rayon = mobile ? 38 : Math.max(52, Math.min(100, marge * 0.5))
     sol = h * (mobile ? 0.07 : 0.13)
-    renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.5 : 2))
-    renderer.setSize(w, h, false)
-    canevas.style.width = '100%'
-    canevas.style.height = '100%'
-    camera.left = 0
-    camera.right = w
+    // Une bande étroite qui suit l'objet : on peut la dessiner très finement.
+    bande = Math.ceil(rayon * 3.8)
+    renderer.setPixelRatio(Math.max(2, Math.min(devicePixelRatio, 3)))
+    renderer.setSize(bande, h, false)
+    canevas.style.width = `${bande}px`
+    canevas.style.height = `${h}px`
     camera.top = h
     camera.bottom = 0
-    camera.updateProjectionMatrix()
   }
   redimensionner()
 
@@ -362,9 +701,11 @@ export async function demarrerFilSport(): Promise<void> {
     dernierY = scrollY
     const vitesse = Math.abs(dy) / Math.max(dt, 0.001) // px/s
 
+    let ecartX = 0
     if (courant) {
       const cote = derniereEtape?.cote ?? 'd'
-      x += (xCible(cote) - x) * Math.min(1, dt * 5)
+      ecartX = xCible(cote) - x
+      x += ecartX * Math.min(1, dt * 5)
 
       // Sol : un petit saut quand on défile vite.
       if (hauteur <= 1 && vitesse > 500) vy = Math.min(520, vitesse * 0.22)
@@ -379,6 +720,12 @@ export async function demarrerFilSport(): Promise<void> {
 
       courant.echelle += (1 - courant.echelle) * Math.min(1, dt * 9)
     }
+
+    // La bande suit l'objet.
+    canevas.style.transform = `translate3d(${(x - bande / 2).toFixed(2)}px,0,0)`
+    camera.left = x - bande / 2
+    camera.right = x + bande / 2
+    camera.updateProjectionMatrix()
 
     for (const a of rangement) {
       const r = rayon * (a.sport === 'tennis' ? 0.78 : a.sport === 'boule' ? 0.7 : a.sport === 'volant' ? 0.62 : 1)
@@ -400,14 +747,18 @@ export async function demarrerFilSport(): Promise<void> {
       }
     }
 
+    // Deux ombres : une large et douce, une petite et dense au contact.
     const hauteurRel = Math.min(1, hauteur / (h * 0.5))
     ombre.position.set(x, sol - 2, -10)
-    ombre.scale.set(rayon * (2.4 - hauteurRel * 0.9), rayon * 0.5 * (1 - hauteurRel * 0.4), 1)
-    ombre.material.opacity = 0.85 - hauteurRel * 0.55
+    ombre.scale.set(rayon * (2.5 - hauteurRel * 1), rayon * 0.55 * (1 - hauteurRel * 0.4), 1)
+    ombre.material.opacity = 0.7 - hauteurRel * 0.5
+    contact.position.set(x, sol - 1, -9)
+    contact.scale.set(rayon * (1.25 - hauteurRel * 0.6), rayon * 0.2 * (1 - hauteurRel * 0.5), 1)
+    contact.material.opacity = Math.max(0, 0.95 - hauteurRel * 1.4)
 
     renderer.render(scene, camera)
 
-    const actif = vitesse > 5 || Math.abs(vy) > 5 || hauteur > 0.5 || spin > 0.6 || (courant && courant.echelle < 0.99) || rangement.length > 1
+    const actif = vitesse > 5 || Math.abs(vy) > 5 || hauteur > 0.5 || spin > 0.6 || Math.abs(ecartX) > 0.5 || (courant && courant.echelle < 0.99) || rangement.length > 1
     if (actif) calme = 0
     else calme += dt
     if (calme > 0.6) {
@@ -424,6 +775,7 @@ export async function demarrerFilSport(): Promise<void> {
     calme = 0
     requestAnimationFrame(image)
   }
+  reveil = reveiller
 
   addEventListener('scroll', reveiller, { passive: true })
   addEventListener('resize', () => {
@@ -431,6 +783,7 @@ export async function demarrerFilSport(): Promise<void> {
     reveiller()
   })
   document.addEventListener('visibilitychange', reveiller)
+  void prets
 
   poser(etapeActive())
   canevas.classList.add('s-fil-visible')
