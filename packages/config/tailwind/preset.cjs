@@ -42,6 +42,13 @@ module.exports = {
           600: '#15785A',
           700: '#0F6E56',
         },
+        accent: {
+          DEFAULT: token('accent'),
+          on: token('on-accent'),
+          500: '#1D9E75',
+          600: '#15785A',
+          700: '#0F6E56',
+        },
         danger: {
           DEFAULT: token('danger'),
           soft: token('danger-soft'),
@@ -67,11 +74,6 @@ module.exports = {
           700: '#243447',
           600: '#2D4358',
         },
-        accent: {
-          500: '#1D9E75',
-          600: '#15785A',
-          700: '#0F6E56',
-        },
         muted: '#5E7080',
         off: '#F2F5F8',
       },
@@ -85,7 +87,7 @@ module.exports = {
           'system-ui',
           'sans-serif',
         ],
-        display: ['Syne', '"DM Sans"', 'system-ui', 'sans-serif'],
+        display: ['"Big Shoulders Display"', '"Arial Narrow"', 'system-ui', 'sans-serif'],
         serif: ['"Playfair Display"', 'Georgia', 'Cambria', '"Times New Roman"', 'serif'],
       },
       fontSize: {

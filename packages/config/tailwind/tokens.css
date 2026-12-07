@@ -10,7 +10,7 @@
  *
  * Contrastes vérifiés (WCAG AA, texte normal ≥ 4.5:1) :
  *   clair  — ink/bg 15.8:1 · ink-muted/bg 5.2:1 · brand/surface 5.3:1
- *   sombre — ink/bg 15.1:1 · ink-muted/bg 6.9:1 · brand/bg 8.2:1
+ *   sombre — ink/bg 17.4:1 · ink-muted/bg 7.6:1 · accent/bg 14.7:1
  */
 
 :root {
@@ -24,6 +24,8 @@
   --sl-brand-strong: 15 92 69;
   --sl-brand-soft: 226 242 236;
   --sl-on-brand: 255 255 255;
+  --sl-accent: 94 120 8;
+  --sl-on-accent: 255 255 255;
   --sl-danger: 176 42 42;
   --sl-danger-soft: 253 232 232;
   --sl-warn: 146 90 8;
@@ -36,16 +38,20 @@
 }
 
 .dark {
-  --sl-bg: 13 27 42;
-  --sl-surface: 20 36 52;
-  --sl-surface-2: 27 46 64;
-  --sl-line: 38 57 76;
-  --sl-ink: 242 246 248;
-  --sl-ink-muted: 147 166 180;
+  /* « Nuit de match » : bleu nuit profond, surfaces qui montent d'un cran, et
+   * le jaune d'une balle de tennis comme seule couleur d'énergie. */
+  --sl-bg: 9 15 22;
+  --sl-surface: 17 26 37;
+  --sl-surface-2: 26 38 52;
+  --sl-line: 40 55 71;
+  --sl-ink: 244 247 249;
+  --sl-ink-muted: 152 167 180;
   --sl-brand: 43 194 149;
   --sl-brand-strong: 29 158 117;
-  --sl-brand-soft: 18 52 47;
-  --sl-on-brand: 6 33 26;
+  --sl-brand-soft: 16 50 46;
+  --sl-on-brand: 5 30 24;
+  --sl-accent: 214 242 58;
+  --sl-on-accent: 12 20 8;
   --sl-danger: 248 113 113;
   --sl-danger-soft: 60 24 24;
   --sl-warn: 245 190 90;

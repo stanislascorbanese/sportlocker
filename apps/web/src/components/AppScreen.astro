@@ -1,0 +1,104 @@
+---
+/**
+ * Un écran de l'appli vacancier, reproduit d'après la version de démonstration
+ * (apps/citizen). Les textes sont ceux de l'appli : fr.ts est la source.
+ *
+ * Cinq écrans, dans l'ordre où le vacancier les voit :
+ *   1 scan · 2 identification · 3 choix · 4 ouverture · 5 retour
+ */
+interface Props {
+  n: 1 | 2 | 3 | 4 | 5
+}
+const { n } = Astro.props
+
+// Un QR code stylisé (pas un vrai code : il ne mène nulle part).
+const MOTIF = [
+  '111111101011111',
+  '100000101010001',
+  '101110100110101',
+  '101110111001101',
+  '101110101101101',
+  '100000100010001',
+  '111111101010111',
+  '000000001100000',
+  '110101110011010',
+  '011010001110101',
+  '000000001011011',
+  '111111100101100',
+  '100000101110010',
+  '101110100011101',
+  '111111101101011',
+]
+---
+
+<div class="e-ph-bar"><i></i>SportLocker</div>
+
+{
+  n === 1 && (
+    <>
+      <p class="e-ph-title">Scannez le QR code de la borne</p>
+      <div class="e-scan">
+        <div class="e-qr">
+          {MOTIF.flatMap((ligne, y) =>
+            ligne.split('').map((c, x) => <b class:list={[c === '1' && 'on']} style={`--d:${(x + y) % 7}`} />),
+          )}
+        </div>
+        <span class="e-scan-c e-scan-c1"></span>
+        <span class="e-scan-c e-scan-c2"></span>
+        <span class="e-scan-c e-scan-c3"></span>
+        <span class="e-scan-c e-scan-c4"></span>
+        <span class="e-scan-line"></span>
+      </div>
+      <p class="e-ph-hint">Avec l’appareil photo du téléphone. Rien à installer.</p>
+    </>
+  )
+}
+
+{
+  n === 2 && (
+    <>
+      <p class="e-ph-title">Bonjour ! Vous séjournez ici ?</p>
+      <p class="e-ph-hint">Votre numéro de séjour et votre nom suffisent. Aucun compte, aucune carte bancaire.</p>
+      <div class="e-ph-field"><small>Numéro de séjour</small><span class="e-type e-type-1">214</span></div>
+      <div class="e-ph-field"><small>Nom de famille</small><span class="e-type e-type-2">Martin</span></div>
+      <div class="e-ph-btn e-press">Continuer</div>
+    </>
+  )
+}
+
+{
+  n === 3 && (
+    <>
+      <p class="e-ph-title">Qu’est-ce qui vous ferait plaisir ?</p>
+      <ul class="e-ph-list">
+        <li class="e-pick"><b>Ballon de football</b><span>2 disponibles</span></li>
+        <li><b>Ballon de basket</b><span>1 disponible</span></li>
+        <li><b>Raquettes de ping-pong</b><span>2 disponibles</span></li>
+        <li class="e-ph-off"><b>Raquettes de plage</b><span>Tout est sorti</span></li>
+      </ul>
+      <p class="e-ph-hint">Un article à la fois. Rapportez-le quand vous avez fini, un autre vacancier l’attend peut-être.</p>
+    </>
+  )
+}
+
+{
+  n === 4 && (
+    <>
+      <p class="e-ph-title">C’est ouvert</p>
+      <div class="e-ph-door e-pop"><small>Casier</small><span>4</span></div>
+      <p class="e-ph-hint">Prenez le matériel et refermez la porte. Bon match !</p>
+      <div class="e-ph-btn">J’ai pris, voir mon emprunt</div>
+    </>
+  )
+}
+
+{
+  n === 5 && (
+    <>
+      <p class="e-ph-title">Déposez ici</p>
+      <div class="e-ph-door e-pop"><small>Casier</small><span>6</span></div>
+      <p class="e-ph-hint">Rangez le matériel dans le casier et refermez bien la porte. C’est tout, merci !</p>
+      <div class="e-ph-btn">Terminé</div>
+    </>
+  )
+}
