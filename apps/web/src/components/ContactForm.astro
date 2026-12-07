@@ -120,13 +120,13 @@ const legend = 'block text-xs uppercase tracking-[0.1em] text-white/60 mb-2'
         <label for="organization" class={legend}>
           {nomChamp} <span class="text-brand-400">*</span>
         </label>
-        <input required id="organization" name="organization" type="text" class={field} placeholder={exemple} />
+        <input required id="organization" name="organization" type="text" autocomplete="organization" class={field} placeholder={exemple} />
       </div>
       <div>
         <label for="locality" class={legend}>
           Commune <span class="text-brand-400">*</span>
         </label>
-        <input required id="locality" name="locality" type="text" class={field} placeholder="Saint-Jean-de-Monts (85)" />
+        <input required id="locality" name="locality" type="text" autocomplete="address-level2" class={field} placeholder="Saint-Jean-de-Monts (85)" />
       </div>
     </div>
 
@@ -196,11 +196,11 @@ const legend = 'block text-xs uppercase tracking-[0.1em] text-white/60 mb-2'
         <label for="email" class={legend}>
           Email <span class="text-brand-400">*</span>
         </label>
-        <input required id="email" name="email" type="email" class={field} placeholder="contact@votre-etablissement.fr" />
+        <input required id="email" name="email" type="email" autocomplete="email" spellcheck="false" class={field} placeholder="contact@votre-etablissement.fr" />
       </div>
       <div>
         <label for="phone" class={legend}>Téléphone</label>
-        <input id="phone" name="phone" type="tel" class={field} placeholder="06 12 34 56 78" />
+        <input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" class={field} placeholder="06 12 34 56 78" />
       </div>
     </div>
 
@@ -216,7 +216,7 @@ const legend = 'block text-xs uppercase tracking-[0.1em] text-white/60 mb-2'
     </div>
 
     <div class="flex items-start gap-3">
-      <input required id="consent" type="checkbox" class="mt-1 accent-brand-500" />
+      <input required id="consent" name="consent" type="checkbox" class="mt-1 accent-brand-500" />
       <label for="consent" class="text-xs text-white/55 font-light leading-relaxed">
         J’accepte que SportLocker me recontacte par email ou téléphone à propos de ma demande.
         Aucune donnée n’est transmise à des tiers

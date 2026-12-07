@@ -1642,3 +1642,41 @@ body.sport .e-clair .e-device {
 body.sport nav#nav {
   background: rgba(9, 15, 22, 0.94) !important;
 }
+
+/* ─── Audit d'interface (décembre 2026) ───────────────────────────────────── */
+/* Les ancres ne passent plus sous l'en-tête fixe. */
+.sport [id] {
+  scroll-margin-top: 92px;
+}
+/* Pas de délai de double-tap sur les liens et boutons. */
+.sport a,
+.sport button,
+.sport label,
+.sport select,
+.sport summary {
+  touch-action: manipulation;
+}
+/* Chiffres de même largeur dans les prix et les chiffres clés. */
+.sport .e-offre-prix,
+.sport .e-offre-rec,
+.sport .e-facts b {
+  font-variant-numeric: tabular-nums;
+}
+/* Barres de défilement et champs sombres. */
+html:has(body.sport) {
+  color-scheme: dark;
+}
+/* Focus clavier visible partout, sur fond sombre comme sur fond clair. */
+.sport a:focus-visible,
+.sport button:focus-visible,
+.sport select:focus-visible,
+.sport input:focus-visible,
+.sport textarea:focus-visible,
+.sport summary:focus-visible {
+  outline: 2px solid var(--e-lime);
+  outline-offset: 3px;
+}
+body.sport .e-clair a:focus-visible,
+body.sport .e-clair button:focus-visible {
+  outline-color: #0f5c45;
+}
