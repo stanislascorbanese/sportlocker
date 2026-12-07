@@ -1,5 +1,6 @@
 ---
 import Base from '@/layouts/Base.astro'
+import '@/styles/sections-claires.css'
 import Hero from '@/components/Hero.astro'
 import Faq from '@/components/Faq.astro'
 import MiniSimulator from '@/components/MiniSimulator.tsx'
@@ -150,14 +151,14 @@ const jsonLd = [
   </section>
 
   <!-- COMPARATIF -->
-  <section class="section-alt">
+  <section class="section-alt e-clair">
     <div class="container-x max-w-4xl">
       <span class="eyebrow" data-reveal>Comparatif</span>
       <h2 class="section-title mt-3 mb-8" data-reveal data-reveal-delay="1">
         Les trois formules, ligne à ligne
       </h2>
 
-      <div class="overflow-x-auto" data-reveal data-reveal-delay="2">
+      <div class="tableau-defilant" tabindex="0" role="region" aria-label="Comparatif des trois formules, défile horizontalement" data-reveal data-reveal-delay="2">
         <table class="spec-table min-w-[38rem]">
           <thead>
             <tr>
@@ -171,7 +172,7 @@ const jsonLd = [
             {comparatif.map((row) => (
               <tr>
                 <th scope="row">{row.critere}</th>
-                <td class="text-white/80">{row.pilote}</td>
+                <td class="font-medium">{row.pilote}</td>
                 <td>{row.achat}</td>
                 <td>{row.location}</td>
               </tr>
@@ -188,7 +189,7 @@ const jsonLd = [
   </section>
 
   <!-- FAQ -->
-  <section class="section">
+  <section class="section e-clair e-clair-2">
     <div class="container-x max-w-3xl">
       <div class="text-center mb-12">
         <span class="eyebrow" data-reveal>Questions</span>
