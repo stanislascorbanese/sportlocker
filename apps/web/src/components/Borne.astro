@@ -1,0 +1,51 @@
+---
+// La borne en dessin : huit casiers, un code à scanner, un casier ouvert avec son ballon.
+// Partagée par l'accueil et la page « Comment ça marche ». Styles : `.e-borne` dans sport.css.
+---
+
+<figure class="e-borne" aria-label="La borne : huit casiers, un code à scanner, un casier ouvert avec un ballon.">
+  <svg viewBox="0 0 360 560" role="img" aria-hidden="true">
+    <ellipse cx="180" cy="536" rx="150" ry="14" fill="#000" opacity=".35" />
+    <rect x="30" y="12" width="300" height="512" rx="26" fill="#1b2a3c" stroke="#3a516d" stroke-width="2" />
+    <rect x="48" y="30" width="264" height="108" rx="14" fill="#0f1a27" />
+    <text x="64" y="76" class="b-nom">SPORTLOCKER</text>
+    <text x="64" y="106" class="b-leg">Scannez pour emprunter</text>
+    <rect x="226" y="44" width="72" height="72" rx="6" fill="#fff" />
+    <g fill="#0f1a27">
+      <rect x="232" y="50" width="20" height="20" /><rect x="272" y="50" width="20" height="20" /><rect x="232" y="90" width="20" height="20" />
+      <rect x="258" y="76" width="10" height="10" /><rect x="274" y="92" width="14" height="14" /><rect x="260" y="56" width="8" height="8" /><rect x="258" y="96" width="8" height="8" />
+    </g>
+    {
+      Array.from({ length: 8 }, (_, i) => {
+        const col = i % 2
+        const ligne = Math.floor(i / 2)
+        const x = 48 + col * 134
+        const y = 152 + ligne * 92
+        return (
+          <g>
+            <rect x={x} y={y} width="130" height="84" rx="10" fill={i === 4 ? '#070d14' : '#2b3f58'} stroke="#42607f" stroke-width="1.5" />
+            <text x={x + 12} y={y + 22} class="b-num">{i + 1}</text>
+            {i !== 4 && <rect x={x + 96} y={y + 36} width="22" height="6" rx="3" fill="#d6f23a" />}
+          </g>
+        )
+      })
+    }
+    <!-- les objets : un ballon dans le casier ouvert, des pictogrammes sur les autres portes -->
+    <!-- 3 : raquette -->
+    <ellipse cx="102" cy="278" rx="17" ry="21" fill="#f4f7f9" opacity=".92" /><rect x="99" y="297" width="7" height="18" rx="2" fill="#c8a36a" />
+    <!-- 1 : raquette de tennis · 2 : balle de tennis -->
+    <circle cx="82" cy="190" r="13" fill="none" stroke="#f4f7f9" stroke-width="3" />
+    <path d="M70 190 h24 M82 177 v26" stroke="#f4f7f9" stroke-width="2" fill="none" opacity=".7" />
+    <circle cx="216" cy="190" r="13" fill="#d6f23a" />
+    <path d="M205 186 q11 5 22 0" stroke="#0f1a27" stroke-width="2" fill="none" />
+    <!-- 5 : casier ouvert, le ballon -->
+    <circle cx="113" cy="382" r="27" fill="#f4f7f9" />
+    <path d="M113 362 l12 9 -5 14 h-14 l-5 -14z" fill="#1b2a3c" />
+    <!-- 6 : raquette · 7 : ballon de basket · 8 : boule -->
+    <ellipse cx="216" cy="372" rx="14" ry="17" fill="#f4f7f9" opacity=".92" /><rect x="213" y="387" width="7" height="16" rx="2" fill="#c8a36a" />
+    <circle cx="82" cy="462" r="15" fill="#e87b2a" />
+    <path d="M67 462 h30 M82 447 v30" stroke="#6b2d08" stroke-width="2" fill="none" />
+    <circle cx="216" cy="462" r="12" fill="#c9ced4" />
+  </svg>
+  <figcaption>Un casier est ouvert : le ballon attend son emprunteur.</figcaption>
+</figure>
