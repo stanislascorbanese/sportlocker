@@ -1,0 +1,70 @@
+/*
+ * Sections claires des pages intérieures (la-borne, tarifs, installation-sav, pour-qui).
+ *
+ * Ces pages utilisent encore les anciennes classes (section, card-dark, spec-table,
+ * check-list, caveat, text-white/xx…), écrites pour un fond sombre. Une section qui
+ * porte `e-clair` (fond clair, jetons définis dans sport.css) les retrouve ici en
+ * encre sombre. Contrastes mesurés sur #f3f6f5 : encre #0f1a27 17:1, #33465a 9:1,
+ * #46586b 6,9:1, vert #0f5c45 7,5:1.
+ */
+body.sport .e-clair {
+  --text-0: #0f1a27;
+  --text-1: #33465a;
+  --text-2: #46586b;
+  --border: rgba(15, 26, 39, 0.14);
+}
+/* Des titres moins criants : on lit la phrase, pas la bannière. */
+body.sport main h2.section-title {
+  font-size: clamp(2rem, 4.2vw, 3.2rem);
+  line-height: 1;
+}
+body.sport .e-clair [class*='text-white'] {
+  color: var(--e-ink-2);
+}
+body.sport .e-clair .text-white,
+body.sport .e-clair h3,
+body.sport .e-clair summary {
+  color: var(--e-ink);
+}
+body.sport .e-clair .text-brand-400,
+body.sport .e-clair .eyebrow {
+  color: #0f5c45;
+}
+body.sport .e-clair [class*='border-white'] {
+  border-color: var(--border);
+}
+body.sport .e-clair .card-dark {
+  background: #ffffff;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 1px solid rgba(15, 26, 39, 0.12);
+  box-shadow: 0 24px 50px -34px rgba(15, 26, 39, 0.4);
+}
+body.sport .e-clair .card-dark:is(a):hover {
+  background: #f8fafa;
+}
+body.sport .e-clair .caveat {
+  background-color: rgba(245, 190, 90, 0.2);
+  border-color: rgba(160, 105, 10, 0.4);
+  color: var(--text-1);
+}
+body.sport .e-clair .caveat strong {
+  color: var(--e-ink);
+}
+body.sport .e-clair .lien-texte:hover,
+body.sport .e-clair .lien-texte:focus-visible {
+  color: #0f5c45;
+}
+body.sport .e-clair .check-list li::before {
+  border-color: #0f5c45;
+}
+/* Le comparatif défile dans son cadre sur téléphone, sans élargir la page. */
+body.sport .tableau-defilant {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
+}
+body.sport .tableau-defilant:focus-visible {
+  outline: 2px solid #0f5c45;
+  outline-offset: 3px;
+}
