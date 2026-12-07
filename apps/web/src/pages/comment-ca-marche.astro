@@ -3,7 +3,7 @@ import Base from '@/layouts/Base.astro'
 import Hero from '@/components/Hero.astro'
 import FinalCta from '@/components/FinalCta.astro'
 import DemoAppli from '@/components/DemoAppli.astro'
-import LockerDistributor3D from '@/components/LockerDistributor3D.astro'
+import Borne from '@/components/Borne.astro'
 import { SITE, SPECS } from '@/data/site'
 
 const vacancier = [
@@ -102,7 +102,7 @@ const jsonLd = [
   />
 
   <!-- PARCOURS VACANCIER : la démo de l'appli, écran par écran -->
-  <section class="e-block e-demo" id="parcours-vacancier">
+  <section class="e-block e-demo e-clair" id="parcours-vacancier">
     <div class="e-wrap">
       <h2 class="e-h2">Trente secondes, de la borne au terrain.</h2>
       <p class="e-lead">
@@ -117,21 +117,17 @@ const jsonLd = [
   </section>
 
   <!-- PARCOURS ACCUEIL -->
-  <section class="section">
-    <div class="container-x max-w-4xl">
-      <div class="text-center mb-14">
-        <span class="eyebrow" data-reveal>Côté accueil</span>
-        <h2 class="section-title mt-3" data-reveal data-reveal-delay="1">
-          Dix minutes de formation,<br/>et c’est réglé.
-        </h2>
-      </div>
-      <ol class="space-y-4">
-        {accueil.map((s, i) => (
-          <li class="card-dark p-6 flex gap-5" data-reveal data-reveal-delay={String(i + 1)}>
-            <div class="font-extrabold text-2xl text-brand-400 leading-none w-10 shrink-0">{s.n}</div>
+  <section class="e-block e-clair e-clair-2" id="cote-accueil">
+    <div class="e-wrap">
+      <h2 class="e-h2">Dix minutes de formation, et c’est réglé.</h2>
+      <p class="e-lead">Côté accueil, trois choses à connaître. Le reste, la borne le fait toute seule.</p>
+      <ol class="cm-etapes">
+        {accueil.map((s) => (
+          <li>
+            <span class="cm-num" aria-hidden="true">{s.n}</span>
             <div>
-              <div class="font-bold text-white mb-1.5">{s.title}</div>
-              <div class="text-sm text-white/60 font-light leading-relaxed">{s.desc}</div>
+              <h3>{s.title}</h3>
+              <p>{s.desc}</p>
             </div>
           </li>
         ))}
@@ -140,40 +136,38 @@ const jsonLd = [
   </section>
 
   <!-- FICHE TECHNIQUE -->
-  <section class="section">
-    <div class="container-x max-w-4xl">
-      <div class="text-center mb-12">
-        <span class="eyebrow" data-reveal>Ce qu’il faut prévoir</span>
-        <h2 class="section-title mt-3" data-reveal data-reveal-delay="1">Fiche technique</h2>
-      </div>
-      <div class="grid sm:grid-cols-2 gap-4">
-        {technique.map((t, i) => (
-          <div class="card-dark p-6" data-reveal data-reveal-delay={String((i % 4) + 1)}>
-            <div class="text-xs uppercase tracking-[0.12em] text-brand-400 mb-2">{t.label}</div>
-            <div class="text-sm text-white/70 font-light leading-relaxed">{t.value}</div>
+  <section class="e-block e-clair" id="fiche-technique">
+    <div class="e-wrap">
+      <h2 class="e-h2">Ce qu’il faut prévoir.</h2>
+      <p class="e-lead">
+        Les cotes provisoires et les prérequis d’installation sont sur la
+        <a href="/la-borne" class="e-inline-link">fiche de la borne</a>.
+      </p>
+      <dl class="cm-fiche">
+        {technique.map((t) => (
+          <div>
+            <dt>{t.label}</dt>
+            <dd>{t.value}</dd>
           </div>
         ))}
-      </div>
+      </dl>
     </div>
   </section>
 
-  <!-- BORNE 3D -->
-  <section id="distributeur-3d" class="section-alt">
-    <div class="container-x">
-      <div class="text-center mb-10 max-w-3xl mx-auto">
-        <span class="eyebrow" data-reveal>La borne</span>
-        <h2 class="section-title mt-3" data-reveal data-reveal-delay="1">
-          Faites-la tourner.
-        </h2>
-        <p class="section-sub mt-4 mx-auto text-center" data-reveal data-reveal-delay="2">
-          Ouvrez les portes, survolez les étiquettes. Le rendu correspond à la borne en cours
-          d’assemblage ; les dimensions définitives seront figées après le prototype. Les cotes
-          provisoires et les prérequis d’installation sont sur la <a href="/la-borne" class="lien-texte">fiche de la borne</a>.
+  <!-- LA BORNE, EN DESSIN -->
+  <section class="e-block" id="la-borne-en-dessin">
+    <div class="e-wrap cm-borne-grid">
+      <div>
+        <h2 class="e-h2">Huit casiers, un code à scanner.</h2>
+        <p class="e-lead">
+          Le dessin correspond à la borne en cours d’assemblage ; les dimensions définitives
+          seront figées après le prototype.
+        </p>
+        <p class="e-note" style="margin-top:20px">
+          <a href="/la-borne" class="e-inline-link">Voir la fiche de la borne</a>
         </p>
       </div>
-      <div class="max-w-5xl mx-auto" data-reveal data-reveal-delay="3">
-        <LockerDistributor3D />
-      </div>
+      <Borne />
     </div>
   </section>
 
@@ -185,3 +179,78 @@ const jsonLd = [
     fine="Devis sous 48 h ouvrées · Visite offerte en Vendée, Loire-Atlantique et Charente-Maritime"
   />
 </Base>
+
+<style>
+  .cm-etapes {
+    list-style: none;
+    margin: 32px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 14px;
+    max-width: 52rem;
+  }
+  .cm-etapes li {
+    display: flex;
+    gap: 20px;
+    padding: 22px 24px;
+    background: #fff;
+    border: 1px solid rgba(15, 26, 39, 0.12);
+    border-radius: 18px;
+    box-shadow: 0 24px 50px -36px rgba(15, 26, 39, 0.35);
+  }
+  .cm-num {
+    flex: none;
+    width: 2.5rem;
+    font-family: var(--e-title);
+    font-weight: 800;
+    font-size: 1.9rem;
+    line-height: 1;
+    color: #0f5c45;
+    font-variant-numeric: tabular-nums;
+  }
+  .cm-etapes h3 {
+    font-family: var(--e-ui);
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--e-ink);
+  }
+  .cm-etapes p {
+    margin-top: 6px;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: var(--e-ink-2);
+  }
+  .cm-fiche {
+    margin: 32px 0 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 14px;
+  }
+  .cm-fiche div {
+    padding: 20px 22px;
+    background: #fff;
+    border: 1px solid rgba(15, 26, 39, 0.12);
+    border-radius: 16px;
+  }
+  .cm-fiche dt {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #0f5c45;
+  }
+  .cm-fiche dd {
+    margin: 6px 0 0;
+    font-size: 0.95rem;
+    line-height: 1.55;
+    color: var(--e-ink-2);
+  }
+  .cm-borne-grid {
+    display: grid;
+    gap: 40px;
+    align-items: center;
+  }
+  @media (min-width: 860px) {
+    .cm-borne-grid {
+      grid-template-columns: 1.1fr 0.9fr;
+    }
+  }
+</style>
