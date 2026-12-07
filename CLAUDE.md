@@ -101,6 +101,13 @@ Secrets critiques : DATABASE_URL · JWT_SESSION_SECRET · JWT_DEVICE_SECRET · F
 - Commits en français, conventional commits : feat/fix/chore/docs/refactor
 - Tests : vitest (backend + citizen + dashboard) · pytest (firmware)
 
+## Design du site et des apps
+
+- **Direction artistique : un seul skill, `frontend-design`.** Ne pas en combiner un second (leurs règles se contredisent). Les couleurs viennent du preset Tailwind, jamais redéfinies à côté.
+- **Donner les vrais faits au skill** (prix, chiffres, noms) : les skills de design inventent des fonctions de produit si on ne les cadre pas.
+- **Regarder le rendu avant de dire que c'est fini** : captures à 375, 768 et 1440 px, console sans erreur.
+- **Audits disponibles** (`.claude/skills/`) : `web-design-guidelines` (accessibilité, UX), `review-animations` et `animate` (mouvement). Voir `.claude/skills/LISEZ-MOI.md`.
+
 ## Commandes utiles
 ```bash
 pnpm dev                              # Démarre tous les services en parallèle
