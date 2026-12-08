@@ -13,7 +13,7 @@ const fr = {
     titre: 'Ce que voit votre client',
     points: [
       { gras: 'Aucun compte, aucune carte bancaire.', suite: ' Le numéro de séjour et le nom suffisent.' },
-      { gras: 'Trouver une borne :', suite: ' la recherche par nom, lieu ou code de la borne, ou le QR code collé dessus.' },
+      { gras: 'La carte des bornes :', suite: ' on arrive dessus, on touche une borne pour voir ses casiers et ce qu’il reste. La recherche par nom, lieu ou code, et le QR code collé sur la borne, restent possibles.' },
       { gras: 'Quatre langues :', suite: ' français, anglais, néerlandais, allemand.' },
       { gras: 'Le plan du camping :', suite: ' où sont les bornes, combien de casiers sont libres.' },
       { gras: 'Son emprunt :', suite: ' depuis quand, quel casier, où le rendre. Un rappel s’affiche dans la page si l’article reste dehors trop longtemps.' },
@@ -28,9 +28,10 @@ const fr = {
     ],
   },
   galerie: {
-    mention: 'Captures de la version de démonstration de l’appli, données fictives.',
+    mention: 'Captures de la version de démonstration de l’appli, données fictives. Le fond de carte est schématique.',
     ecrans: {
-      accueil: { legende: 'Il trouve une borne', alt: 'Capture de l’appli, thème sombre : l’écran Trouver une borne, avec le champ de recherche par nom, lieu ou code, la liste de toutes les bornes avec le nombre d’articles disponibles et la carte d’installation sur l’écran d’accueil.' },
+      accueil: { legende: 'Vous arrivez sur la carte : touchez une borne pour voir ses casiers', alt: 'Capture de l’appli, thème sombre : l’accueil est la carte des bornes d’un camping fictif, avec le champ de recherche, les boutons Près de moi et Voir la liste, trois bornes marquées du nombre d’articles disponibles et le volet du bas qui invite à toucher une borne. Le fond de carte est schématique.' },
+      carte: { legende: 'Ses casiers et ce qu’il reste', alt: 'Capture de l’appli, thème sombre : une borne touchée sur la carte ouvre le volet du bas, avec son nom, son état En service, le bouton Emprunter ici et les huit casiers numérotés. Le fond de carte est schématique.' },
       ouverture: { legende: 'La page s’ouvre depuis le code', alt: 'Capture de l’appli, thème sombre : la page d’identification qui s’ouvre après le scan du code, avec les champs numéro de séjour et nom de famille.' },
       identification: { legende: 'Séjour et nom, rien d’autre', alt: 'Capture de l’appli, thème sombre : le numéro de séjour 214 et le nom Martin saisis, avec le bouton Continuer.' },
       choix: { legende: 'Il voit ce qu’il reste', alt: 'Capture de l’appli, thème sombre : la liste des articles disponibles, ballons et raquettes, avec le nombre d’exemplaires et un article déjà sorti grisé.' },
@@ -51,7 +52,7 @@ const en: Appli = {
     titre: 'What your guest sees',
     points: [
       { gras: 'No account, no bank card.', suite: ' The stay number and name are enough.' },
-      { gras: 'Find a kiosk:', suite: ' search by name, place or kiosk code, or scan the QR code stuck on it.' },
+      { gras: 'The kiosk map:', suite: ' guests land on it, tap a kiosk to see its lockers and what is left. Search by name, place or code, and the QR code stuck on the kiosk, still work.' },
       { gras: 'Four languages:', suite: ' French, English, Dutch, German.' },
       { gras: 'The campsite map:', suite: ' where the kiosks are, how many lockers are free.' },
       { gras: 'Their loan:', suite: ' since when, which locker, where to return it. A reminder shows in the page if the item stays out too long.' },
@@ -66,9 +67,10 @@ const en: Appli = {
     ],
   },
   galerie: {
-    mention: 'Screenshots of the app’s demonstration version, made-up data.',
+    mention: 'Screenshots of the app’s demonstration version, made-up data. The map background is schematic.',
     ecrans: {
-      accueil: { legende: 'They find a kiosk', alt: 'App screenshot, dark theme: the Find a station screen, with the search field by name, place or code, the list of all stations with how many items are available and the add-to-home-screen card.' },
+      accueil: { legende: 'You land on the map: tap a kiosk to see its lockers', alt: 'App screenshot, dark theme: the home screen is the map of a fictional campsite’s kiosks, with the search field, the Near me and See the list buttons, three kiosks marked with how many items are available and the bottom panel inviting you to tap a kiosk. The map background is schematic.' },
+      carte: { legende: 'Its lockers and what is left', alt: 'App screenshot, dark theme: a kiosk tapped on the map opens the bottom panel, with its name, its In service state, the Borrow here button and the eight numbered lockers. The map background is schematic.' },
       ouverture: { legende: 'The page opens from the code', alt: 'App screenshot, dark theme: the identification page that opens after scanning the code, with the booking number and surname fields.' },
       identification: { legende: 'Stay number and name, nothing else', alt: 'App screenshot, dark theme: booking number 214 and surname Martin filled in, with the Continue button.' },
       choix: { legende: 'They see what is left', alt: 'App screenshot, dark theme: the list of available items, balls and rackets, with how many are left and one item already out, greyed.' },
