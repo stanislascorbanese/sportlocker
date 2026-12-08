@@ -44,6 +44,7 @@ import { kioskRoutes } from './routes/kiosk.js'
 import { simKioskRoutes, simRoutes } from './routes/sim.js'
 import { startSimFleet } from './sim/boot.js'
 import { shouldEnableSim } from './sim/fleet.js'
+import { isSimDemoServer } from './sim/guard.js'
 import { adminStayRoutes } from './routes/admin-stays.js'
 import { adminLoanRoutes } from './routes/admin-loans.js'
 
@@ -102,7 +103,9 @@ export async function buildApp() {
 
   await app.register(swaggerPlugin)
   await app.register(authPlugin)
-  await app.register(mqttSubscriberPlugin)
+  // Serveur de démonstration validé par le garde-fou : ni broker MQTT, ni routes réelles.
+  const demoServer = isSimDemoServer(process.env)
+  if (!demoServer) await app.register(mqttSubscriberPlugin)
   // WebSocket temps réel dashboard — doit être enregistré avant les routes qui
   // utilisent `{ websocket: true }` (cf. adminLiveRoutes). maxPayload borne les
   // frames entrants : ce flux est unidirectionnel (serveur → client), aucun
@@ -141,13 +144,21 @@ export async function buildApp() {
   })
 
   await app.register(healthRoutes,       { prefix: '/health' })
+  if (demoServer) {
+    // Démo : seules la santé et le simulateur répondent. Aucune route réelle
+    // (auth, admin, paiement, webhooks) n'est montée, il n'y a rien derrière.
+    const fleet = startSimFleet(app, env)
+    await app.register(simKioskRoutes, { prefix: '/v1/kiosk', fleet })
+    await app.register(simRoutes,      { prefix: '/v1/sim', fleet })
+    return app
+  }
   await app.register(authRoutes,         { prefix: '/v1/auth' })
   await app.register(itemTypeRoutes,     { prefix: '/v1/item-types' })
   await app.register(distributorRoutes,  { prefix: '/v1/distributors' })
   // Parcours vacancier — sans compte, sans paiement. Cf. docs/API-VACANCIER.md.
   // Avec SIM_FLEET=1 (hors production), le même parcours tourne sur un parc
   // simulé en mémoire : cf. docs/SIMULATEUR.md.
-  if (shouldEnableSim(env.SIM_FLEET, env.NODE_ENV)) {
+  if (shouldEnableSim(env.SIM_FLEET, env.NODE_ENV, demoServer)) {
     const fleet = startSimFleet(app, env)
     await app.register(simKioskRoutes,   { prefix: '/v1/kiosk', fleet })
     await app.register(simRoutes,        { prefix: '/v1/sim', fleet })

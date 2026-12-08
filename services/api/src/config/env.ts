@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { parseCorsAllowedOrigins, validateProductionAllowedOrigins } from '../lib/cors.js'
+import { evaluateSimDemoGuard } from '../sim/guard.js'
 
 const EnvSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
@@ -119,6 +120,13 @@ const EnvSchema = z.object({
     .union([z.literal('true'), z.literal('false'), z.literal('1'), z.literal('0')])
     .optional()
     .transform((v) => (v === undefined ? undefined : v === 'true' || v === '1')),
+  // Serveur de démonstration : service Railway séparé qui monte le simulateur même
+  // avec NODE_ENV=production, sans base ni secret réel. Refusé au boot si le
+  // garde-fou (sim/guard.ts, docs/SIMULATEUR.md) trouve le moindre lien avec du réel.
+  SIM_DEMO_SERVER: z
+    .union([z.literal('true'), z.literal('false'), z.literal('1'), z.literal('0'), z.literal('')])
+    .optional()
+    .transform((v) => (v === undefined || v === '' ? undefined : v === 'true' || v === '1')),
   // Secondes simulées par seconde réelle : 1 = temps réel, 60 = une heure en une minute.
   SIM_SPEED: z.coerce.number().min(1).max(3600).default(1),
   SIM_SEED: z.coerce.number().int().default(20261208),
@@ -136,13 +144,25 @@ if (!parsed.success) {
 
 const env: Env = parsed.data
 
+// Garde-fou du serveur de démonstration : si le service se déclare démo, tout
+// l'environnement doit le confirmer, sinon on refuse de démarrer plutôt que de
+// laisser une vraie base derrière des routes factices (ou l'inverse).
+const demoVerdict = evaluateSimDemoGuard(process.env)
+if (demoVerdict.requested && !demoVerdict.allowed) {
+  console.error(
+    `[boot] SIM_DEMO_SERVER=1 refusé : ${demoVerdict.reasons.join(' ; ')}. ` +
+    `Un serveur de démonstration n'a ni base, ni secret, ni origine de production (docs/SIMULATEUR.md).`,
+  )
+  process.exit(1)
+}
+
 // Garde-fou : si on est en prod et que DASHBOARD_INVITE_BASE_URL pointe sur
 // localhost, refuser le boot. Sinon les invitations envoyées aux mairies
 // auront un lien `http://localhost:3001/accept-invite?...` injouable depuis
 // leur navigateur — ce qui est exactement ce qui s'est passé avant ce fix.
 //
 // En dev/test on accepte localhost (c'est le cas nominal).
-if (env.NODE_ENV === 'production') {
+if (env.NODE_ENV === 'production' && !demoVerdict.allowed) {
   const isLoopback = (url: string) =>
     url.includes('localhost') || url.includes('127.0.0.1') || url.includes('0.0.0.0')
 
