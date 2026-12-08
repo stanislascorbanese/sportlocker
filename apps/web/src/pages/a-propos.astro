@@ -2,6 +2,7 @@
 import Base from '@/layouts/Base.astro'
 import Hero from '@/components/Hero.astro'
 import FinalCta from '@/components/FinalCta.astro'
+import '@/styles/sections-claires.css'
 import { SITE } from '@/data/site'
 
 /**
@@ -57,7 +58,7 @@ const jsonLd = [
   />
 
   <!-- QUI -->
-  <section class="section-alt">
+  <section class="section-alt e-clair">
     <div class="container-x max-w-3xl">
       <span class="eyebrow" data-reveal>Qui</span>
       <h2 class="section-title mt-3 mb-6" data-reveal data-reveal-delay="1">
@@ -111,7 +112,7 @@ const jsonLd = [
   </section>
 
   <!-- REPÈRES -->
-  <section class="section-alt">
+  <section class="section-alt e-clair e-clair-2">
     <div class="container-x">
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-5 max-w-4xl mx-auto">
         {reperes.map((r, i) => (
@@ -125,7 +126,7 @@ const jsonLd = [
   </section>
 
   <!-- OÙ ON EN EST -->
-  <section class="section">
+  <section class="section e-clair">
     <div class="container-x max-w-3xl">
       <span class="eyebrow" data-reveal>Où on en est</span>
       <h2 class="section-title mt-3 mb-6" data-reveal data-reveal-delay="1">
