@@ -23,6 +23,7 @@ import { itemsStrings } from './items'
 import { kioskStrings } from './kiosk'
 import { maintenanceStrings } from './maintenance'
 import { meStrings } from './me'
+import { parcStrings } from './parc'
 import { reassortStrings } from './reassort'
 import { reportsStrings } from './reports'
 import { reservationsStrings } from './reservations'
@@ -50,6 +51,7 @@ const DICOS = {
   stats:        statsStrings,
   today:        todayStrings,
   superAdmin:   superAdminStrings,
+  parc:         parcStrings,
   stays:        stayStrings,
   unreturned:   unreturnedStrings,
   users:        usersStrings,

@@ -19,6 +19,7 @@ export type LeafletMarker = {
 export type LeafletLayer = {
   addTo(map: LeafletMap): LeafletLayer
   bindPopup(html: string): LeafletLayer
+  setStyle(opts: Record<string, unknown>): LeafletLayer
 }
 
 export type LeafletControl = {

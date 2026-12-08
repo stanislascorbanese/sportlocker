@@ -193,6 +193,43 @@ export interface Copy {
     /** La carte s'affiche mais la liste des bornes n'a pas repondu. */
     bornesIndispo: string
   }
+  /** Plan du camping : les bornes d'un site, leur état, et le suivi en direct (simulé). */
+  plan: {
+    title: string
+    hint: string
+    /** Le mot qui dit que ce qu'on voit n'est pas réel. */
+    demo: string
+    demoLocal: string
+    demoApi: string
+    chargement: string
+    mapAria: string
+    /** « 3 libres » : casiers prêts à recevoir un article. */
+    free: (n: number) => string
+    /** « 4 à prendre » : articles disponibles. */
+    take: (n: number) => string
+    status: Record<'online' | 'offline' | 'door_open' | 'low_stock', string>
+    casiers: Record<'dispo' | 'sorti' | 'vide' | 'ouvert' | 'maintenance', string>
+    scenarioLabel: string
+    scenarios: Record<'journee-calme' | 'pic-apres-midi' | 'panne-reseau' | 'non-rendu', string>
+    journalTitle: string
+    journalVide: string
+    evenements: Record<'loan_started' | 'loan_returned' | 'overdue' | 'offline' | 'online' | 'door_open', (serial: string) => string>
+    autresSites: string
+  }
+
+  /** « Mon emprunt » : où prendre, où rendre, depuis quand. */
+  suivi: {
+    title: string
+    sorti: string
+    priseTitle: string
+    priseTexte: (serial: string, casier: number) => string
+    renduTitle: string
+    renduTexte: (serial: string) => string
+    casierLibre: (casier: number) => string
+    voirPlan: string
+    demo: string
+  }
+
   notFound: { title: string; hint: string; cta: string }
   crash: { title: string; hint: string; cta: string }
 
