@@ -2,7 +2,7 @@
 import Base from '@/layouts/Base.astro'
 import ContactForm from '@/components/ContactForm.astro'
 import Borne from '@/components/Borne.astro'
-import DemoAppli from '@/components/DemoAppli.astro'
+import DemoJouable from '@/components/DemoJouable.astro'
 import { OFFRES, buildSegmentSchemas } from '@/data/site'
 
 // Accueil en quatre blocs (décembre 2026) : ce que c'est, comment ça marche, ce que ça
@@ -43,19 +43,19 @@ import { OFFRES, buildSegmentSchemas } from '@/data/site'
   <!-- 2. COMMENT ÇA MARCHE -->
   <section class="e-block e-clair" id="comment">
     <div class="e-wrap">
-      <h2 class="e-h2">Cinq écrans, aucun compte à créer.</h2>
+      <h2 class="e-h2">Essayez : de la borne au terrain, sans compte.</h2>
       <p class="e-lead">
-        Voilà ce que vit votre client, du code collé sur la borne jusqu’au retour du matériel. Un
-        seul écran à la fois, une seule action possible : il n’y a rien à lui expliquer.
+        Scannez, identifiez-vous, prenez un ballon, rendez-le : voilà ce que vit votre client, un
+        seul écran à la fois, une seule action possible. Il n’y a rien à lui expliquer.
       </p>
 
-      <DemoAppli />
+      <DemoJouable />
 
       <p class="e-note" style="margin-top:20px">
         Côté accueil, deux écrans : le matin, les casiers à regarnir ; ensuite, ce qui n’est pas
         rentré, avec le nom du client et son emplacement.
         <a class="e-inline-link" href="/comment-ca-marche">Le détail, pas à pas</a>.
-        Écrans de la version de démonstration, noms fictifs.
+        Écrans de la version de démonstration, noms et parc fictifs.
       </p>
     </div>
   </section>
