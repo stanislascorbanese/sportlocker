@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { CarteBornes } from '@/components/CarteBornes'
+import { InvitationInstaller } from '@/components/InvitationInstaller'
 import { Note, TopBar } from '@/components/Chrome'
 import { RechercheBornes } from '@/components/RechercheBornes'
 import { useLang } from '@/lib/i18n'
@@ -54,6 +55,8 @@ export default function Home() {
           etatPosition={etatPosition}
           onPremierGeste={demander}
         />
+
+        <InvitationInstaller />
 
         <Link href="/plan" className="btn-secondary">
           {t.plan.title}
