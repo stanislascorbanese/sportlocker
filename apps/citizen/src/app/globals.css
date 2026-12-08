@@ -169,6 +169,13 @@
   color: rgb(var(--sl-surface));
   box-shadow: 0 2px 8px rgb(0 0 0 / 0.35), inset 0 0 0 2px rgb(var(--sl-surface) / 0.55);
 }
+.marqueur-borne[data-etat='vide'] {
+  /* Creux, bord plein : se lit « vide » sans la couleur. */
+  background: rgb(var(--sl-surface));
+  color: rgb(var(--sl-ink));
+  border: 3px solid rgb(var(--sl-ink));
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.35);
+}
 .marqueur-borne[data-etat='horsligne'] {
   background: rgb(var(--sl-surface-2));
   color: rgb(var(--sl-ink-muted));

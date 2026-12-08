@@ -57,7 +57,9 @@ describe('état des marqueurs', () => {
   it('distingue en service, bas de stock et hors ligne', () => {
     expect(etatDe('online', 6)).toBe('service')
     expect(etatDe('online', 2)).toBe('bas')
-    expect(etatDe('online', 0)).toBe('bas')
+    expect(etatDe('online', 0)).toBe('vide')
+    expect(etatDe('online', null)).toBe('service')
+    expect(etatDe('low_stock', null)).toBe('bas')
     expect(etatDe('low_stock', 9)).toBe('bas')
     expect(etatDe('offline', 8)).toBe('horsligne')
   })
@@ -71,9 +73,45 @@ describe('état des marqueurs', () => {
       }],
     }
     const [v] = composerVues([NORD], parc, null)
-    expect(v!.compte).toBe(1)
+    expect(v!.articles).toBe(1)
     expect(v!.etat).toBe('horsligne')
     expect(v!.parc?.serial).toBe('SL-N')
+  })
+})
+
+describe('articles à prendre ≠ casiers libres', () => {
+  it('sans stock connu, les casiers libres ne deviennent pas des articles', () => {
+    const [v] = composerVues([b('SL-L', 46.8, -2.0, 10)], null, null)
+    expect(v!.articles).toBeNull()
+    expect(v!.casiersLibres).toBe(10)
+    expect(v!.etat).toBe('service')
+  })
+
+  it('le stock lu sur la borne donne un marqueur vide quand il n’y a rien à prendre', () => {
+    const [v] = composerVues([b('SL-L', 46.8, -2.0, 10)], null, null, new Map([['SL-L', 0]]))
+    expect(v!.articles).toBe(0)
+    expect(v!.etat).toBe('vide')
+    expect(v!.casiersLibres).toBe(10)
+  })
+
+  it('le suivi en direct compte les casiers vides à part des articles', () => {
+    const parc: Parc = {
+      updatedAt: '2026-12-08T10:00:00Z',
+      sites: [{
+        id: 's', name: 'C', lat: 46.8, lng: -2.0,
+        kiosks: [{
+          serial: 'SL-N', status: 'online', available: 1, lastSeen: '2026-12-08T10:00:00Z',
+          lockers: [
+            { n: 1, state: 'idle', kind: 'ball' },
+            { n: 2, state: 'idle', kind: null },
+            { n: 3, state: 'active', kind: null },
+          ],
+        }],
+      }],
+    }
+    const [v] = composerVues([NORD], parc, null, new Map([['SL-N', 9]]))
+    expect(v!.articles).toBe(1)
+    expect(v!.casiersLibres).toBe(1)
   })
 })
 

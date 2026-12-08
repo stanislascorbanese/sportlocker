@@ -3,7 +3,7 @@
 import type { Route } from 'next'
 import Link from 'next/link'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Circle, CircleDashed, MapPin, Square } from 'lucide-react'
+import { Circle, CircleDashed, CircleDot, MapPin, Square } from 'lucide-react'
 import { GrilleCasiers } from '@/components/PlanCamping'
 import { ItemGlyph } from '@/components/ItemGlyph'
 import {
@@ -29,6 +29,7 @@ const HAUTEUR_CSS: Record<Hauteur, string> = {
 const ICONE_ETAT: Record<EtatMarqueur, typeof Circle> = {
   service: Circle,
   bas: Square,
+  vide: CircleDot,
   horsligne: CircleDashed,
 }
 
@@ -218,8 +219,8 @@ export function VoletBorne({
                 <span className="inline-flex items-center gap-1.5 font-semibold text-ink">
                   <Icone size={14} aria-hidden className="shrink-0" fill={borne.etat === 'horsligne' ? 'none' : 'currentColor'} />
                   {t.accueil.etats[borne.etat]}
-                  {borne.etat !== 'horsligne'
-                    ? ` · ${borne.compte === 0 ? t.carte.vide : `${borne.compte} ${t.carte.disponibles}`}`
+                  {borne.etat !== 'horsligne' && borne.articles !== null
+                    ? ` · ${t.carte.aPrendre(borne.articles)}`
                     : null}
                 </span>
               </p>
