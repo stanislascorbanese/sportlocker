@@ -1,7 +1,7 @@
 ---
 /**
  * La section « L'application » de l'accueil : ce que voit le client, ce que voit
- * l'accueil du camping. Quatre vraies captures de l'appli (version de démo, données
+ * l'accueil du camping. Cinq vraies captures de l'appli (version de démo, données
  * fictives) dans un cadre de téléphone (PhoneCapture.astro). Textes : src/i18n/appli.ts.
  */
 import '@/styles/application.css'
@@ -11,7 +11,7 @@ import PhoneCapture from '@/components/PhoneCapture.astro'
 
 const t = appli[langDe(Astro.url.pathname)]
 const g = t.galerie
-const ECRANS = ['accueil', 'choix', 'emprunt', 'plan'] as const
+const ECRANS = ['accueil', 'carte', 'choix', 'emprunt', 'plan'] as const
 ---
 
 <div class="ap">

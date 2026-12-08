@@ -1,6 +1,6 @@
 /*
  * La section « L'application » de l'accueil (src/components/Application.astro).
- * Texte à gauche, quatre captures réelles à droite. Sur mobile, les
+ * Texte à gauche, cinq captures réelles à droite. Sur mobile, les
  * écrans défilent à l'horizontale dans leur propre rail : la page ne déborde pas.
  * Tout est scopé sous `.sport`.
  */
@@ -45,7 +45,7 @@
   font-weight: 600;
 }
 
-/* Les écrans : un rail horizontal sur mobile, quatre colonnes au-delà. */
+/* Les écrans : un rail horizontal sur mobile, deux colonnes, puis trois. */
 .sport .ap-ecrans {
   display: flex;
   gap: 16px;
@@ -88,10 +88,26 @@
   .sport .ap-fig {
     flex: none;
   }
+  /* Cinq écrans sur deux colonnes : le dernier se centre au lieu de rester seul à gauche. */
+  .sport .ap-fig:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: calc(50% - 6px);
+  }
 }
 
 @media (min-width: 1200px) {
+  /* Trois par rang, le second rang centré : six colonnes, chaque écran en prend deux. */
   .sport .ap-ecrans {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .sport .ap-fig,
+  .sport .ap-fig:last-child:nth-child(odd) {
+    grid-column: span 2;
+    justify-self: stretch;
+    width: auto;
+  }
+  .sport .ap-fig:nth-child(4) {
+    grid-column: 2 / span 2;
   }
 }
