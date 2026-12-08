@@ -1,6 +1,6 @@
 /**
  * Textes communs à toutes les pages : en-tête, menu, pied de page, formulaire de
- * contact, démo jouable, dessin de la borne. Le français est la source ; la
+ * contact, démo jouable. Le français est la source ; la
  * version anglaise a le même type, donc les mêmes clés.
  */
 import type { Lang, PageKey } from './index'
@@ -109,12 +109,6 @@ const fr = {
     france: 'Fait en France',
     legalNote: '',
   },
-  borne: {
-    aria: 'La borne : huit casiers, un code à scanner, un casier ouvert avec un ballon.',
-    nom: 'SPORTLOCKER',
-    legende: 'Scannez pour emprunter',
-    caption: 'Un casier est ouvert : le ballon attend son emprunteur.',
-  },
   contact: {
     // Les valeurs envoyées restent en français : c'est le français qui est lu dans la boîte de réception.
     intentions: [
@@ -203,15 +197,13 @@ const fr = {
   },
   demo: {
     ariaPhone: 'Téléphone du vacancier, version de démonstration',
-    ariaBorne: 'La borne : huit casiers. La porte du casier choisi s’ouvre pendant la démonstration.',
     legende: {
       atout: 'Rien à installer',
       titre: 'Il scanne le code collé sur la borne',
       texte:
         'L’appareil photo du téléphone suffit : le code ouvre la page dans le navigateur. Pas d’application à télécharger, pas de borne à toucher.',
-      aide: 'À vous de jouer : la borne et le téléphone fonctionnent. Tout est fictif, rien n’est enregistré.',
+      aide: 'À vous de jouer : le téléphone fonctionne. Tout est fictif, rien n’est enregistré.',
     },
-    borne: { nom: 'SPORTLOCKER', legende: 'Scannez pour emprunter', fermes: 'Les huit casiers sont fermés.' },
     ecrans: {
       scanTitre: 'Scannez le QR code de la borne',
       scanViseur: 'Le code est sur la borne',
@@ -313,8 +305,6 @@ const fr = {
       unDispo: '1 disponible',
       nDispos: '{n} disponibles',
       locale: 'fr-FR',
-      porteOuverte: 'La porte du casier {n} est ouverte.',
-      fermes: 'Les huit casiers sont fermés.',
       codeLu: 'Code lu.',
       bonjour: 'Bonjour {nom}. Choisissez un article.',
       ouvert: 'C’est ouvert. Casier {n}.',
@@ -423,12 +413,6 @@ const en: Communs = {
     france: 'Made in France',
     legalNote: 'The legal pages are in French only.',
   },
-  borne: {
-    aria: 'The kiosk: eight lockers, a code to scan, one open locker with a ball.',
-    nom: 'SPORTLOCKER',
-    legende: 'Scan to borrow',
-    caption: 'One locker is open: the ball is waiting for its borrower.',
-  },
   contact: {
     intentions: [
       { value: 'Je veux un devis', label: 'I’d like a quote', hint: 'With a rough timeline' },
@@ -515,15 +499,13 @@ const en: Communs = {
   },
   demo: {
     ariaPhone: 'Guest’s phone, demonstration version',
-    ariaBorne: 'The kiosk: eight lockers. The door of the chosen locker opens during the demonstration.',
     legende: {
       atout: 'Nothing to install',
       titre: 'They scan the code stuck on the kiosk',
       texte:
         'The phone’s camera is enough: the code opens the page in the browser. No app to download, no kiosk screen to touch.',
-      aide: 'Your turn: the kiosk and the phone work. Everything is fictional, nothing is saved.',
+      aide: 'Your turn: the phone works. Everything is fictional, nothing is saved.',
     },
-    borne: { nom: 'SPORTLOCKER', legende: 'Scan to borrow', fermes: 'All eight lockers are closed.' },
     ecrans: {
       scanTitre: 'Scan the kiosk’s QR code',
       scanViseur: 'The code is on the kiosk',
@@ -624,8 +606,6 @@ const en: Communs = {
       unDispo: '1 available',
       nDispos: '{n} available',
       locale: 'en-GB',
-      porteOuverte: 'The door of locker {n} is open.',
-      fermes: 'All eight lockers are closed.',
       codeLu: 'Code read.',
       bonjour: 'Hello {nom}. Choose an item.',
       ouvert: 'It’s open. Locker {n}.',

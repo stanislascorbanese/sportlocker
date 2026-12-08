@@ -16,6 +16,11 @@ const fr = {
       { gras: '10 minutes', suite: ' pour former un saisonnier' },
     ],
   },
+  borne: {
+    h2: 'La borne, de près.',
+    lead: 'Huit casiers, un code à scanner, une prise 230 V. Tournez-la, ouvrez les portes, touchez une étiquette pour lire le détail.',
+    lien: 'La fiche de la borne',
+  },
   comment: {
     h2: 'Essayez : de la borne au terrain, sans compte.',
     lead: 'Scannez, identifiez-vous, prenez un ballon, rendez-le : voilà ce que vit votre client, un seul écran à la fois, une seule action possible. Il n’y a rien à lui expliquer.',
@@ -60,6 +65,11 @@ const en: Accueil = {
       { gras: '24/7', suite: ', no reception needed' },
       { gras: '10 minutes', suite: ' to train a seasonal worker' },
     ],
+  },
+  borne: {
+    h2: 'The kiosk, up close.',
+    lead: 'Eight lockers, a code to scan, a 230 V socket. Rotate it, open the doors, tap a label to read the detail.',
+    lien: 'The kiosk datasheet',
   },
   comment: {
     h2: 'Try it: from the kiosk to the court, no account.',

@@ -1560,35 +1560,6 @@ body.sport main :where(h1, h2, h3, h4, p, li, span, a, dd, dt) {
   font-size: clamp(1.7rem, 2.8vw, 2.3rem);
 }
 
-.sport .e-borne {
-  margin: 0;
-  display: grid;
-  justify-items: center;
-  gap: 12px;
-}
-.sport .e-borne svg {
-  width: min(330px, 80%);
-  height: auto;
-  filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.5));
-}
-.sport .e-borne figcaption {
-  font-size: 0.85rem;
-  color: var(--e-ink-2);
-}
-.sport .e-borne .b-nom {
-  font: 800 32px var(--e-title);
-  fill: #d6f23a;
-  letter-spacing: 1px;
-}
-.sport .e-borne .b-leg {
-  font: 600 15px var(--e-ui);
-  fill: #9fb2c4;
-}
-.sport .e-borne .b-num {
-  font: 800 18px var(--e-title);
-  fill: #9fb2c4;
-}
-
 /* Sections claires : on change les jetons, les composants suivent. */
 body.sport .e-clair {
   --e-ink: #0f1a27;
@@ -1691,4 +1662,9 @@ body.sport .e-clair button:focus-visible {
 }
 @media (max-width: 520px) {
   .sport .e-offre-prix:lang(en) { font-size: 2rem; }
+}
+
+/* Le viewer 3D de la borne, en section propre de l'accueil. */
+.sport .e-viewer {
+  margin-top: 36px;
 }
