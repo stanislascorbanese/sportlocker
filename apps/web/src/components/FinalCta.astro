@@ -1,4 +1,6 @@
 ---
+import { adresse, langDe } from '@/i18n'
+import { communs } from '@/i18n/communs'
 interface Props {
   title?: string
   sub?: string
@@ -7,12 +9,14 @@ interface Props {
   fine?: string
 }
 
+const lang = langDe(Astro.url.pathname)
+const d = communs[lang].finalCta
 const {
-  title = 'Vos terrains méritent du matériel.',
-  sub = '15 minutes pour voir si SportLocker a du sens pour votre site. Aucun engagement au-delà de la conversation.',
-  primary = { href: '/contact#formulaire', label: 'Demander un devis' },
-  secondary = { href: '/comment-ca-marche#distributeur-3d', label: 'Voir comment ça marche' },
-  fine = 'Devis sous 48 h ouvrées · Sans engagement · Visite offerte en Vendée, Loire-Atlantique et Charente-Maritime',
+  title = d.title,
+  sub = d.sub,
+  primary = { href: adresse(lang, 'contact', '#formulaire'), label: d.devis },
+  secondary = { href: adresse(lang, 'comment', lang === 'fr' ? '#distributeur-3d' : ''), label: d.comment },
+  fine = d.fine,
 } = Astro.props
 ---
 

@@ -26,7 +26,7 @@
 
 import produit from './produit.json'
 import produitEn from './produit.en.json'
-import type { Lang } from '@/i18n'
+import { PAGES, type Lang } from '@/i18n'
 
 /**
  * Les faits produit — offres, spécifications, dotation, engagements — vivent
@@ -234,7 +234,8 @@ export const SEGMENT_META = {
  * année pour l'achat (4 500 + 790). `valueAddedTaxIncluded: false` dit le HT,
  * qui est la seule façon honnête de baliser un prix B2B.
  */
-export function buildOffresSchema(): Record<string, unknown>[] {
+export function buildOffresSchema(lang: Lang = 'fr'): Record<string, unknown>[] {
+  const en = lang === 'en'
   const offre = (
     nom: string,
     slug: string,
@@ -243,7 +244,7 @@ export function buildOffresSchema(): Record<string, unknown>[] {
   ): Record<string, unknown> => ({
     '@type': 'Offer',
     name: nom,
-    url: `${SITE.url}/tarifs#${slug}`,
+    url: `${SITE.url}${PAGES.tarifs[lang]}#${slug}`,
     price: total,
     priceCurrency: 'EUR',
     description: detail,
@@ -260,29 +261,36 @@ export function buildOffresSchema(): Record<string, unknown>[] {
   return [
     {
       '@type': 'Product',
-      name: 'Borne SportLocker — 8 casiers connectés',
-      description:
-        'Borne de prêt de matériel de sport en libre-service pour campings, hôtels, villages vacances et bases de loisirs. Matériel, maintenance et remplacement des pièces d’usure compris dans les trois formules.',
+      name: en ? 'SportLocker kiosk — 8 connected lockers' : 'Borne SportLocker — 8 casiers connectés',
+      description: en
+        ? 'Self-service sports equipment lending kiosk for campsites, hotels, holiday villages and leisure centres. Equipment, maintenance and replacement of worn parts are included in all three plans.'
+        : 'Borne de prêt de matériel de sport en libre-service pour campings, hôtels, villages vacances et bases de loisirs. Matériel, maintenance et remplacement des pièces d’usure compris dans les trois formules.',
       brand: { '@type': 'Brand', name: SITE.name },
-      url: `${SITE.url}/tarifs`,
+      url: `${SITE.url}${PAGES.tarifs[lang]}`,
       offers: [
         offre(
-          'Saison pilote 2027',
+          en ? '2027 pilot season' : 'Saison pilote 2027',
           'pilote',
           894,
-          '149 € HT par mois sur les six mois de la saison, sans investissement.',
+          en
+            ? '€149 excl. VAT per month over the six months of the season, no investment.'
+            : '149 € HT par mois sur les six mois de la saison, sans investissement.',
         ),
         offre(
-          'Achat',
+          en ? 'Purchase' : 'Achat',
           'achat',
           5290,
-          '4 500 € HT la borne installée et garnie, puis 790 € HT par saison.',
+          en
+            ? '€4,500 excl. VAT for the kiosk installed and stocked, then €790 excl. VAT per season.'
+            : '4 500 € HT la borne installée et garnie, puis 790 € HT par saison.',
         ),
         offre(
-          'Location saisonnière',
+          en ? 'Seasonal rental' : 'Location saisonnière',
           'location',
           2094,
-          '349 € HT par mois sur six mois, pose au printemps et reprise à l’automne.',
+          en
+            ? '€349 excl. VAT per month over six months, installed in spring and collected in autumn.'
+            : '349 € HT par mois sur six mois, pose au printemps et reprise à l’automne.',
         ),
       ],
     },
@@ -297,16 +305,19 @@ export function buildOffresSchema(): Record<string, unknown>[] {
  * `additionalProperty`, elles deviennent lisibles par un moteur sans qu'on ait
  * à les recopier : la source reste `produit.json`.
  */
-export function buildBorneSchema(): Record<string, unknown>[] {
+export function buildBorneSchema(lang: Lang = 'fr'): Record<string, unknown>[] {
+  const en = lang === 'en'
+  const specs = produitPour(lang).specs as SpecLine[]
   return [
     {
       '@type': 'Product',
-      name: 'Borne SportLocker',
-      description:
-        'Borne de 8 casiers connectés pour le prêt de matériel de sport en libre-service. Prise 230 V, 4G intégrée, aucun génie civil.',
+      name: en ? 'SportLocker kiosk' : 'Borne SportLocker',
+      description: en
+        ? 'Kiosk with 8 connected lockers for self-service sports equipment lending. 230 V socket, built-in 4G, no civil works.'
+        : 'Borne de 8 casiers connectés pour le prêt de matériel de sport en libre-service. Prise 230 V, 4G intégrée, aucun génie civil.',
       brand: { '@type': 'Brand', name: SITE.name },
-      url: `${SITE.url}/la-borne`,
-      additionalProperty: SPECS.map((s) => ({
+      url: `${SITE.url}${PAGES.borne[lang]}`,
+      additionalProperty: specs.map((s) => ({
         '@type': 'PropertyValue',
         name: s.poste,
         value: s.valeur,
@@ -316,12 +327,19 @@ export function buildBorneSchema(): Record<string, unknown>[] {
 }
 
 /** Un fil d'Ariane à deux niveaux, pour les pages qui n'en avaient pas. */
-export function buildFilAriane(nom: string, slug: string): Record<string, unknown> {
+export function buildFilAriane(
+  nom: string,
+  slug: string,
+  lang: Lang = 'fr',
+): Record<string, unknown> {
+  const accueil = lang === 'en' ? 'Home' : 'Accueil'
+  const racine = lang === 'en' ? `${SITE.url}/en` : SITE.url + '/'
+  const page = lang === 'en' ? `${SITE.url}${slug}` : `${SITE.url}/${slug}`
   return {
     '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Accueil', item: SITE.url + '/' },
-      { '@type': 'ListItem', position: 2, name: nom, item: `${SITE.url}/${slug}` },
+      { '@type': 'ListItem', position: 1, name: accueil, item: racine },
+      { '@type': 'ListItem', position: 2, name: nom, item: page },
     ],
   }
 }

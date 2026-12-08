@@ -6,10 +6,13 @@
  * Cinq écrans, dans l'ordre où le vacancier les voit :
  *   1 scan · 2 identification · 3 choix · 4 ouverture · 5 retour
  */
+import { langDe } from '@/i18n'
+import { comment } from '@/i18n/comment'
 interface Props {
   n: 1 | 2 | 3 | 4 | 5
 }
 const { n } = Astro.props
+const e = comment[langDe(Astro.url.pathname)].ecran
 
 // Un QR code stylisé (pas un vrai code : il ne mène nulle part).
 const MOTIF = [
@@ -31,12 +34,12 @@ const MOTIF = [
 ]
 ---
 
-<div class="e-ph-bar"><i></i>SportLocker</div>
+<div class="e-ph-bar"><i></i>{e.marque}</div>
 
 {
   n === 1 && (
     <>
-      <p class="e-ph-title">Scannez le QR code de la borne</p>
+      <p class="e-ph-title">{e.scanTitre}</p>
       <div class="e-scan">
         <div class="e-qr">
           {MOTIF.flatMap((ligne, y) =>
@@ -49,7 +52,7 @@ const MOTIF = [
         <span class="e-scan-c e-scan-c4"></span>
         <span class="e-scan-line"></span>
       </div>
-      <p class="e-ph-hint">Avec l’appareil photo du téléphone. Rien à installer.</p>
+      <p class="e-ph-hint">{e.scanAide}</p>
     </>
   )
 }
@@ -57,11 +60,11 @@ const MOTIF = [
 {
   n === 2 && (
     <>
-      <p class="e-ph-title">Bonjour ! Vous séjournez ici ?</p>
-      <p class="e-ph-hint">Votre numéro de séjour et votre nom suffisent. Aucun compte, aucune carte bancaire.</p>
-      <div class="e-ph-field"><small>Numéro de séjour</small><span class="e-type e-type-1">214</span></div>
-      <div class="e-ph-field"><small>Nom de famille</small><span class="e-type e-type-2">Martin</span></div>
-      <div class="e-ph-btn e-press">Continuer</div>
+      <p class="e-ph-title">{e.identTitre}</p>
+      <p class="e-ph-hint">{e.identAide}</p>
+      <div class="e-ph-field"><small>{e.sejour}</small><span class="e-type e-type-1">214</span></div>
+      <div class="e-ph-field"><small>{e.nom}</small><span class="e-type e-type-2">Martin</span></div>
+      <div class="e-ph-btn e-press">{e.continuer}</div>
     </>
   )
 }
@@ -69,14 +72,14 @@ const MOTIF = [
 {
   n === 3 && (
     <>
-      <p class="e-ph-title">Qu’est-ce qui vous ferait plaisir ?</p>
+      <p class="e-ph-title">{e.choixTitre}</p>
       <ul class="e-ph-list">
-        <li class="e-pick"><b>Ballon de football</b><span>2 disponibles</span></li>
-        <li><b>Ballon de basket</b><span>1 disponible</span></li>
-        <li><b>Raquettes de ping-pong</b><span>2 disponibles</span></li>
-        <li class="e-ph-off"><b>Raquettes de plage</b><span>Tout est sorti</span></li>
+        <li class="e-pick"><b>{e.foot}</b><span>{e.dispo2}</span></li>
+        <li><b>{e.basket}</b><span>{e.dispo1}</span></li>
+        <li><b>{e.ping}</b><span>{e.dispo2}</span></li>
+        <li class="e-ph-off"><b>{e.plage}</b><span>{e.toutSorti}</span></li>
       </ul>
-      <p class="e-ph-hint">Un article à la fois. Rapportez-le quand vous avez fini, un autre vacancier l’attend peut-être.</p>
+      <p class="e-ph-hint">{e.choixAide}</p>
     </>
   )
 }
@@ -84,10 +87,10 @@ const MOTIF = [
 {
   n === 4 && (
     <>
-      <p class="e-ph-title">C’est ouvert</p>
-      <div class="e-ph-door e-pop"><small>Casier</small><span>4</span></div>
-      <p class="e-ph-hint">Prenez le matériel et refermez la porte. Bon match !</p>
-      <div class="e-ph-btn">J’ai pris, voir mon emprunt</div>
+      <p class="e-ph-title">{e.ouvertTitre}</p>
+      <div class="e-ph-door e-pop"><small>{e.casier}</small><span>4</span></div>
+      <p class="e-ph-hint">{e.ouvertAide}</p>
+      <div class="e-ph-btn">{e.prendre}</div>
     </>
   )
 }
@@ -95,10 +98,10 @@ const MOTIF = [
 {
   n === 5 && (
     <>
-      <p class="e-ph-title">Déposez ici</p>
-      <div class="e-ph-door e-pop"><small>Casier</small><span>6</span></div>
-      <p class="e-ph-hint">Rangez le matériel dans le casier et refermez bien la porte. C’est tout, merci !</p>
-      <div class="e-ph-btn">Terminé</div>
+      <p class="e-ph-title">{e.retourTitre}</p>
+      <div class="e-ph-door e-pop"><small>{e.casier}</small><span>6</span></div>
+      <p class="e-ph-hint">{e.retourAide}</p>
+      <div class="e-ph-btn">{e.termine}</div>
     </>
   )
 }

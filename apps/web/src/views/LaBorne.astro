@@ -1,0 +1,170 @@
+---
+import Base from '@/layouts/Base.astro'
+import '@/styles/sections-claires.css'
+import Hero from '@/components/Hero.astro'
+import FinalCta from '@/components/FinalCta.astro'
+import Borne from '@/components/Borne.astro'
+import LockerDistributor3D from '@/components/LockerDistributor3D.astro'
+import { SITE, buildBorneSchema, produitPour, recommendBornes, type SpecLine } from '@/data/site'
+import { PAGES, adresse, riche, type Lang } from '@/i18n'
+import { borne } from '@/i18n/borne'
+
+/**
+ * Fiche technique.
+ *
+ * C'est la page qu'un gérant ouvre avant de décrocher son téléphone : il veut
+ * vérifier que ça rentre chez lui, qu'il a une prise au bon endroit, et que ça
+ * ne lui demande pas de travaux. Tous les fournisseurs installés du secteur en
+ * ont une ; ne pas en avoir, c'est se faire écarter avant même d'être appelé.
+ *
+ * Règle de rédaction : aucune cote inventée. Ce qui n'est pas figé est
+ * annoncé comme provisoire, avec la date à laquelle il le sera.
+ *
+ * Les textes viennent de src/i18n/borne.ts (français, anglais). Le modèle 3D
+ * (three.js, textes français dans son script) n'est affiché qu'en français : la
+ * version anglaise montre le dessin de la borne, sans texte à traduire.
+ */
+interface Props {
+  lang: Lang
+}
+const { lang } = Astro.props
+const t = borne[lang]
+const { specs: SPECS, dotation: DOTATION, horsCatalogue: HORS_CATALOGUE } = produitPour(lang) as {
+  specs: SpecLine[]
+  dotation: { titre: string; detail: string }[]
+  horsCatalogue: string
+}
+const devisHref = adresse(lang, 'contact', '#formulaire')
+const emplacements = [150, 250, 400]
+const dimensionnement = t.dimensionnement.lignes.map((l, i) => ({
+  ...l,
+  bornes: recommendBornes(emplacements[i] ?? 0),
+}))
+
+const jsonLd = [
+  // La fiche technique elle-même, en `additionalProperty`.
+  ...buildBorneSchema(lang),
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: lang === 'en' ? 'Home' : 'Accueil', item: SITE.url + (lang === 'en' ? '/en' : '/') },
+      { '@type': 'ListItem', position: 2, name: t.ariane, item: SITE.url + PAGES.borne[lang] },
+    ],
+  },
+]
+---
+
+<Base
+  variant="sport"
+  title={t.titre}
+  description={t.description}
+  extraJsonLd={jsonLd}
+>
+  <Hero
+    tag={t.hero.tag}
+    title={t.hero.title}
+    highlight={t.hero.highlight}
+    desc={t.hero.desc}
+    primary={{ href: devisHref, label: t.hero.primary }}
+    secondary={{ href: adresse(lang, 'tarifs'), label: t.hero.secondary }}
+  />
+
+  <!-- 3D -->
+  <section class="section-alt">
+    <div class="container-x">
+      <div class="max-w-5xl mx-auto" data-reveal>
+        {lang === 'fr' ? <LockerDistributor3D /> : <div class="max-w-md mx-auto"><Borne /></div>}
+      </div>
+    </div>
+  </section>
+
+  <!-- SPÉCIFICATIONS -->
+  <section class="section e-clair">
+    <div class="container-x max-w-3xl">
+      <span class="eyebrow" data-reveal>{t.specs.eyebrow}</span>
+      <h2 class="section-title mt-3 mb-8" data-reveal data-reveal-delay="1">
+        {t.specs.h2}
+      </h2>
+
+      <table class="spec-table" data-reveal data-reveal-delay="2">
+        <tbody>
+          {SPECS.map((spec) => (
+            <tr>
+              <th scope="row">{spec.poste}</th>
+              <td>
+                {spec.valeur}
+                {spec.note && <span class="spec-note">{spec.note}</span>}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <p class="caveat mt-8" data-reveal>
+        <strong>{t.specs.caveatTitre}</strong> <Fragment set:html={riche(lang, t.specs.caveat)} />
+      </p>
+    </div>
+  </section>
+
+  <!-- CE QU'IL Y A DEDANS -->
+  <section class="section-alt">
+    <div class="container-x">
+      <div class="text-center mb-14 max-w-2xl mx-auto">
+        <span class="eyebrow" data-reveal>{t.dotation.eyebrow}</span>
+        <h2 class="section-title mt-3 mb-4" data-reveal data-reveal-delay="1">
+          {t.dotation.h2}
+        </h2>
+        <p class="section-sub mx-auto text-center" data-reveal data-reveal-delay="2">
+          <Fragment set:html={riche(lang, t.dotation.sub)} />
+        </p>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        {DOTATION.map((item, i) => (
+          <div class="card-dark p-7" data-reveal data-reveal-delay={String(i + 1)}>
+            <h3 class="font-extrabold text-white mb-2">{item.titre}</h3>
+            <p class="text-sm text-white/55 font-light leading-relaxed">{item.detail}</p>
+          </div>
+        ))}
+      </div>
+
+      <p class="text-center text-sm text-white/45 font-light mt-8" data-reveal>
+        {HORS_CATALOGUE}
+      </p>
+    </div>
+  </section>
+
+  <!-- COMBIEN DE BORNES -->
+  <section class="section e-clair e-clair-2">
+    <div class="container-x">
+      <div class="text-center mb-14">
+        <span class="eyebrow" data-reveal>{t.dimensionnement.eyebrow}</span>
+        <h2 class="section-title mt-3" data-reveal data-reveal-delay="1">
+          {t.dimensionnement.h2a}<br/>{t.dimensionnement.h2b}
+        </h2>
+      </div>
+      <div class="grid md:grid-cols-3 gap-5 max-w-5xl mx-auto">
+        {dimensionnement.map((d, i) => (
+          <div class="card-dark p-7" data-reveal data-reveal-delay={String(i + 1)}>
+            <div class="text-xs uppercase tracking-[0.12em] text-brand-400 mb-3">{d.taille}</div>
+            <div class="font-extrabold text-3xl text-white mb-2">
+              {d.bornes} <span class="text-base font-light text-white/50">{d.bornes > 1 ? t.dimensionnement.borne[1] : t.dimensionnement.borne[0]}</span>
+            </div>
+            <p class="text-sm text-white/55 font-light leading-relaxed">{d.lieu}</p>
+          </div>
+        ))}
+      </div>
+      <p class="text-center text-xs text-white/40 font-light mt-8 max-w-2xl mx-auto" data-reveal>
+        {t.dimensionnement.note}
+      </p>
+    </div>
+  </section>
+
+  <FinalCta
+    title={t.cta.title}
+    sub={t.cta.sub}
+    primary={{ href: devisHref, label: t.cta.primary }}
+    secondary={{ href: adresse(lang, 'installation'), label: t.cta.secondary }}
+    fine={t.cta.fine}
+  />
+</Base>
