@@ -684,7 +684,11 @@ export class Fleet {
  * Le simulateur ne se monte jamais en production, quelle que soit la variable.
  * Même esprit que `/v1/dev` : une variable d'environnement oubliée ne doit pas
  * exposer des routes de démonstration sur la vraie API.
+ *
+ * Une seule exception : un service de démonstration séparé, que le garde-fou
+ * (`sim/guard.ts`) a validé (`demoServer` vrai). Sans ce verdict, la règle
+ * ci-dessus reste absolue.
  */
-export function shouldEnableSim(simFleet: boolean | undefined, nodeEnv: string): boolean {
-  return simFleet === true && nodeEnv !== 'production'
+export function shouldEnableSim(simFleet: boolean | undefined, nodeEnv: string, demoServer = false): boolean {
+  return simFleet === true && (nodeEnv !== 'production' || demoServer === true)
 }

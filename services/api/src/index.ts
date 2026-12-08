@@ -8,12 +8,16 @@ initSentry()
 
 import { buildApp } from './app.js'
 import { env } from './config/env.js'
-import { startQueues } from './queues/index.js'
+import { isSimDemoServer } from './sim/guard.js'
 
 async function main() {
   const app = await buildApp()
 
-  startQueues(app.log)
+  // Un serveur de démonstration n'a pas de Redis : pas de crons BullMQ.
+  if (!isSimDemoServer(process.env)) {
+    const { startQueues } = await import('./queues/index.js')
+    startQueues(app.log)
+  }
 
   await app.listen({ port: env.API_PORT, host: env.API_HOST })
 
