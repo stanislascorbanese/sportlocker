@@ -41,6 +41,9 @@ import { webhooksStripeRoutes } from './routes/webhooks-stripe.js'
 import { adminLiveRoutes } from './routes/admin-live.js'
 import { devRoutes } from './routes/dev.js'
 import { kioskRoutes } from './routes/kiosk.js'
+import { simKioskRoutes, simRoutes } from './routes/sim.js'
+import { startSimFleet } from './sim/boot.js'
+import { shouldEnableSim } from './sim/fleet.js'
 import { adminStayRoutes } from './routes/admin-stays.js'
 import { adminLoanRoutes } from './routes/admin-loans.js'
 
@@ -142,7 +145,16 @@ export async function buildApp() {
   await app.register(itemTypeRoutes,     { prefix: '/v1/item-types' })
   await app.register(distributorRoutes,  { prefix: '/v1/distributors' })
   // Parcours vacancier — sans compte, sans paiement. Cf. docs/API-VACANCIER.md.
-  await app.register(kioskRoutes,        { prefix: '/v1/kiosk' })
+  // Avec SIM_FLEET=1 (hors production), le même parcours tourne sur un parc
+  // simulé en mémoire : cf. docs/SIMULATEUR.md.
+  if (shouldEnableSim(env.SIM_FLEET, env.NODE_ENV)) {
+    const fleet = startSimFleet(app, env)
+    await app.register(simKioskRoutes,   { prefix: '/v1/kiosk', fleet })
+    await app.register(simRoutes,        { prefix: '/v1/sim', fleet })
+  } else {
+    if (env.SIM_FLEET && env.NODE_ENV === 'production') app.log.warn('sim_fleet_ignored_in_production')
+    await app.register(kioskRoutes,      { prefix: '/v1/kiosk' })
+  }
   await app.register(reservationRoutes,  { prefix: '/v1/reservations' })
   await app.register(userRoutes,         { prefix: '/v1/users' })
   await app.register(walletRoutes,       { prefix: '/v1/wallet' })

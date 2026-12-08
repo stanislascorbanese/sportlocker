@@ -111,6 +111,19 @@ const EnvSchema = z.object({
   // vraies URLs publiques (ex: https://app.sportlocker.fr,https://espace.sportlocker.fr).
   // Les requêtes sans header Origin (mobile native, curl) sont toujours autorisées.
   CORS_ALLOWED_ORIGINS: z.string().default('http://localhost:3001,http://localhost:3002'),
+
+  // Simulateur de parc (docs/SIMULATEUR.md). SIM_FLEET=1 monte /v1/sim et remplace
+  // /v1/kiosk par une version qui parle à des bornes fictives, sans base ni MQTT.
+  // Ignoré en production, quoi qu'on y mette.
+  SIM_FLEET: z
+    .union([z.literal('true'), z.literal('false'), z.literal('1'), z.literal('0')])
+    .optional()
+    .transform((v) => (v === undefined ? undefined : v === 'true' || v === '1')),
+  // Secondes simulées par seconde réelle : 1 = temps réel, 60 = une heure en une minute.
+  SIM_SPEED: z.coerce.number().min(1).max(3600).default(1),
+  SIM_SEED: z.coerce.number().int().default(20261208),
+  // Âge, en minutes simulées, d'un emprunt non rendu pour être signalé « overdue ».
+  SIM_OVERDUE_MIN: z.coerce.number().int().min(1).default(120),
 })
 
 export type Env = z.infer<typeof EnvSchema>
