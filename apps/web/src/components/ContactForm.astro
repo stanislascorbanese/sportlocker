@@ -1,5 +1,7 @@
 ---
 import { SEGMENT_META, type TenantSegment } from '@/data/site'
+import { communs } from '@/i18n/communs'
+import { langDe } from '@/i18n'
 
 interface Props {
   /** Le public de la page qui affiche le formulaire. */
@@ -9,21 +11,16 @@ interface Props {
 // n'importe où, et lui demander « le nom de votre camping » c'est écarter d'une
 // question les trois quarts des publics qu'on vient de rouvrir. Dans ce cas le
 // libellé est neutre et on lui demande son type d'établissement.
+const lang = langDe(Astro.url.pathname)
 const impose = Astro.props.segment
 const segment: TenantSegment = impose ?? 'camping'
 const meta = SEGMENT_META[segment]
 
-const CHAMPS = {
-  camping: { nom: 'Nom du camping', ex: 'Camping des Dunes', unite: 'emplacements' },
-  hotel: { nom: 'Nom de l’hôtel', ex: 'Hôtel des Dunes', unite: 'chambres' },
-  village: { nom: 'Nom du village vacances', ex: 'Village vacances des Dunes', unite: 'hébergements' },
-  loisirs: { nom: 'Nom du site', ex: 'Base de loisirs des Dunes', unite: 'visiteurs par jour en haute saison' },
-} as const
-
-const champs = CHAMPS[segment]
-const nomChamp = impose ? champs.nom : 'Nom de l’établissement'
-const exemple = impose ? champs.ex : 'Camping ou hôtel des Dunes'
-const uniteTaille = impose ? champs.unite : 'emplacements, chambres ou hébergements'
+const c = communs[lang].contact
+const champs = c.champs[segment]
+const nomChamp = impose ? champs.nom : c.neutre.nom
+const exemple = impose ? champs.ex : c.neutre.ex
+const uniteTaille = impose ? champs.unite : c.neutre.unite
 const WEB3FORMS_KEY = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? ''
 
 /**
@@ -40,45 +37,6 @@ const WEB3FORMS_KEY = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? ''
  * formulaire ne lui laissait aucune porte d'entrée.
  */
 
-const INTENTIONS = [
-  { value: 'devis', label: 'Je veux un devis', hint: 'Avec une idée de calendrier' },
-  { value: 'visite', label: 'Je veux une visite', hint: 'Voir si ça a du sens chez moi' },
-  { value: 'echange', label: 'Je veux juste en parler', hint: 'Vous raconter comment on fait' },
-]
-
-
-
-const TAILLES = [
-  { value: '<80', label: 'Moins de 80' },
-  { value: '80-150', label: '80 à 150' },
-  { value: '150-300', label: '150 à 300' },
-  { value: '300+', label: 'Plus de 300' },
-]
-
-const CLASSEMENTS = ['Non classé', '2 étoiles', '3 étoiles', '4 étoiles', '5 étoiles']
-
-const TERRAINS = [
-  'Terrain multisports / city-stade',
-  'Ping-pong',
-  'Pétanque',
-  'Piscine ou espace aquatique',
-  'Plage à moins de 10 minutes',
-  'Aucun pour l’instant',
-]
-
-const PRETS = [
-  { value: 'accueil', label: 'À l’accueil, contre une caution ou une pièce d’identité' },
-  { value: 'libre', label: 'En libre accès, sans contrôle' },
-  { value: 'anim', label: 'Uniquement pendant les animations' },
-  { value: 'aucun', label: 'On ne prête pas de matériel' },
-]
-
-const ECHEANCES = [
-  { value: '2027', label: 'Pour la saison 2027' },
-  { value: '2028', label: 'Plutôt 2028' },
-  { value: 'curiosite', label: 'Je me renseigne, sans échéance' },
-]
-
 const field =
   'w-full bg-black/30 border border-white/10 rounded-lg px-4 py-3 text-white placeholder:text-white/60 focus:border-brand-500 focus:outline-none focus:bg-black/40 transition-colors'
 const legend = 'block text-xs uppercase tracking-[0.1em] text-white/60 mb-2'
@@ -87,21 +45,22 @@ const legend = 'block text-xs uppercase tracking-[0.1em] text-white/60 mb-2'
 <div class="card-dark p-7 sm:p-10" data-reveal data-reveal-delay="1">
   <form id="contact-form" class="space-y-7">
     <input type="hidden" name="access_key" value={WEB3FORMS_KEY} />
-    <input type="hidden" name="subject" value={`SportLocker — demande · ${meta.label}`} />
+    <input type="hidden" name="subject" value={`${c.sujet}${lang === 'en' ? ' (English)' : ''} · ${meta.label}`} />
     <input type="hidden" name="segment" value={segment} />
+    {lang === 'en' && <input type="hidden" name="langue" value="en" />}
     <input type="hidden" name="from_name" value="SportLocker — site vitrine" />
     <input type="checkbox" name="botcheck" class="hidden" style="display:none" tabindex="-1" autocomplete="off" />
 
     <!-- INTENTION -->
     <fieldset>
-      <legend class={legend}>Que souhaitez-vous&nbsp;?</legend>
+      <legend class={legend}>{c.que}</legend>
       <div class="grid sm:grid-cols-3 gap-3">
-        {INTENTIONS.map((opt, i) => (
+        {c.intentions.map((opt, i) => (
           <label class="relative cursor-pointer">
             <input
               type="radio"
               name="intention"
-              value={opt.label}
+              value={opt.value}
               checked={i === 0}
               class="peer sr-only"
             />
@@ -124,9 +83,9 @@ const legend = 'block text-xs uppercase tracking-[0.1em] text-white/60 mb-2'
       </div>
       <div>
         <label for="locality" class={legend}>
-          Commune <span class="text-brand-400">*</span>
+          {c.commune} <span class="text-brand-400">*</span>
         </label>
-        <input required id="locality" name="locality" type="text" autocomplete="address-level2" class={field} placeholder="Saint-Jean-de-Monts (85)" />
+        <input required id="locality" name="locality" type="text" autocomplete="address-level2" class={field} placeholder={c.communeEx} />
       </div>
     </div>
 
@@ -134,49 +93,47 @@ const legend = 'block text-xs uppercase tracking-[0.1em] text-white/60 mb-2'
     <div class="grid sm:grid-cols-2 gap-5">
       {!impose && (
         <div class="sm:col-span-2">
-          <label for="typeEtab" class={legend}>Type d’établissement</label>
+          <label for="typeEtab" class={legend}>{c.typeEtab}</label>
           <select id="typeEtab" name="typeEtab" class={field}>
-            <option>Camping</option>
-            <option>Hôtel ou résidence de tourisme</option>
-            <option>Village vacances ou centre de séjour</option>
-            <option>Base de loisirs ou parc résidentiel</option>
-            <option>Autre</option>
+            {c.types.map((opt) => (
+              <option value={lang === 'en' ? opt.value : undefined}>{opt.label}</option>
+            ))}
           </select>
         </div>
       )}
 
       <div>
-        <label for="taille" class={legend}>Nombre de {uniteTaille}</label>
+        <label for="taille" class={legend}>{c.nombre} {uniteTaille}</label>
         <select id="taille" name="taille" class={field}>
-          {TAILLES.map((opt, i) => <option value={opt.label} selected={i === 2}>{opt.label}</option>)}
+          {c.tailles.map((opt, i) => <option value={opt.value} selected={i === 2}>{opt.label}</option>)}
         </select>
       </div>
       <div>
-        <label for="classement" class={legend}>Classement</label>
+        <label for="classement" class={legend}>{c.classement}</label>
         <select id="classement" name="classement" class={field}>
-          {CLASSEMENTS.map((label, i) => <option value={label} selected={i === 3}>{label}</option>)}
+          {c.classements.map((opt, i) => <option value={opt.value} selected={i === 3}>{opt.label}</option>)}
         </select>
       </div>
     </div>
 
     <fieldset>
-      <legend class={legend}>Ce que vous avez déjà sur place</legend>
+      <legend class={legend}>{c.surPlace}</legend>
       <div class="grid sm:grid-cols-2 gap-x-5 gap-y-2.5">
-        {TERRAINS.map((label) => (
+        {c.terrains.map((opt) => (
           <label class="flex items-start gap-2.5 text-sm text-white/75 font-light cursor-pointer">
-            <input type="checkbox" name="terrains" value={label} class="mt-1 accent-brand-500 shrink-0" />
-            <span>{label}</span>
+            <input type="checkbox" name="terrains" value={opt.value} class="mt-1 accent-brand-500 shrink-0" />
+            <span>{opt.label}</span>
           </label>
         ))}
       </div>
     </fieldset>
 
     <fieldset>
-      <legend class={legend}>Comment prêtez-vous du matériel aujourd’hui&nbsp;?</legend>
+      <legend class={legend}>{c.pretTitre}</legend>
       <div class="space-y-2.5">
-        {PRETS.map((opt, i) => (
+        {c.prets.map((opt, i) => (
           <label class="flex items-start gap-2.5 text-sm text-white/75 font-light cursor-pointer">
-            <input type="radio" name="pret" value={opt.label} checked={i === 0} class="mt-1 accent-brand-500 shrink-0" />
+            <input type="radio" name="pret" value={opt.value} checked={i === 0} class="mt-1 accent-brand-500 shrink-0" />
             <span>{opt.label}</span>
           </label>
         ))}
@@ -184,9 +141,9 @@ const legend = 'block text-xs uppercase tracking-[0.1em] text-white/60 mb-2'
     </fieldset>
 
     <div>
-      <label for="echeance" class={legend}>Votre horizon</label>
+      <label for="echeance" class={legend}>{c.horizon}</label>
       <select id="echeance" name="echeance" class={field}>
-        {ECHEANCES.map((opt, i) => <option value={opt.label} selected={i === 0}>{opt.label}</option>)}
+        {c.echeances.map((opt, i) => <option value={opt.value} selected={i === 0}>{opt.label}</option>)}
       </select>
     </div>
 
@@ -194,38 +151,36 @@ const legend = 'block text-xs uppercase tracking-[0.1em] text-white/60 mb-2'
     <div class="grid sm:grid-cols-2 gap-5">
       <div>
         <label for="email" class={legend}>
-          Email <span class="text-brand-400">*</span>
+          {c.email} <span class="text-brand-400">*</span>
         </label>
-        <input required id="email" name="email" type="email" autocomplete="email" spellcheck="false" class={field} placeholder="contact@votre-etablissement.fr" />
+        <input required id="email" name="email" type="email" autocomplete="email" spellcheck="false" class={field} placeholder={c.emailEx} />
       </div>
       <div>
-        <label for="phone" class={legend}>Téléphone</label>
-        <input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" class={field} placeholder="06 12 34 56 78" />
+        <label for="phone" class={legend}>{c.telephone}</label>
+        <input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" class={field} placeholder={c.telephoneEx} />
       </div>
     </div>
 
     <div>
-      <label for="message" class={legend}>Autre chose&nbsp;?</label>
+      <label for="message" class={legend}>{c.autre}</label>
       <textarea
         id="message"
         name="message"
         rows="4"
         class={`${field} resize-none`}
-        placeholder="Ce qui vous agace aujourd’hui, une contrainte particulière, une question…"
+        placeholder={c.autreEx}
       ></textarea>
     </div>
 
     <div class="flex items-start gap-3">
       <input required id="consent" name="consent" type="checkbox" class="mt-1 accent-brand-500" />
       <label for="consent" class="text-xs text-white/55 font-light leading-relaxed">
-        J’accepte que SportLocker me recontacte par email ou téléphone à propos de ma demande.
-        Aucune donnée n’est transmise à des tiers
-        (<a href="/confidentialite" class="underline hover:text-white">politique de confidentialité</a>).
+        {c.consentAvant}<a href="/confidentialite" class="underline hover:text-white" hreflang={lang === 'en' ? 'fr' : undefined}>{c.consentLien}</a>{c.consentApres}
       </label>
     </div>
 
     <button type="submit" class="btn btn-primary w-full" id="submit-btn">
-      Envoyer →
+      {c.envoyer}
     </button>
 
     <div id="form-status" class="hidden text-sm rounded-lg p-4 leading-relaxed" aria-live="polite"></div>
@@ -233,7 +188,13 @@ const legend = 'block text-xs uppercase tracking-[0.1em] text-white/60 mb-2'
 </div>
 
 <script>
+  import { communs } from '@/i18n/communs'
+
   type FormStatus = 'success' | 'error' | 'loading'
+
+  // Messages affichés par le script, dans la langue de la page.
+  const T = communs[document.documentElement.lang === 'en' ? 'en' : 'fr'].contact
+  const M = T.messages
 
   const params = new URLSearchParams(window.location.search)
 
@@ -289,7 +250,7 @@ const legend = 'block text-xs uppercase tracking-[0.1em] text-white/60 mb-2'
       const data = new FormData(form)
 
       if ((data.get('botcheck') as string)?.length) {
-        setStatus('success', 'Message envoyé. Réponse sous 48 h ouvrées.')
+        setStatus('success', M.botcheck)
         form.reset()
         return
       }
@@ -315,6 +276,7 @@ const legend = 'block text-xs uppercase tracking-[0.1em] text-white/60 mb-2'
           ['Prêt actuel', data.get('pret')],
           ['Horizon', data.get('echeance')],
           ['Téléphone', data.get('phone')],
+          ['Langue', data.get('langue')],
           ['', ''],
           ['', data.get('message')],
         ]
@@ -328,8 +290,8 @@ const legend = 'block text-xs uppercase tracking-[0.1em] text-white/60 mb-2'
       }
 
       submitBtn.disabled = true
-      submitBtn.textContent = 'Envoi en cours…'
-      setStatus('loading', 'Envoi…')
+      submitBtn.textContent = M.envoi
+      setStatus('loading', M.envoiStatut)
 
       try {
         const res = await fetch('https://api.web3forms.com/submit', {
@@ -339,22 +301,16 @@ const legend = 'block text-xs uppercase tracking-[0.1em] text-white/60 mb-2'
         })
         const json = (await res.json()) as { success?: boolean; message?: string }
         if (res.ok && json.success) {
-          setStatus(
-            'success',
-            'C’est envoyé. Vous recevez un email de confirmation, et nous revenons vers vous sous 48 h ouvrées.',
-          )
+          setStatus('success', M.succes)
           form.reset()
         } else {
           throw new Error(json.message ?? 'Erreur inconnue')
         }
       } catch {
-        setStatus(
-          'error',
-          'L’envoi a échoué. Écrivez-nous directement à stanislas.corbanese@gmail.com, ça marchera.',
-        )
+        setStatus('error', M.echec)
       } finally {
         submitBtn.disabled = false
-        submitBtn.textContent = 'Envoyer →'
+        submitBtn.textContent = T.envoyer
       }
     })
   }

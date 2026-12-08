@@ -9,7 +9,7 @@
     "preview": "astro preview --port 4000 --host",
     "start": "serve -s dist -l ${PORT:-4000}",
     "lint": "echo 'no lint configured'",
-    "typecheck": "astro check",
+    "typecheck": "astro check && node scripts/verifier-i18n.mjs",
     "clean": "rm -rf dist .astro .turbo"
   },
   "dependencies": {

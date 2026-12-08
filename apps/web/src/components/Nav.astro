@@ -1,64 +1,52 @@
 ---
 import { Image } from 'astro:assets'
 import logoMark from '@/assets/brand/logo-mark-outline.png'
-import { NAV } from '@/data/site'
+import { communs } from '@/i18n/communs'
+import { adresse, adresseAutreLangue, langDe } from '@/i18n'
 
 const path = Astro.url.pathname
+const lang = langDe(path)
+const t = communs[lang].nav
+const autreLangue = adresseAutreLangue(path)
 
 // Le menu déroulant « Solutions » servait les trois segments de mai 2026
 // (mairies / campings / hôtels). Depuis le pivot il n'y a plus qu'un segment,
 // « Pour les campings », qui vit directement dans la barre : un sous-menu à une
 // entrée coûte un clic pour rien.
 // Chaque onglet ouvre un panneau avec un objet en 3D (src/scripts/menu-3d.ts).
-// Les textes ne promettent rien que le reste du site ne dise déjà.
-const PANNEAUX: Record<string, { objet: string; titre: string; texte: string; liens: { href: string; label: string }[] }> = {
-  '/la-borne': {
-    objet: 'borne',
-    titre: 'Huit casiers, un QR code, une prise.',
-    texte: 'Une borne posée près du terrain. Une prise 230 V et une carte SIM : pas de génie civil.',
-    liens: [{ href: '/la-borne', label: 'La fiche de la borne' }],
-  },
-  '/pour-qui': {
-    objet: 'football',
-    titre: 'Le camping d’abord.',
-    texte: 'Et partout où l’accueil ferme avant la fin du jeu : hôtel, village vacances, base de loisirs.',
-    liens: [
-      { href: '/pour-qui', label: 'Voir qui peut en profiter' },
-      { href: '/villages-vacances', label: 'Villages vacances' },
-    ],
-  },
-  '/tarifs': {
-    objet: 'etiquette',
-    titre: 'Les prix sont écrits.',
-    texte: 'Achat de la borne ou location à la saison. Vous le savez avant de demander un rendez-vous.',
-    liens: [
-      { href: '/tarifs', label: 'Voir les formules' },
-      { href: '/contact#formulaire', label: 'Demander un devis' },
-    ],
-  },
-  '/installation-sav': {
-    objet: 'cle',
-    titre: 'On la pose, on la suit.',
-    texte: 'Installation, mise en route, assistance, et ce qui se passe quand ça casse.',
-    liens: [{ href: '/installation-sav', label: 'Installation et assistance' }],
-  },
-  '/comment-ca-marche': {
-    objet: 'telephone',
-    titre: 'Du QR code au retour du matériel.',
-    texte: 'Cinq écrans, aucun compte à créer pour le vacancier.',
-    liens: [
-      { href: '/comment-ca-marche', label: 'Voir le parcours' },
-      { href: '/comment-ca-marche#parcours-vacancier', label: 'L’appli, écran par écran' },
-    ],
-  },
-}
-const mainNav = NAV.map((item) => ({ ...item, panneau: PANNEAUX[item.href] }))
+// Les textes (src/i18n/communs.ts) ne promettent rien que le reste du site ne dise déjà.
+const ONGLETS = [
+  { cle: 'borne', objet: 'borne' },
+  { cle: 'pourQui', objet: 'football' },
+  { cle: 'tarifs', objet: 'etiquette' },
+  { cle: 'installation', objet: 'cle' },
+  { cle: 'comment', objet: 'telephone' },
+] as const
+
+const mainNav = ONGLETS.map(({ cle, objet }) => {
+  const panneau = t.panneaux[cle]
+  return {
+    href: adresse(lang, cle),
+    label: t.labels[cle],
+    panneau: {
+      objet,
+      titre: panneau.titre,
+      texte: panneau.texte,
+      liens: panneau.liens.map((l) => ({
+        href: 'cle' in l ? adresse(lang, l.cle, l.ancre ?? '') : l.href,
+        label: l.label,
+      })),
+    },
+  }
+})
+const accueil = adresse(lang, 'accueil')
+const devisHref = adresse(lang, 'contact', '#formulaire')
 ---
 
 <nav id="nav">
   <div class="container-x">
     <div class="flex items-center justify-between gap-8">
-      <a href="/" class="flex items-center gap-2.5 no-underline" aria-label="SportLocker — accueil">
+      <a href={accueil} class="flex items-center gap-2.5 no-underline" aria-label={communs[lang].base.accueilAria}>
         <Image src={logoMark} alt="" class="w-11 h-11" width={88} height={88} densities={[1, 2]} loading="eager" />
         <span class="font-extrabold text-[1.15rem] text-white">
           Sport<span class="text-brand-400">Locker</span>
@@ -99,22 +87,32 @@ const mainNav = NAV.map((item) => ({ ...item, panneau: PANNEAUX[item.href] }))
       </ul>
 
       <div class="flex items-center gap-3">
+        {autreLangue && (
+          <a
+            href={autreLangue.href}
+            class="lang-switch"
+            lang={autreLangue.lang}
+            hreflang={autreLangue.lang}
+            aria-label={t.langue.aria}
+            title={t.langue.titre}
+          >{t.langue.label}</a>
+        )}
         <button
           type="button"
           class="btn-theme"
           data-theme-toggle
-          aria-label="Changer le thème"
-          title="Mode clair / sombre"
+          aria-label={t.themeAria}
+          title={t.themeTitle}
         >
           <span data-theme-icon>🌙</span>
         </button>
-        <a href="/contact#formulaire" class="hidden sm:inline-flex btn btn-primary btn-sm">
-          Demander un devis
+        <a href={devisHref} class="hidden sm:inline-flex btn btn-primary btn-sm">
+          {t.devis}
         </a>
         <button
           id="hamburger"
           class="md:hidden p-2 flex flex-col gap-[5px]"
-          aria-label="Menu"
+          aria-label={t.menuAria}
           aria-expanded="false"
           aria-controls="mobile-menu"
         >
@@ -137,7 +135,15 @@ const mainNav = NAV.map((item) => ({ ...item, panneau: PANNEAUX[item.href] }))
       {item.label}
     </a>
   ))}
-  <a href="/contact#formulaire" class="btn btn-primary mt-2">Demander un devis →</a>
+  {autreLangue && (
+    <a
+      href={autreLangue.href}
+      class="text-lg text-white/85 border-b border-white/10 pb-3"
+      lang={autreLangue.lang}
+      hreflang={autreLangue.lang}
+    >{t.langue.aria}</a>
+  )}
+  <a href={devisHref} class="btn btn-primary mt-2">{t.devisMobile}</a>
 </div>
 
 <script is:inline>

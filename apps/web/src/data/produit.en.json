@@ -1,0 +1,164 @@
+{
+  "_lisezMoi": "English version of produit.json. Same structure, same numbers: scripts/verifier-i18n.mjs checks it at build time. Edit produit.json first, then this file.",
+  "offres": [
+    {
+      "slug": "pilote",
+      "label": "2027 pilot season",
+      "pitch": "Try a whole season without investing anything.",
+      "prix": "€149 excl. VAT / month",
+      "prixDetail": "over the 6 months of the season, i.e. €894 excl. VAT",
+      "inclus": [
+        "Kiosk installed and stocked, in place before you open",
+        "Sports equipment supplied and replaced",
+        "App, dashboard and maintenance",
+        "We take the kiosk back at the end of the season if you don’t continue"
+      ],
+      "pourQui": "The first three sites we equip, in Vendée and Loire-Atlantique.",
+      "limite": "Three sites maximum for the 2027 season. In return: your feedback on how it is used, and our right to name your business.",
+      "vedette": true
+    },
+    {
+      "slug": "achat",
+      "label": "Purchase",
+      "pitch": "The kiosk is yours and pays for itself.",
+      "prix": "€4,500 excl. VAT",
+      "prixDetail": "kiosk installed and stocked with 12 items",
+      "recurrent": "+ €790 excl. VAT / season",
+      "recurrentDetail": "app, remote maintenance, replacement of worn equipment",
+      "inclus": [
+        "8-locker kiosk, installed and commissioned",
+        "12 items of your choice from the catalogue",
+        "Training for your reception team, 10 minutes",
+        "2-year warranty on parts and labour"
+      ],
+      "pourQui": "Operators who would rather invest once and not think about it again."
+    },
+    {
+      "slug": "location",
+      "label": "Seasonal rental",
+      "pitch": "Nothing to tie up: we install in spring and collect in autumn.",
+      "prix": "€349 excl. VAT / month",
+      "prixDetail": "over 6 months, i.e. €2,094 excl. VAT for the season",
+      "inclus": [
+        "Kiosk, equipment, app and maintenance: all included",
+        "Installed before opening, removed after closing",
+        "Immediate replacement if a fault stops it working",
+        "SportLocker remains the owner"
+      ],
+      "pourQui": "Operators whose investment budget is already committed elsewhere, or who want one more season before committing."
+    }
+  ],
+  "specs": [
+    {
+      "poste": "Lockers",
+      "valeur": "8 individual lockers",
+      "note": "one item per locker"
+    },
+    {
+      "poste": "Footprint",
+      "valeur": "≈ 90 × 50 × 180 cm (W × D × H)",
+      "note": "provisional — final after the October 2026 prototype"
+    },
+    {
+      "poste": "Mounting",
+      "valeur": "Floor or wall",
+      "note": "no civil works, no slab to pour"
+    },
+    {
+      "poste": "Power",
+      "valeur": "230 V, standard socket, ≈ 30 W on standby",
+      "note": "built-in battery backup: the kiosk keeps working through a power cut"
+    },
+    {
+      "poste": "Connection",
+      "valeur": "Built-in 4G, SIM card supplied",
+      "note": "no connection to your network, no access to your wifi"
+    },
+    {
+      "poste": "Unlocking",
+      "valeur": "Signed code checked by the kiosk itself",
+      "note": "a 4G outage does not stop your guests from borrowing"
+    },
+    {
+      "poste": "Return detection",
+      "valeur": "Closing sensor on every door"
+    },
+    {
+      "poste": "Interface",
+      "valeur": "The guest’s own smartphone",
+      "note": "no screen to break or clean"
+    },
+    {
+      "poste": "Recommended location",
+      "valeur": "Near the multi-sport court or the pool area",
+      "note": "sheltered if possible, under a canopy or covered area"
+    },
+    {
+      "poste": "Mandatory notices",
+      "valeur": "A3 kit supplied: emergency board, insurance certificate, reporting posters",
+      "note": "poster holder on the side of the kiosk or a board at reception — see docs/CONFORMITE-EAPS.md"
+    },
+    {
+      "poste": "Commissioning",
+      "valeur": "Half a day on site"
+    }
+  ],
+  "dotation": [
+    {
+      "titre": "Balls",
+      "detail": "Football, basketball, volleyball"
+    },
+    {
+      "titre": "Rackets",
+      "detail": "Table tennis, badminton, beach tennis, with balls and shuttlecocks"
+    },
+    {
+      "titre": "Beach gear",
+      "detail": "Frisbees, mölkky, boules sets"
+    },
+    {
+      "titre": "Pitch accessories",
+      "detail": "Bibs, cones, skipping ropes"
+    }
+  ],
+  "horsCatalogue": "No bikes, no paddleboards, no kayaks: only what fits in a locker and can be put away in ten seconds.",
+  "engagements": [
+    {
+      "titre": "Quote within 48 h",
+      "detail": "After a thirty-minute site visit, or a video call if you are far away."
+    },
+    {
+      "titre": "Installed in half a day",
+      "detail": "Between order and commissioning: 4 to 6 weeks, outside the series production period."
+    },
+    {
+      "titre": "On-site response within 48 h in season",
+      "detail": "Vendée, Loire-Atlantique and Charente-Maritime. We are less than an hour’s drive from most sites."
+    },
+    {
+      "titre": "2-year warranty",
+      "detail": "Parts and labour on the kiosk. Worn sports equipment is replaced under the subscription."
+    },
+    {
+      "titre": "Spare parts kept in stock",
+      "detail": "Locks, sensors, circuit boards. A lock is replaced in ten minutes without dismantling the kiosk."
+    },
+    {
+      "titre": "Operating file handed over at installation",
+      "detail": "Certificate of professional and product liability insurance, CE declaration of conformity, maintenance log, manual opening procedure in case of a fault, and the notice kit required by the French Sports Code, ready to put up (emergency board, space for your insurance certificate, reporting posters) with the procedure sheet for a serious accident."
+    }
+  ],
+  "aVotreCharge": [
+    "A 230 V socket close to the chosen spot.",
+    "Putting equipment back into empty lockers — the restocking screen tells you which ones.",
+    "Billing unreturned items to the guest’s stay account, against the deposit you already hold.",
+    "Insuring the kiosk and the loan of equipment under your multi-risk and operator’s liability policies, like your other leisure equipment (French Sports Code, art. L. 321-7).",
+    "Putting up the supplied notice kit next to the kiosk, slipping in your insurance certificate, and keeping a first-aid kit within reach — the same obligations as for your pool."
+  ],
+  "pms": {
+    "titre": "Nothing to change in your software",
+    "corps": "SportLocker does not plug into your PMS and does not ask you to change it. You see the list of what has not come back, with the guest’s name and pitch. You add it to their bill, as you already do for a bike or the laundry room.",
+    "cite": "eSeason, Naxi Commerce, Secureholiday: no adaptation needed, whichever one you use."
+  },
+  "emplacementsParBorne": 120
+}

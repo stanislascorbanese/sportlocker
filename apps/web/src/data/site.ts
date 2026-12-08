@@ -25,6 +25,8 @@
 // chiffre d'usage tant qu'aucune borne n'a fait une saison.
 
 import produit from './produit.json'
+import produitEn from './produit.en.json'
+import type { Lang } from '@/i18n'
 
 /**
  * Les faits produit — offres, spécifications, dotation, engagements — vivent
@@ -44,6 +46,12 @@ export const SITE = {
   defaultOgImage: '/og-default.png',
   twitterHandle: '@sportlocker',
 } as const
+
+/** La description par défaut, dans chaque langue. */
+export const SITE_DESCRIPTION: Record<Lang, string> = {
+  fr: SITE.description,
+  en: 'Your property’s sports equipment, available 24/7 in self-service, without tying up your reception.',
+}
 
 // Cinq entrées courtes, pas six longues : à six, la barre passait sur deux
 // lignes dès 1440 px. « Contact » est sortie — le bouton « Demander un devis »
@@ -80,6 +88,11 @@ export interface Offre {
 }
 
 export const OFFRES: Offre[] = produit.offres as Offre[]
+
+/** Les faits produit dans la langue demandée (`produit.en.json` suit la structure de `produit.json`). */
+export function produitPour(lang: Lang): typeof produit {
+  return lang === 'en' ? (produitEn as typeof produit) : produit
+}
 
 /** Repère de marché cité sur la page tarifs. */
 export const REPERE_MARCHE = {
@@ -316,7 +329,46 @@ export function buildFilAriane(nom: string, slug: string): Record<string, unknow
 /** Les segments autres que le camping, pour les listes « pour qui ». */
 export const AUTRES_SEGMENTS: TenantSegment[] = ['hotel', 'village', 'loisirs']
 
-export function buildSegmentSchemas(segment: TenantSegment = 'camping'): Record<string, unknown>[] {
+/** Le camping, en anglais : seul segment publié dans cette langue. */
+const SEGMENT_CAMPING_EN = {
+  label: 'Campsites',
+  pluralLabel: 'Campsites and outdoor accommodation',
+  audienceType: 'Campsites and outdoor accommodation',
+  serviceName: 'Sports equipment lending kiosk for campsites',
+} as const
+
+export function buildSegmentSchemas(
+  segment: TenantSegment = 'camping',
+  lang: Lang = 'fr',
+): Record<string, unknown>[] {
+  if (lang === 'en') {
+    const meta = SEGMENT_CAMPING_EN
+    const url = `${SITE.url}/en`
+    return [
+      {
+        '@type': 'Product',
+        name: meta.serviceName,
+        description:
+          `Kiosk with 8 connected lockers. Guests borrow a ball, racket or beach gear 24/7 with their stay reference, without involving reception. Audience: ${meta.pluralLabel.toLowerCase()}.`,
+        brand: { '@type': 'Brand', name: SITE.name },
+        audience: { '@type': 'BusinessAudience', name: meta.audienceType },
+        url,
+        offers: {
+          '@type': 'AggregateOffer',
+          priceCurrency: 'EUR',
+          lowPrice: 894,
+          highPrice: 5290,
+          offerCount: OFFRES.length,
+          description: 'Pilot season, purchase, or seasonal rental. Prices exclude VAT.',
+        },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: url }],
+      },
+    ]
+  }
+
   const meta = SEGMENT_META[segment]
   const url = meta.slug ? `${SITE.url}/${meta.slug}` : `${SITE.url}/`
 

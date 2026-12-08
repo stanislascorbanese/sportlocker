@@ -7,55 +7,19 @@
  * Avec `prefers-reduced-motion`, les portes et les objets changent d'état d'un
  * coup, sans délai.
  */
+import { communs } from '@/i18n/communs'
+
 type Kind = 'foot' | 'basket' | 'ping'
 type Etape = 'scan' | 'identif' | 'choix' | 'ouvert' | 'emprunt' | 'retour' | 'fini'
 
-const NOMS: Record<Kind, string> = {
-  foot: 'Ballon de football',
-  basket: 'Ballon de basket',
-  ping: 'Raquettes de ping-pong',
-}
-
-// La légende au-dessus de la scène : ce que chaque étape apporte au camping.
-const LEGENDES: Record<Etape, { atout: string; titre: string; texte: string }> = {
-  scan: {
-    atout: 'Rien à installer',
-    titre: 'Il scanne le code collé sur la borne',
-    texte: 'L’appareil photo du téléphone suffit : le code ouvre la page dans le navigateur. Pas d’application à télécharger, pas de borne à toucher.',
-  },
-  identif: {
-    atout: 'Aucun compte à créer',
-    titre: 'Il s’identifie avec son contrat de séjour',
-    texte: 'Numéro de séjour et nom de famille : ceux que votre accueil a déjà vérifiés. Ni mot de passe, ni e-mail, ni carte bancaire.',
-  },
-  choix: {
-    atout: 'Plus de file à l’accueil',
-    titre: 'Il voit ce qu’il reste, et choisit',
-    texte: 'Disponible ou déjà sorti : l’écran dit la vérité. Un article à la fois, il en reste pour les autres.',
-  },
-  ouvert: {
-    atout: 'Un emprunt nominatif',
-    titre: 'La porte s’ouvre, le numéro s’affiche',
-    texte: 'Le casier s’ouvre, son numéro est écrit sur la porte. L’emprunt est enregistré au nom du séjour, avec la date et l’heure.',
-  },
-  emprunt: {
-    atout: 'Un emprunt nominatif',
-    titre: 'Il joue, et l’accueil sait où est le ballon',
-    texte: 'Le nom du client et son emplacement apparaissent dans la liste des non-rendus, à l’accueil, jusqu’au retour.',
-  },
-  retour: {
-    atout: 'Un retour enregistré',
-    titre: 'Il rend, la borne enregistre',
-    texte: 'Un casier libre s’ouvre pour déposer le matériel. Le retour est noté tout seul : votre accueil n’a rien à vérifier.',
-  },
-  fini: {
-    atout: 'Un retour enregistré',
-    titre: 'C’est rentré, la liste se vide',
-    texte: 'Le matériel est de nouveau disponible pour le client suivant, sans que personne ait eu à compter.',
-  },
-}
+const gabarit = (modele: string, valeurs: Record<string, string | number>): string =>
+  modele.replace(/\{(\w+)\}/g, (_, cle: string) => String(valeurs[cle] ?? ''))
 
 export function demarrerDemo(racine: HTMLElement): void {
+  // Les textes viennent du dictionnaire de la langue de la page (<html lang>).
+  const T = communs[document.documentElement.lang === 'en' ? 'en' : 'fr'].demo.script
+  const NOMS: Record<Kind, string> = T.noms
+  const LEGENDES: Record<Etape, { atout: string; titre: string; texte: string }> = T.legendes
   const reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const attendre = (ms: number) => new Promise<void>((ok) => setTimeout(ok, reduit ? 0 : ms))
 
@@ -91,7 +55,7 @@ export function demarrerDemo(racine: HTMLElement): void {
       const n = compter(k)
       const span = q(`[data-stock="${k}"]`)
       const bouton = q<HTMLButtonElement>(`[data-kind="${k}"]`)
-      if (span) span.textContent = n === 0 ? 'Tout est sorti' : n === 1 ? '1 disponible' : `${n} disponibles`
+      if (span) span.textContent = n === 0 ? T.toutSorti : n === 1 ? T.unDispo : gabarit(T.nDispos, { n })
       if (bouton) bouton.disabled = n === 0
     }
     const o = q('[data-occupes]')
@@ -144,20 +108,20 @@ export function demarrerDemo(racine: HTMLElement): void {
   async function ouvrir(n: number) {
     const c = casier(n)
     c.classList.add('is-open')
-    if (etatBorne) etatBorne.textContent = `La porte du casier ${n} est ouverte.`
+    if (etatBorne) etatBorne.textContent = gabarit(T.porteOuverte, { n })
     await attendre(650)
   }
   async function fermer(n: number) {
     const c = casier(n)
     c.classList.remove('is-open', 'is-prend', 'is-depose')
-    if (etatBorne) etatBorne.textContent = 'Les huit casiers sont fermés.'
+    if (etatBorne) etatBorne.textContent = T.fermes
     await attendre(550)
   }
 
   async function scanner() {
     viseur?.classList.add('is-scan')
     qr?.classList.add('is-vise')
-    annoncer('Code lu.')
+    annoncer(T.codeLu)
     await attendre(1100)
     viseur?.classList.remove('is-scan')
     qr?.classList.remove('is-vise')
@@ -177,7 +141,7 @@ export function demarrerDemo(racine: HTMLElement): void {
     sejour = s
     nom = n
     majStocks()
-    annoncer(`Bonjour ${n}. Choisissez un article.`)
+    annoncer(gabarit(T.bonjour, { nom: n }))
     aller('choix')
   }
 
@@ -189,7 +153,7 @@ export function demarrerDemo(racine: HTMLElement): void {
     numeroPris = Number(dispo[dispo.length - 1]!.dataset.casier)
     setNum('ouvert', numeroPris)
     aller('ouvert', false)
-    annoncer(`C’est ouvert. Casier ${numeroPris}.`)
+    annoncer(gabarit(T.ouvert, { n: numeroPris }))
     await ouvrir(numeroPris)
     q<HTMLElement>('[data-ecran="ouvert"] button')?.focus({ preventScroll: true })
   }
@@ -204,7 +168,7 @@ export function demarrerDemo(racine: HTMLElement): void {
     const o = q('[data-ecran="emprunt"] [data-objet]')
     if (o) o.textContent = NOMS[choix]
     const h = q('[data-heure]')
-    if (h) h.textContent = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+    if (h) h.textContent = new Date().toLocaleTimeString(T.locale, { hour: '2-digit', minute: '2-digit' })
     const sj = q('[data-ecran="emprunt"] [data-sejour]')
     if (sj) sj.textContent = sejour
     const num = q('[data-ecran="emprunt"] [data-num]')
@@ -212,7 +176,7 @@ export function demarrerDemo(racine: HTMLElement): void {
     majStocks()
     aller('emprunt')
     majGerant()
-    annoncer(`Emprunt enregistré : ${NOMS[choix]}, casier ${numeroPris}. Il apparaît dans les non-rendus de l’accueil.`)
+    annoncer(gabarit(T.empruntEnregistre, { objet: NOMS[choix], n: numeroPris }))
   }
 
   async function rendre() {
@@ -222,7 +186,7 @@ export function demarrerDemo(racine: HTMLElement): void {
     const n = Number(libre.dataset.casier)
     setNum('retour', n)
     aller('retour', false)
-    annoncer(`Déposez le matériel dans le casier ${n}.`)
+    annoncer(gabarit(T.deposez, { n }))
     libre.dataset.k = choix
     libre.classList.add('is-depose')
     await ouvrir(n)
@@ -235,7 +199,7 @@ export function demarrerDemo(racine: HTMLElement): void {
     majStocks()
     aller('fini')
     majGerant()
-    annoncer('Retour enregistré. La liste des non-rendus est vide.')
+    annoncer(T.retourEnregistre)
   }
 
   function rejouer() {
@@ -248,8 +212,8 @@ export function demarrerDemo(racine: HTMLElement): void {
     majStocks()
     aller('scan')
     majGerant()
-    if (etatBorne) etatBorne.textContent = 'Les huit casiers sont fermés.'
-    annoncer('Démo remise au début.')
+    if (etatBorne) etatBorne.textContent = T.fermes
+    annoncer(T.remise)
   }
 
   async function agir(fn: () => void | Promise<void>) {

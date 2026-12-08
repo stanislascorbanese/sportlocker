@@ -322,6 +322,31 @@ html.light .btn-theme {
 }
 html.light .btn-theme:hover { background: rgba(0, 0, 0, 0.09); }
 
+/* Sélecteur de langue : même gabarit que le bouton de thème, cible tactile de 44 px sur mobile. */
+.lang-switch {
+  min-width: 36px; height: 36px;
+  padding: 0 10px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  transition: background 0.2s ease;
+}
+.lang-switch:hover { background: rgba(255, 255, 255, 0.12); }
+@media (max-width: 767px) { .lang-switch { min-width: 44px; height: 44px; } }
+html.light .lang-switch {
+  background: rgba(0, 0, 0, 0.05);
+  border-color: rgba(0, 0, 0, 0.1);
+  color: inherit;
+}
+
 /* ─── Hero cinématique ───────────────────────────────────────────────────────── */
 .hero-section {
   min-height: 100svh;
