@@ -2,15 +2,19 @@
 /**
  * La démo de l'appli vacancier : un téléphone qui reste à l'écran pendant qu'on
  * lit les cinq étapes. L'écran change avec l'étape qui est au milieu de la page.
- * Les écrans reprennent les textes de l'appli (AppScreen.astro) ; ici, ce que
+ * Les écrans sont de vraies captures de l'appli (PhoneCapture.astro) ; ici, ce que
  * chacun apporte au camping.
  */
-import AppScreen from '@/components/AppScreen.astro'
+import PhoneCapture from '@/components/PhoneCapture.astro'
+import '@/styles/phone-capture.css'
+import { appli } from '@/i18n/appli'
 import { langDe } from '@/i18n'
 import { comment } from '@/i18n/comment'
 
 const lang = langDe(Astro.url.pathname)
-const demo = comment[lang].demo.map((d, i) => ({ n: (i + 1) as 1 | 2 | 3 | 4 | 5, ...d }))
+const ECRANS = ['ouverture', 'identification', 'choix', 'ouvert', 'retour'] as const
+const demo = comment[lang].demo.map((d, i) => ({ n: (i + 1) as 1 | 2 | 3 | 4 | 5, ecran: ECRANS[i]!, ...d }))
+const g = appli[lang].galerie
 ---
 
 <div class="e-demo-grid" data-demo>
@@ -18,9 +22,7 @@ const demo = comment[lang].demo.map((d, i) => ({ n: (i + 1) as 1 | 2 | 3 | 4 | 5
     {demo.map((d) => (
       <li class="e-demo-step" data-step={d.n}>
         <div class="e-demo-inline" aria-hidden="true">
-          <div class="e-phone e-phone-inline">
-            <AppScreen n={d.n} />
-          </div>
+          <PhoneCapture ecran={d.ecran} decoratif />
         </div>
         <span class="e-demo-atout">{d.atout}</span>
         <h3>{d.titre}</h3>
@@ -30,13 +32,14 @@ const demo = comment[lang].demo.map((d, i) => ({ n: (i + 1) as 1 | 2 | 3 | 4 | 5
   </ol>
 
   <div class="e-demo-stick" aria-hidden="true">
-    <div class="e-device" data-step="1">
+    <div class="e-device pc-device" data-step="1">
       {demo.map((d) => (
-        <div class="e-screen-app" data-screen={d.n}>
-          <AppScreen n={d.n} />
+        <div class="pc-ecran" data-screen={d.n}>
+          <img src={`/app/${lang}/${d.ecran}.webp`} alt="" width="780" height="1688" loading="lazy" decoding="async" />
         </div>
       ))}
     </div>
+    <p class="pc-mention">{g.mention}</p>
     <div class="e-demo-dots">
       {demo.map((d) => <i data-dot={d.n}></i>)}
     </div>

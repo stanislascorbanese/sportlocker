@@ -5,10 +5,9 @@
  * préremplis), choisit un ballon ; le téléphone annonce le casier ouvert, il
  * prend le ballon, puis le rend dans un casier libre. Pas de borne dessinée :
  * le parcours se joue sur le téléphone seul.
- * Pendant ce temps, l'écran de l'accueil montre ce que le gérant voit.
  *
  * Tout est fictif et reste dans la page : rien n'est envoyé, rien n'est
- * enregistré. Les textes des écrans sont ceux de l'appli (AppScreen.astro).
+ * enregistré.
  * La logique vit dans src/scripts/demo-jouable.ts, chargée à l'approche de la
  * section pour ne rien ajouter au premier affichage.
  */
@@ -18,15 +17,21 @@ import { langDe } from '@/i18n'
 
 const d = communs[langDe(Astro.url.pathname)].demo
 const e = d.ecrans
-const g = d.gerant
+const leg = d.script.legendes
+const ORDRE = ['scan', 'identif', 'choix', 'ouvert', 'emprunt', 'retour', 'fini'] as const
 ---
 
 <div class="dj" data-demo-jouable>
-  <div class="dj-legende" data-legende>
-    <span class="dj-atout" data-legende-atout>{d.legende.atout}</span>
-    <h3 data-legende-titre>{d.legende.titre}</h3>
-    <p data-legende-texte>{d.legende.texte}</p>
+  <div class="dj-legende">
     <p class="dj-aide">{d.legende.aide}</p>
+    <ol class="dj-etapes">
+      {ORDRE.map((k) => (
+        <li data-etape={k} aria-current={k === 'scan' ? 'step' : undefined}>
+          <b>{leg[k].titre}</b>
+          <span>{leg[k].texte}</span>
+        </li>
+      ))}
+    </ol>
   </div>
 
   <div class="e-phone dj-phone" role="group" aria-label={d.ariaPhone}>
@@ -105,44 +110,6 @@ const g = d.gerant
   </div>
 
   <p class="sr-only" aria-live="polite" data-live></p>
-
-  <div class="dj-gerant">
-    <article class="dj-carte">
-      <h3>{g.accueilTitre}</h3>
-      <p class="dj-carte-sub">{g.accueilSub}</p>
-      <ul class="dj-nonrendus" data-non-rendus>
-        <li class="dj-rien" data-rien>{g.rien}</li>
-        <li class="dj-ligne" data-ligne hidden>
-          <b data-l-objet>{e.foot}</b>
-          <span>{g.sejour} <span data-l-sejour>214</span> · <span data-l-nom>Martin</span> · {g.casierMin} <span data-l-casier>4</span></span>
-        </li>
-      </ul>
-      <p class="dj-compte"><span data-occupes>5</span> {g.pleinsApres}</p>
-    </article>
-
-    <article class="dj-carte">
-      <h3>{g.parcTitre} <span class="dj-fictif">{g.fictif}</span></h3>
-      <p class="dj-carte-sub">{g.parcSub}</p>
-      <svg class="dj-plan" viewBox="0 0 320 190" role="img" aria-label={g.planAria}>
-        <rect width="320" height="190" rx="12" fill="#e4ece9" />
-        <path d="M0 150 H320 M110 150 V0 M110 70 H320" stroke="#fff" stroke-width="9" fill="none" />
-        <rect x="132" y="14" width="86" height="44" rx="6" fill="#bfe0cf" /><text x="175" y="40" text-anchor="middle" class="dj-lieu">{g.terrain}</text>
-        <rect x="236" y="88" width="64" height="48" rx="8" fill="#bcd9ea" /><text x="268" y="116" text-anchor="middle" class="dj-lieu">{g.piscine}</text>
-        <rect x="14" y="14" width="80" height="120" rx="6" fill="#d6e4dc" /><text x="54" y="78" text-anchor="middle" class="dj-lieu">{g.emplacements}</text>
-        <rect x="130" y="164" width="70" height="20" rx="6" fill="#d6e4dc" /><text x="165" y="178" text-anchor="middle" class="dj-lieu">{g.accueil}</text>
-        <g>
-          <circle cx="175" cy="70" r="11" fill="#15805f" stroke="#fff" stroke-width="3" /><text x="175" y="74" text-anchor="middle" class="dj-pin">1</text>
-          <circle cx="268" cy="70" r="11" fill="#15805f" stroke="#fff" stroke-width="3" /><text x="268" y="74" text-anchor="middle" class="dj-pin">2</text>
-          <circle cx="110" cy="150" r="11" fill="#c2410c" stroke="#fff" stroke-width="3" /><text x="110" y="154" text-anchor="middle" class="dj-pin">3</text>
-        </g>
-      </svg>
-      <ol class="dj-parc">
-        <li><i class="dj-ok"></i><span><b>1 · {g.b1}</b> {g.b1Etat}</span></li>
-        <li><i class="dj-ok"></i><span><b>2 · {g.b2}</b> {g.b2Etat}</span></li>
-        <li><i class="dj-alerte"></i><span><b>3 · {g.b3}</b> {g.b3Etat}</span></li>
-      </ol>
-    </article>
-  </div>
 </div>
 
 <script>

@@ -1,7 +1,7 @@
 ---
 import Base from '@/layouts/Base.astro'
 import ContactForm from '@/components/ContactForm.astro'
-import AppScreen from '@/components/AppScreen.astro'
+import PhoneCapture from '@/components/PhoneCapture.astro'
 import Application from '@/components/Application.astro'
 import LockerDistributor3D from '@/components/LockerDistributor3D.astro'
 import DemoJouable from '@/components/DemoJouable.astro'
@@ -43,8 +43,8 @@ const frPourEn = lang === 'en' ? 'fr' : undefined
           {t.hero.faits.map((f) => <li><b>{f.gras}</b>{f.suite}</li>)}
         </ul>
       </div>
-      <div class="e-hero-phone" aria-hidden="true">
-        <div class="e-phone"><AppScreen n={3} /></div>
+      <div class="e-hero-phone">
+        <PhoneCapture ecran="choix" eager />
       </div>
     </div>
   </section>

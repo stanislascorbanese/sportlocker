@@ -1,15 +1,17 @@
 ---
 /**
  * La section « L'application » de l'accueil : ce que voit le client, ce que voit
- * l'accueil du camping. Quatre écrans de démonstration, données fictives, dans
- * le cadre de téléphone commun (.e-phone). Textes : src/i18n/appli.ts.
+ * l'accueil du camping. Trois vraies captures de l'appli (version de démo, données
+ * fictives) dans un cadre de téléphone (PhoneCapture.astro). Textes : src/i18n/appli.ts.
  */
 import '@/styles/application.css'
 import { appli } from '@/i18n/appli'
 import { langDe } from '@/i18n'
+import PhoneCapture from '@/components/PhoneCapture.astro'
 
 const t = appli[langDe(Astro.url.pathname)]
-const e = t.ecrans
+const g = t.galerie
+const ECRANS = ['choix', 'emprunt', 'plan'] as const
 ---
 
 <div class="ap">
@@ -29,66 +31,13 @@ const e = t.ecrans
   </div>
 
   <div class="ap-ecrans" role="list">
-    <figure class="ap-fig" role="listitem">
-      <div class="e-phone ap-phone" role="img" aria-label={t.aria.plan}>
-        <div class="e-ph-bar"><i></i>SportLocker</div>
-        <p class="e-ph-title">{e.plan.titre}</p>
-        <svg class="ap-plan" viewBox="0 0 240 150" aria-hidden="true">
-          <rect width="240" height="150" rx="12" fill="#e4ece9" />
-          <path d="M0 118 H240 M84 118 V0 M84 54 H240" stroke="#fff" stroke-width="8" fill="none" />
-          <rect x="100" y="10" width="64" height="34" rx="6" fill="#bfe0cf" />
-          <rect x="176" y="68" width="50" height="38" rx="7" fill="#bcd9ea" />
-          <rect x="10" y="10" width="62" height="92" rx="6" fill="#d6e4dc" />
-          <circle cx="132" cy="54" r="11" fill="#15805f" stroke="#fff" stroke-width="3" />
-          <text x="132" y="58" text-anchor="middle" class="ap-pin">1</text>
-          <circle cx="201" cy="54" r="11" fill="#15805f" stroke="#fff" stroke-width="3" />
-          <text x="201" y="58" text-anchor="middle" class="ap-pin">2</text>
-        </svg>
-        <ul class="e-ph-list">
-          {e.plan.bornes.map((b) => <li><b>{b.n} · {b.nom}</b><span>{b.etat}</span></li>)}
-        </ul>
-        <p class="e-ph-hint">{e.plan.aide}</p>
-      </div>
-      <figcaption>{e.plan.legende}</figcaption>
-    </figure>
-
-    <figure class="ap-fig" role="listitem">
-      <div class="e-phone ap-phone" role="img" aria-label={t.aria.emprunt}>
-        <div class="e-ph-bar"><i></i>SportLocker</div>
-        <p class="e-ph-title">{e.emprunt.titre}</p>
-        <div class="ap-emprunt">
-          <b>{e.emprunt.objet}</b>
-          <span>{e.emprunt.detail}</span>
-          <span>{e.emprunt.sejour}</span>
-        </div>
-        <p class="ap-rappel">{e.emprunt.rappel}</p>
-        <div class="e-ph-btn">{e.emprunt.rendre}</div>
-      </div>
-      <figcaption>{e.emprunt.legende}</figcaption>
-    </figure>
-
-    <figure class="ap-fig" role="listitem">
-      <div class="e-phone ap-phone" role="img" aria-label={t.aria.reassort}>
-        <div class="e-ph-bar"><i></i>SportLocker</div>
-        <p class="e-ph-title">{e.reassort.titre}</p>
-        <ul class="e-ph-list">
-          {e.reassort.lignes.map((l) => <li><b>{l.borne}</b><span class="ap-orange">{l.detail}</span></li>)}
-        </ul>
-      </div>
-      <figcaption>{e.reassort.legende}</figcaption>
-    </figure>
-
-    <figure class="ap-fig" role="listitem">
-      <div class="e-phone ap-phone" role="img" aria-label={t.aria.nonRendus}>
-        <div class="e-ph-bar"><i></i>SportLocker</div>
-        <p class="e-ph-title">{e.nonRendus.titre}</p>
-        <ul class="e-ph-list">
-          {e.nonRendus.lignes.map((l) => <li><b>{l.objet}</b><span class="ap-orange">{l.detail}</span></li>)}
-        </ul>
-      </div>
-      <figcaption>{e.nonRendus.legende}</figcaption>
-    </figure>
+    {ECRANS.map((k) => (
+      <figure class="ap-fig" role="listitem">
+        <PhoneCapture ecran={k} />
+        <figcaption>{g.ecrans[k].legende}</figcaption>
+      </figure>
+    ))}
   </div>
 
-  <p class="e-note ap-note">{t.fictif}</p>
+  <p class="e-note ap-note">{g.mention}</p>
 </div>

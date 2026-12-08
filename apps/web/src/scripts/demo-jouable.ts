@@ -19,7 +19,6 @@ export function demarrerDemo(racine: HTMLElement): void {
   // Les textes viennent du dictionnaire de la langue de la page (<html lang>).
   const T = communs[document.documentElement.lang === 'en' ? 'en' : 'fr'].demo.script
   const NOMS: Record<Kind, string> = T.noms
-  const LEGENDES: Record<Etape, { atout: string; titre: string; texte: string }> = T.legendes
   const reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const attendre = (ms: number) => new Promise<void>((ok) => setTimeout(ok, reduit ? 0 : ms))
 
@@ -48,7 +47,6 @@ export function demarrerDemo(racine: HTMLElement): void {
   }
 
   const compter = (k: Kind) => casiers.filter((c) => c.k === k).length
-  const occupes = () => casiers.filter((c) => c.k).length
 
   function majStocks() {
     for (const k of ['foot', 'basket', 'ping'] as Kind[]) {
@@ -58,18 +56,14 @@ export function demarrerDemo(racine: HTMLElement): void {
       if (span) span.textContent = n === 0 ? T.toutSorti : n === 1 ? T.unDispo : gabarit(T.nDispos, { n })
       if (bouton) bouton.disabled = n === 0
     }
-    const o = q('[data-occupes]')
-    if (o) o.textContent = String(occupes())
   }
 
+  // La liste des étapes : seule l'étape en cours est ouverte.
   function legende(e: Etape) {
-    const l = LEGENDES[e]
-    const a = q('[data-legende-atout]')
-    const t = q('[data-legende-titre]')
-    const x = q('[data-legende-texte]')
-    if (a) a.textContent = l.atout
-    if (t) t.textContent = l.titre
-    if (x) x.textContent = l.texte
+    for (const li of tous('[data-etape]')) {
+      if (li.dataset.etape === e) li.setAttribute('aria-current', 'step')
+      else li.removeAttribute('aria-current')
+    }
   }
 
   function aller(e: Etape, focus = true) {
@@ -79,24 +73,6 @@ export function demarrerDemo(racine: HTMLElement): void {
     if (focus) {
       const cible = q(`[data-ecran="${e}"]`)?.querySelector<HTMLElement>('input, button:not(:disabled)')
       cible?.focus({ preventScroll: true })
-    }
-  }
-
-  function majGerant() {
-    const ligne = q('[data-ligne]')
-    const rien = q('[data-rien]')
-    const dehors = etape === 'emprunt' || etape === 'retour'
-    if (ligne) ligne.hidden = !dehors
-    if (rien) rien.hidden = dehors
-    if (dehors && choix) {
-      const set = (sel: string, v: string) => {
-        const el = q(sel)
-        if (el) el.textContent = v
-      }
-      set('[data-l-objet]', NOMS[choix])
-      set('[data-l-sejour]', sejour)
-      set('[data-l-nom]', nom)
-      set('[data-l-casier]', String(numeroPris))
     }
   }
 
@@ -168,7 +144,6 @@ export function demarrerDemo(racine: HTMLElement): void {
     if (num) num.textContent = String(numeroPris)
     majStocks()
     aller('emprunt')
-    majGerant()
     annoncer(gabarit(T.empruntEnregistre, { objet: NOMS[choix], n: numeroPris }))
   }
 
@@ -190,7 +165,6 @@ export function demarrerDemo(racine: HTMLElement): void {
     await fermer('retour')
     majStocks()
     aller('fini')
-    majGerant()
     annoncer(T.retourEnregistre)
   }
 
@@ -203,7 +177,6 @@ export function demarrerDemo(racine: HTMLElement): void {
     numeroPris = 0
     majStocks()
     aller('scan')
-    majGerant()
     annoncer(T.remise)
   }
 
@@ -240,6 +213,5 @@ export function demarrerDemo(racine: HTMLElement): void {
 
   majStocks()
   aller('scan', false)
-  majGerant()
   racine.classList.add('is-pret')
 }
