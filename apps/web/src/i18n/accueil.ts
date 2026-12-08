@@ -25,7 +25,7 @@ const fr = {
     h2: 'Essayez : de la borne au terrain, sans compte.',
     lead: 'Scannez, identifiez-vous, prenez un ballon, rendez-le : voilà ce que vit votre client, un seul écran à la fois, une seule action possible. Il n’y a rien à lui expliquer.',
     noteAvant:
-      'Côté accueil, deux écrans : le matin, les casiers à regarnir ; ensuite, ce qui n’est pas rentré, avec le nom du client et son emplacement.',
+      'Ce que voit le camping (réassort, non-rendus, suivi du parc) est décrit juste après, dans « L’application ».',
     lien: 'Le détail, pas à pas',
     noteApres: 'Écrans de la version de démonstration, noms et parc fictifs.',
   },
@@ -75,7 +75,7 @@ const en: Accueil = {
     h2: 'Try it: from the kiosk to the court, no account.',
     lead: 'Scan, identify yourself, take a ball, bring it back: this is what your guest goes through, one screen at a time, one possible action. There is nothing to explain to them.',
     noteAvant:
-      'At reception, two screens: in the morning, the lockers to restock; then what has not come back, with the guest’s name and pitch.',
+      'What the campsite sees (restocking, unreturned items, kiosk monitoring) is described just below, in “The app”.',
     lien: 'The details, step by step',
     noteApres: 'Screens from the demonstration version, fictional names and fleet.',
   },
