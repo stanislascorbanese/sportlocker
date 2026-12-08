@@ -130,6 +130,12 @@ plan free privé — on respecte la convention par discipline).
 2. ou **Build Logs** (image build)
 3. ou **HTTP Logs** (requêtes entrantes)
 
+### Démo : l'API simulée en ligne
+Service Railway séparé (`api-demo`, `SIM_DEMO_SERVER=1`), sans base ni secret.
+Pas-à-pas et garde-fou : [SIMULATEUR.md](./SIMULATEUR.md#déployer-la-démo).
+Si le service ne démarre pas, lis la première ligne des journaux : `[boot]
+SIM_DEMO_SERVER=1 refusé : …` liste ce qui le relie encore à du réel.
+
 ### Redéployer un service
 - **Auto** : tout push sur `main` redéploie les services concernés (Railway watch repo)
 - **Manuel** : Railway → service → Deployments → bouton **Deploy** en haut
