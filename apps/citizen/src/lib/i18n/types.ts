@@ -193,6 +193,43 @@ export interface Copy {
     /** La carte s'affiche mais la liste des bornes n'a pas repondu. */
     bornesIndispo: string
   }
+  /** Accueil « carte d'abord » : la carte, le volet de la borne, la recherche flottante. */
+  accueil: {
+    /** Nom accessible de la zone de carte. */
+    carteAria: string
+    rechercheLabel: string
+    procheBouton: string
+    procheEnCours: string
+    procheRefusee: string
+    procheIndispo: string
+    voirListe: string
+    voirCarte: string
+    volet: string
+    voletAgrandir: string
+    voletReduire: string
+    /** Le volet et ses trois hauteurs, dit au lecteur d'écran. */
+    voletHauteur: { reduit: string; mi: string; plein: string }
+    plusProche: string
+    toucher: (n: number) => string
+    emprunter: string
+    planCamping: string
+    casiers: string
+    articles: string
+    aucunArticle: string
+    articlesIndispo: string
+    chargementArticles: string
+    etats: { service: string; bas: string; horsligne: string }
+    /** « 3 bornes, 12 articles » : un groupe de bornes trop proches pour être séparées. */
+    groupe: (bornes: number, articles: number) => string
+    /** La carte n'a pas pu se charger : les bornes restent atteignables par la liste. */
+    secours: string
+    aucuneBorne: string
+    resultats: string
+    fermerRecherche: string
+    /** Position de la personne, sur la carte. */
+    vous: string
+    ouvrirCode: (code: string) => string
+  }
   /** Plan du camping : les bornes d'un site, leur état, et le suivi en direct (simulé). */
   plan: {
     title: string

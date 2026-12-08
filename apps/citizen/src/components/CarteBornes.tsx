@@ -2,12 +2,12 @@
 
 import 'maplibre-gl/dist/maplibre-gl.css'
 
-import type { Route } from 'next'
-import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
-import { estPlacee, type Borne, type BornePlacee } from '@/lib/bornes'
+import { regrouper, type BorneVue, type EtatFond } from '@/lib/accueil-carte'
+import { estPlacee } from '@/lib/bornes'
 import { CENTRE_DEFAUT, EMPRISE_TUILES, styleCarte } from '@/lib/carte-style'
 import { useLang } from '@/lib/i18n'
+import type { Coordonnees } from '@/lib/recherche-bornes'
 import { useTheme } from '@/lib/theme'
 
 const URL_TUILES = process.env.NEXT_PUBLIC_TUILES_URL ?? ''
@@ -42,31 +42,65 @@ function chargerMapLibre() {
 }
 
 /**
- * Carte publique des bornes.
+ * La carte d'accueil : les bornes, leur etat, et rien d'autre.
  *
  * MapLibre et pmtiles sont charges dynamiquement : ~1,3 Mo de JS qu'on ne fait
  * pas payer aux vacanciers qui arrivent par le QR code, c'est-a-dire la
- * majorite. Ils ne touchent jamais cette page.
+ * majorite. Ils ne touchent jamais /b/<code>.
  *
  * Les tuiles sont un fichier .pmtiles unique sur R2, lu par requetes HTTP
  * partielles (`Range`). Pas de serveur de tuiles, pas de cout a la requete.
  *
- * La liste des bornes vient du parent : la recherche au-dessus lit la meme
- * liste, et une API injoignable ne doit pas effacer le fond de plan — c'est la
- * liste qui dit qu'elle n'a pas pu se remplir, pas la carte.
+ * Cette carte ne decide de rien : elle montre les bornes qu'on lui donne,
+ * regroupees quand elles se recouvriraient, et dit laquelle on touche. Le volet,
+ * la recherche et le repli sans tuiles vivent dans l'ecran qui l'enveloppe. Sans
+ * tuiles (reseau coupe, fichier absent), les marqueurs restent la, poses sur un
+ * aplat neutre : la carte dit ou sont les bornes meme sans fond de plan.
  */
-export function CarteBornes({ bornes }: { bornes: Borne[] }) {
+/** Ce que les commandes flottantes masquent en haut de la carte, en px. */
+const HAUT_LIBRE_PX = 190
+
+export interface CadrageCarte {
+  /** Change pour demander un nouveau cadrage ; les memes points ne recadrent pas. */
+  cle: number
+  points: [number, number][]
+}
+
+export function CarteBornes({
+  vues,
+  selection,
+  onSelect,
+  position,
+  cadrage,
+  reserveBas,
+  onFond,
+}: {
+  vues: BorneVue[]
+  selection: string | null
+  onSelect: (serial: string) => void
+  position: Coordonnees | null
+  cadrage: CadrageCarte | null
+  /** Hauteur que le volet masque en bas, en px : le cadrage la laisse libre. */
+  reserveBas: number
+  onFond: (etat: EtatFond) => void
+}) {
   const conteneur = useRef<HTMLDivElement>(null)
-  const router = useRouter()
   const { t } = useLang()
   const { theme } = useTheme()
-  const [etat, setEtat] = useState<'chargement' | 'prete' | 'erreur'>('chargement')
+  const [etat, setEtat] = useState<EtatFond>('chargement')
   const [cause, setCause] = useState<string | null>(null)
-  // L'instance vivante, pour l'effet des marqueurs. `version` change quand
+  // L'instance vivante, pour les effets des marqueurs. `version` change quand
   // une nouvelle carte remplace l'ancienne (changement de theme), pour que
   // les marqueurs soient reposes dessus.
   const carteRef = useRef<CarteVivante | null>(null)
   const [version, setVersion] = useState(0)
+  const [zoom, setZoom] = useState(10)
+  const onSelectRef = useRef(onSelect)
+  onSelectRef.current = onSelect
+  const reserve = useRef(reserveBas)
+  reserve.current = reserveBas
+
+  useEffect(() => onFond(etat), [etat, onFond])
 
   // Depend de `theme` seulement : la carte se reconstruit pour changer de
   // palette. Mesure en dev le 17/09 avec un `console.count` en tete d'effet :
@@ -98,7 +132,8 @@ export function CarteBornes({ bornes }: { bornes: Borne[] }) {
         })
         if (annule) { m.remove(); return }
         carte = m
-        m.addControl(new NavigationControl({ showCompass: false }), 'bottom-right')
+        // En haut a droite : le bas est a la poignee du volet.
+        m.addControl(new NavigationControl({ showCompass: false }), 'top-right')
 
         // MapLibre mesure son conteneur a la construction. Si la hauteur
         // arrive apres (mise en page flex resolue plus tard, rotation de
@@ -107,7 +142,8 @@ export function CarteBornes({ bornes }: { bornes: Borne[] }) {
         observateur = new ResizeObserver(() => m.resize())
         observateur.observe(conteneur.current)
 
-        carteRef.current = { carte: m, marqueurs: [], cadree: false }
+        carteRef.current = { carte: m, marqueurs: [], vous: null, signature: '' }
+        m.on('zoomend', () => setZoom(Math.round(m.getZoom() * 2) / 2))
         setVersion((v) => v + 1)
 
         // `termine` : la carte a repondu, en bien ou en mal. Une erreur qui
@@ -156,8 +192,10 @@ export function CarteBornes({ bornes }: { bornes: Borne[] }) {
     }
   }, [theme])
 
-  // Les marqueurs suivent la liste : poses quand elle arrive, reposes quand
-  // la carte change de theme, retires si la liste change.
+  // Les marqueurs suivent la liste, le zoom (regroupement), la borne choisie et
+  // l'etat en direct. Reposes seulement si quelque chose a change : un
+  // rafraichissement du suivi qui ne bouge rien ne doit pas faire perdre le
+  // focus clavier.
   useEffect(() => {
     const vivante = carteRef.current
     if (!vivante) return
@@ -167,72 +205,179 @@ export function CarteBornes({ bornes }: { bornes: Borne[] }) {
       const { Marker } = await chargerMapLibre()
       if (annule || carteRef.current !== vivante) return
 
+      const placees = vues.filter(estPlacee)
+      const groupes = regrouper(
+        placees.map((b) => ({ id: b.serialNumber, lng: b.longitude, lat: b.latitude })),
+        zoom,
+      ).sort((a, b) => a.lng - b.lng || b.lat - a.lat)
+      const parSerial = new globalThis.Map(placees.map((b) => [b.serialNumber, b] as const))
+
+      const signature = JSON.stringify([
+        t.accueil.etats,
+        selection,
+        groupes.map((g) => [
+          g.membres,
+          g.membres.map((s) => parSerial.get(s)?.compte),
+          g.membres.map((s) => parSerial.get(s)?.etat),
+        ]),
+      ])
+      if (signature === vivante.signature) return
+      vivante.signature = signature
+
+      const focus = document.activeElement
+      const refocaliser = focus instanceof HTMLElement && focus.dataset.marqueur
+        ? focus.dataset.marqueur
+        : null
+
       for (const ancien of vivante.marqueurs) ancien.remove()
       vivante.marqueurs = []
 
-      const placees = bornes.filter(estPlacee)
-      for (const b of placees) {
-        const el = document.createElement('button')
-        el.type = 'button'
-        el.className = 'marqueur-borne'
-        el.dataset.vide = b.idleLockers === 0 ? '1' : '0'
-        el.textContent = String(b.idleLockers)
-        el.setAttribute('aria-label', etiquette(b, t.carte.disponibles, t.carte.vide))
-        el.addEventListener('click', () => {
-          router.push(`/b/${encodeURIComponent(b.serialNumber)}` as Route)
-        })
+      for (const g of groupes) {
+        // L'element que MapLibre deplace porte un `transform` en ligne : on ne
+        // pose donc ni style ni transition dessus, seulement sur le bouton dedans.
+        const el = document.createElement('div')
+        const bouton = document.createElement('button')
+        bouton.type = 'button'
+        el.append(bouton)
+
+        if (g.membres.length === 1) {
+          const b = parSerial.get(g.membres[0]!)!
+          bouton.className = 'marqueur-borne'
+          bouton.dataset.etat = b.etat
+          bouton.dataset.marqueur = b.serialNumber
+          bouton.textContent = b.etat === 'horsligne' ? '–' : String(b.compte)
+          bouton.setAttribute('aria-pressed', String(selection === b.serialNumber))
+          bouton.setAttribute('aria-label', etiquette(b, t.accueil.etats[b.etat], t.carte.disponibles, t.carte.vide))
+          bouton.addEventListener('click', () => onSelectRef.current(b.serialNumber))
+        } else {
+          const membres = g.membres.map((s) => parSerial.get(s)!)
+          const articles = membres.reduce((n, b) => n + (b.etat === 'horsligne' ? 0 : b.compte), 0)
+          bouton.className = 'marqueur-groupe'
+          bouton.dataset.marqueur = `groupe:${g.membres.join('+')}`
+          bouton.textContent = String(membres.length)
+          bouton.setAttribute('aria-label', t.accueil.groupe(membres.length, articles))
+          bouton.addEventListener('click', () => {
+            const lons = membres.map((b) => b.longitude)
+            const lats = membres.map((b) => b.latitude)
+            vivante.carte.fitBounds(
+              [[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]],
+              { padding: 80, maxZoom: 17, duration: mouvementReduit() ? 0 : 350 },
+            )
+          })
+        }
         vivante.marqueurs.push(
-          new Marker({ element: el }).setLngLat([b.longitude, b.latitude]).addTo(vivante.carte),
+          new Marker({ element: el, anchor: 'center' }).setLngLat([g.lng, g.lat]).addTo(vivante.carte),
         )
       }
 
-      // Si des bornes existent, on cadre dessus plutot que sur un centre fixe
-      // — une fois : pas a chaque rafraichissement de la liste, la personne
-      // a peut-etre deja deplace la carte.
-      if (placees.length > 0 && !vivante.cadree) {
-        vivante.cadree = true
-        const lons = placees.map((b) => b.longitude)
-        const lats = placees.map((b) => b.latitude)
-        vivante.carte.fitBounds(
-          [[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]],
-          { padding: 64, maxZoom: 14, animate: false },
-        )
+      if (refocaliser) {
+        const retour = conteneur.current?.querySelector<HTMLElement>(`[data-marqueur="${CSS.escape(refocaliser)}"]`)
+        retour?.focus({ preventScroll: true })
       }
     })()
 
     return () => { annule = true }
-  }, [bornes, version, router, t])
+  }, [vues, selection, zoom, version, t])
+
+  // La borne choisie (au marqueur ou a la recherche) vient au centre de ce que
+  // le volet laisse voir.
+  useEffect(() => {
+    const vivante = carteRef.current
+    const b = vues.find((v) => v.serialNumber === selection)
+    if (!vivante || !b || !estPlacee(b)) return
+    vivante.carte.easeTo({
+      center: [b.longitude, b.latitude],
+      zoom: Math.max(vivante.carte.getZoom(), 13),
+      offset: [0, (HAUT_LIBRE_PX - reserve.current) / 2],
+      duration: mouvementReduit() ? 0 : 400,
+    })
+    // Les vues changent a chaque tic du suivi en direct : seule la borne choisie recadre.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selection, version])
+
+  // Cadrage demande par l'ecran : a l'arrivee sur toutes les bornes, ou sur
+  // « Pres de moi ». Rejoue apres un changement de theme pour garder la vue.
+  useEffect(() => {
+    const vivante = carteRef.current
+    if (!vivante || !cadrage || cadrage.points.length === 0) return
+    const lons = cadrage.points.map((p) => p[0])
+    const lats = cadrage.points.map((p) => p[1])
+    vivante.carte.fitBounds(
+      [[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]],
+      {
+        padding: { top: HAUT_LIBRE_PX, left: 56, right: 56, bottom: reserve.current + 48 },
+        maxZoom: 14,
+        duration: 0,
+      },
+    )
+  }, [cadrage, version])
+
+  // La personne elle-meme, en un point : pas stockee, pas envoyee, juste dessinee.
+  useEffect(() => {
+    const vivante = carteRef.current
+    if (!vivante) return
+    let annule = false
+    ;(async () => {
+      const { Marker } = await chargerMapLibre()
+      if (annule || carteRef.current !== vivante) return
+      vivante.vous?.remove()
+      vivante.vous = null
+      if (!position) return
+      const el = document.createElement('div')
+      el.className = 'marqueur-vous'
+      el.setAttribute('role', 'img')
+      el.setAttribute('aria-label', t.accueil.vous)
+      vivante.vous = new Marker({ element: el }).setLngLat([position.longitude, position.latitude]).addTo(vivante.carte)
+    })()
+    return () => { annule = true }
+  }, [position, version, t])
+
+  // Flèches : d'un marqueur au suivant, dans l'ordre de gauche à droite. Le Tab
+  // fait déjà le tour, mais sur une carte on attend les flèches.
+  function surTouche(e: React.KeyboardEvent<HTMLDivElement>) {
+    const sens = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0
+    if (sens === 0 || !(e.target instanceof HTMLElement) || !e.target.dataset.marqueur) return
+    const tous = [...(conteneur.current?.querySelectorAll<HTMLElement>('[data-marqueur]') ?? [])]
+    const i = tous.indexOf(e.target)
+    const suivant = tous[(i + sens + tous.length) % tous.length]
+    if (suivant && suivant !== e.target) {
+      e.preventDefault()
+      suivant.focus()
+    }
+  }
 
   return (
-    <div className="relative flex-1">
-      <div ref={conteneur} className="h-[60vh] min-h-[22rem] w-full overflow-hidden rounded-card" />
-      {etat !== 'prete' && (
-        <div className="absolute inset-0 grid place-items-center rounded-card bg-surface-2 px-6 text-center">
-          <div>
-            <p className="text-ink-muted">
-              {etat === 'erreur' ? t.carte.erreur : t.carte.chargement}
-            </p>
-            {/* En developpement seulement : la cause reelle, sous les yeux,
-                plutot qu'a chercher dans la console. */}
-            {process.env.NODE_ENV !== 'production' && cause && (
-              <p className="mt-3 max-w-md break-words font-mono text-meta text-danger">{cause}</p>
-            )}
-          </div>
-        </div>
+    <div
+      className={`absolute inset-0 ${etat === 'erreur' ? 'bg-surface-2' : ''}`}
+      role="group"
+      aria-label={t.accueil.carteAria}
+      onKeyDown={surTouche}
+    >
+      <div ref={conteneur} className="h-full w-full overflow-hidden" />
+      {/* En developpement seulement : la cause reelle, sous les yeux, plutot
+          qu'a chercher dans la console. */}
+      {process.env.NODE_ENV !== 'production' && etat === 'erreur' && cause && (
+        <p className="absolute inset-x-4 bottom-52 max-w-md break-words font-mono text-meta text-danger">{cause}</p>
       )}
     </div>
   )
 }
 
+function mouvementReduit(): boolean {
+  return typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+}
+
 interface CarteVivante {
   carte: import('maplibre-gl').Map
   marqueurs: import('maplibre-gl').Marker[]
-  /** Deja cadree sur les bornes : on ne le refait pas dans le dos de la personne. */
-  cadree: boolean
+  vous: import('maplibre-gl').Marker | null
+  /** Ce qui est dessine : si rien n'a change, on ne touche a rien. */
+  signature: string
 }
 
-function etiquette(b: BornePlacee, dispo: string, vide: string): string {
-  return b.idleLockers === 0
-    ? `${b.name} — ${vide}`
-    : `${b.name} — ${b.idleLockers} ${dispo}`
+function etiquette(b: BorneVue, etat: string, dispo: string, vide: string): string {
+  if (b.etat === 'horsligne') return `${b.name} — ${etat}`
+  return b.compte === 0
+    ? `${b.name} — ${etat}, ${vide}`
+    : `${b.name} — ${etat}, ${b.compte} ${dispo}`
 }

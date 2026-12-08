@@ -14,7 +14,7 @@ describe('bornes de test', () => {
 
   it('laisse passer les vraies bornes, même quand le nom contient les mêmes lettres', () => {
     expect(estBorneDeTest({ name: 'Plage des Demoiselles' })).toBe(false)
-    expect(estBorneDeTest({ name: 'Camping Les Places Dorées' })).toBe(false)
+    expect(estBorneDeTest({ name: 'Camping des Dunes' })).toBe(false)
     expect(estBorneDeTest({ name: 'Contestable' })).toBe(false)
   })
 

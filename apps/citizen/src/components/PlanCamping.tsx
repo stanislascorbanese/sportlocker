@@ -127,13 +127,6 @@ export function DetailBorne({ borne }: { borne: BorneParc }) {
   const { t } = useLang()
   const { aPrendre, libres } = resumeBorne(borne)
 
-  const libelleCasier = (c: Casier) => {
-    if (c.state === 'idle') return c.kind ? t.plan.casiers.dispo : t.plan.casiers.vide
-    if (c.state === 'active') return t.plan.casiers.sorti
-    if (c.state === 'returning') return t.plan.casiers.ouvert
-    return t.plan.casiers.maintenance
-  }
-
   return (
     <div className="card flex flex-col gap-3">
       <div className="flex items-baseline justify-between gap-2">
@@ -143,6 +136,28 @@ export function DetailBorne({ borne }: { borne: BorneParc }) {
       <p className="text-[0.9375rem] text-ink-muted">
         {t.plan.take(aPrendre)} · {t.plan.free(libres)}
       </p>
+      <GrilleCasiers borne={borne} />
+    </div>
+  )
+}
+
+/**
+ * Les casiers d'une borne en grille, avec leur légende. Partagée entre le plan
+ * du camping et le volet de la carte d'accueil : un casier ne doit pas avoir
+ * deux dessins selon l'écran où on le regarde.
+ */
+export function GrilleCasiers({ borne }: { borne: BorneParc }) {
+  const { t } = useLang()
+
+  const libelleCasier = (c: Casier) => {
+    if (c.state === 'idle') return c.kind ? t.plan.casiers.dispo : t.plan.casiers.vide
+    if (c.state === 'active') return t.plan.casiers.sorti
+    if (c.state === 'returning') return t.plan.casiers.ouvert
+    return t.plan.casiers.maintenance
+  }
+
+  return (
+    <>
       <ul className="grid grid-cols-4 gap-2" aria-label={borne.serial}>
         {borne.lockers.map((c) => (
           <li
@@ -163,7 +178,7 @@ export function DetailBorne({ borne }: { borne: BorneParc }) {
         <LegendeCasier cls={FOND_CASIER.active} texte={t.plan.casiers.sorti} />
         <LegendeCasier cls={FOND_CASIER.returning} texte={t.plan.casiers.ouvert} />
       </dl>
-    </div>
+    </>
   )
 }
 

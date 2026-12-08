@@ -10,9 +10,19 @@ import { ThemeToggle } from './ThemeToggle'
  * les deux réglages à droite sont les seuls qu'il puisse avoir besoin de
  * toucher, et il les touche une fois.
  */
-export function TopBar({ siteName }: { siteName?: string | undefined }) {
+export function TopBar({
+  siteName,
+  compact = false,
+}: {
+  siteName?: string | undefined
+  /** Accueil carte : l'en-tête garde la place de la carte, et se pose à ras du bord. */
+  compact?: boolean
+}) {
   return (
-    <header className="mb-6 flex items-center justify-between gap-2">
+    <header
+      className={`flex items-center justify-between gap-2 ${compact ? 'shrink-0 px-4 pb-2' : 'mb-6'}`}
+      style={compact ? { paddingTop: 'calc(var(--safe-top) + 0.5rem)' } : undefined}
+    >
       <Link href="/" className="flex min-w-0 flex-1 items-center gap-2">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/logo-mark.png" alt="" width={32} height={32} className="h-8 w-8 shrink-0" />

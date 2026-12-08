@@ -28,12 +28,12 @@ export type Borne = z.infer<typeof Borne>
 /** Une borne n'est plaçable que si elle a ete geocodee. */
 export type BornePlacee = Borne & { latitude: number; longitude: number }
 
-export function estPlacee(b: Borne): b is BornePlacee {
+export function estPlacee<T extends Borne>(b: T): b is T & { latitude: number; longitude: number } {
   return b.latitude !== null && b.longitude !== null
 }
 
 const BORNES_DEMO: Borne[] = [
-  { serialNumber: 'SL-001', name: 'Camping Les Places Dorées', status: 'online',
+  { serialNumber: 'SL-001', name: 'Camping des Dunes', status: 'online',
     idleLockers: 5, latitude: 46.7900, longitude: -1.9550,
     addressLine: 'Saint-Jean-de-Monts' },
   { serialNumber: 'SL-002', name: 'Plage des Demoiselles', status: 'online',
