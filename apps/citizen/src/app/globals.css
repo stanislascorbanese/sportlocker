@@ -140,29 +140,88 @@
   }
 }
 
-/* Marqueur de borne sur la carte publique.
-   Vert = des articles sont libres, le chiffre est leur nombre.
-   Gris = borne vide — meme convention que l'ecran borne vide. */
+/* Marqueurs de la carte d'accueil.
+   Le chiffre est le nombre d'articles a prendre. L'etat se lit a trois
+   signes redondants — la couleur, la FORME et un mot dans l'aria-label — pour
+   qu'un daltonien ou un ecran au soleil ne perde rien :
+     en service   = rond plein, vert
+     bas de stock = carre arrondi, ambre, liseré interieur
+     hors ligne   = rond en pointilles, gris, tiret au lieu du chiffre */
 .marqueur-borne {
   display: grid;
   place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 2.75rem;
+  height: 2.75rem;
   border-radius: 9999px;
   border: 2px solid rgb(var(--sl-bg));
   background: rgb(var(--sl-brand));
   color: rgb(var(--sl-on-brand));
-  font-weight: 600;
-  font-size: 0.9375rem;
+  font-weight: 700;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.35);
+  cursor: pointer;
+  transition: transform 120ms ease-out;
+}
+.marqueur-borne[data-etat='bas'] {
+  border-radius: 0.8rem;
+  background: rgb(var(--sl-warn));
+  color: rgb(var(--sl-surface));
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.35), inset 0 0 0 2px rgb(var(--sl-surface) / 0.55);
+}
+.marqueur-borne[data-etat='horsligne'] {
+  background: rgb(var(--sl-surface-2));
+  color: rgb(var(--sl-ink-muted));
+  border: 2px dashed rgb(var(--sl-ink-muted));
+}
+.marqueur-borne[aria-pressed='true'] {
+  transform: scale(1.18);
+  outline: 3px solid rgb(var(--sl-ink));
+  outline-offset: 2px;
+  z-index: 2;
+}
+.marqueur-borne:focus-visible,
+.marqueur-groupe:focus-visible {
+  outline: 3px solid rgb(var(--sl-ink));
+  outline-offset: 3px;
+}
+
+/* Un groupe de bornes trop proches pour etre separees : un anneau double,
+   volontairement different d'une borne seule. Le chiffre est le nombre de bornes. */
+.marqueur-groupe {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 9999px;
+  border: 4px double rgb(var(--sl-brand));
+  background: rgb(var(--sl-surface));
+  color: rgb(var(--sl-ink));
+  font-weight: 700;
+  font-size: 1.0625rem;
   font-variant-numeric: tabular-nums;
   box-shadow: 0 2px 8px rgb(0 0 0 / 0.35);
   cursor: pointer;
 }
-.marqueur-borne[data-vide='1'] {
-  background: rgb(var(--sl-surface-2));
-  color: rgb(var(--sl-ink-muted));
+
+/* Ou se trouve la personne : un point, sans aucune action. */
+.marqueur-vous {
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 9999px;
+  background: rgb(var(--sl-ink));
+  border: 3px solid rgb(var(--sl-surface));
+  box-shadow: 0 0 0 2px rgb(var(--sl-ink)), 0 2px 6px rgb(0 0 0 / 0.4);
+  pointer-events: none;
 }
-.marqueur-borne:focus-visible {
-  outline: 2px solid rgb(var(--sl-brand));
-  outline-offset: 2px;
+
+/* Volet de la borne : sa hauteur est l'etat, la transition ne fait que l'adoucir. */
+.volet-borne {
+  transition: height 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Les commandes flottantes (recherche, « Pres de moi ») occupent le haut de la
+   carte : le zoom se place dessous, a droite, la ou rien d'autre ne le couvre. */
+.maplibregl-ctrl-top-right {
+  margin-top: 7.75rem;
 }
