@@ -1,0 +1,94 @@
+/*
+ * Cadre de téléphone pour les vraies captures de l'appli (PhoneCapture.astro).
+ * L'écran garde le rapport 780 × 1688 : rien ne se superpose, rien ne se coupe.
+ */
+.sport .pc {
+  position: relative;
+  width: 100%;
+  padding: 9px;
+  border-radius: 38px;
+  background: linear-gradient(160deg, #202f41, #0f1823);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 30px 60px -28px rgba(0, 0, 0, 0.7);
+}
+.sport .pc img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 780 / 1688;
+  border-radius: 30px;
+  background: #0f1823;
+}
+
+/* Le grand téléphone du haut de page. */
+.sport .e-hero-phone .pc {
+  width: min(290px, 100%);
+  transform: rotate(3.5deg);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 50px 90px -30px rgba(0, 0, 0, 0.85),
+    0 0 80px -30px rgba(214, 242, 58, 0.35);
+}
+@media (max-width: 959px) {
+  .sport .e-hero-phone .pc {
+    transform: none;
+    width: min(240px, 70vw);
+  }
+}
+
+/* Le téléphone fixe de la démo « comment ça marche » : les écrans se superposent
+   volontairement (même case de grille), un seul est visible à la fois. */
+.sport .e-device.pc-device {
+  width: min(290px, 100%);
+  height: auto;
+  padding: 9px;
+  border-radius: 38px;
+  display: grid;
+  overflow: hidden;
+}
+.sport .e-device.pc-device::before {
+  display: none;
+}
+.sport .pc-device .pc-ecran {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transform: translateY(14px) scale(0.985);
+  transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.sport .pc-device .pc-ecran img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 780 / 1688;
+  border-radius: 30px;
+}
+.sport .pc-device[data-step='1'] [data-screen='1'],
+.sport .pc-device[data-step='2'] [data-screen='2'],
+.sport .pc-device[data-step='3'] [data-screen='3'],
+.sport .pc-device[data-step='4'] [data-screen='4'],
+.sport .pc-device[data-step='5'] [data-screen='5'] {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sport .pc-device .pc-ecran {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* Dans la liste des étapes, sur mobile. */
+.sport .e-demo-inline .pc {
+  width: min(220px, 62vw);
+  margin: 0 auto;
+}
+.sport .pc-mention {
+  margin: 14px 0 0;
+  max-width: 290px;
+  font-size: 0.74rem;
+  line-height: 1.4;
+  text-align: center;
+  color: var(--e-ink-2);
+}

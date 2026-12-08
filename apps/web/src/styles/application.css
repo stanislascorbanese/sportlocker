@@ -1,6 +1,6 @@
 /*
  * La section « L'application » de l'accueil (src/components/Application.astro).
- * Texte à gauche, quatre écrans de démonstration à droite. Sur mobile, les
+ * Texte à gauche, trois captures réelles à droite. Sur mobile, les
  * écrans défilent à l'horizontale dans leur propre rail : la page ne déborde pas.
  * Tout est scopé sous `.sport`.
  */
@@ -45,7 +45,7 @@
   font-weight: 600;
 }
 
-/* Les écrans : un rail horizontal sur mobile, une grille 2 × 2 au-delà. */
+/* Les écrans : un rail horizontal sur mobile, trois colonnes au-delà. */
 .sport .ap-ecrans {
   display: flex;
   gap: 16px;
@@ -55,59 +55,15 @@
   -webkit-overflow-scrolling: touch;
 }
 .sport .ap-fig {
-  flex: 0 0 min(250px, 74vw);
+  flex: 0 0 min(230px, 66vw);
   margin: 0;
   scroll-snap-align: start;
 }
 .sport .ap-fig figcaption {
-  margin-top: 4px;
+  margin-top: 12px;
   font-size: 0.86rem;
   font-weight: 600;
   color: var(--e-ink);
-}
-.sport .ap-phone {
-  width: 100%;
-  min-height: 330px;
-  margin: 0 0 12px;
-}
-.sport .ap-plan {
-  width: 100%;
-  height: auto;
-  border-radius: 12px;
-}
-.sport .ap-pin {
-  font: 700 11px var(--e-ui);
-  fill: #fff;
-}
-.sport .ap-emprunt {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 12px 14px;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-}
-.sport .ap-emprunt b {
-  font-size: 1rem;
-}
-.sport .ap-emprunt span {
-  font-size: 0.78rem;
-  color: var(--e-ink-2);
-}
-.sport .ap-rappel {
-  margin: 0;
-  padding: 10px 12px;
-  border-radius: 12px;
-  font-size: 0.78rem;
-  font-weight: 600;
-  line-height: 1.4;
-  color: #f6c453;
-  background: rgba(246, 196, 83, 0.12);
-  border: 1px solid rgba(246, 196, 83, 0.45);
-}
-.sport .e-ph-list .ap-orange {
-  color: #f6c453;
 }
 .sport .ap-note {
   margin: 0;
@@ -115,7 +71,7 @@
 
 @media (min-width: 960px) {
   .sport .ap {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 560px);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 620px);
     gap: 56px;
     align-items: start;
   }
@@ -124,10 +80,10 @@
   }
   .sport .ap-ecrans {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     overflow: visible;
     padding: 0;
-    gap: 24px 20px;
+    gap: 20px 16px;
   }
   .sport .ap-fig {
     flex: none;

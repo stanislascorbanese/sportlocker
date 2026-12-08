@@ -1,0 +1,32 @@
+---
+/**
+ * Une vraie capture de l'appli vacancier (version de démonstration, données
+ * fictives) dans un cadre de téléphone en CSS. Les images sont dans
+ * public/app/{fr,en}/*.webp, 780 × 1688.
+ */
+import '@/styles/phone-capture.css'
+import { langDe } from '@/i18n'
+import { appli } from '@/i18n/appli'
+
+export type Ecran = 'ouverture' | 'identification' | 'choix' | 'ouvert' | 'emprunt' | 'retour' | 'plan'
+interface Props {
+  ecran: Ecran
+  eager?: boolean
+  decoratif?: boolean
+  class?: string
+}
+const { ecran, eager = false, decoratif = false, class: cls = '' } = Astro.props
+const lang = langDe(Astro.url.pathname)
+const alt = decoratif ? '' : appli[lang].galerie.ecrans[ecran].alt
+---
+
+<div class={`pc ${cls}`.trim()}>
+  <img
+    src={`/app/${lang}/${ecran}.webp`}
+    alt={alt}
+    width="780"
+    height="1688"
+    loading={eager ? 'eager' : 'lazy'}
+    decoding="async"
+  />
+</div>

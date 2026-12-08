@@ -26,47 +26,17 @@ const fr = {
       { gras: 'Le suivi du parc :', suite: ' état de chaque borne, porte restée ouverte, borne hors ligne, stock bas.' },
     ],
   },
-  ecrans: {
-    plan: {
-      legende: 'Le plan du camping',
-      titre: 'Camping Les Dunes',
-      aide: 'Touchez une borne pour voir ses casiers.',
-      bornes: [
-        { n: '1', nom: 'Terrain multisports', etat: '3 casiers libres' },
-        { n: '2', nom: 'Piscine', etat: '5 casiers libres' },
-      ],
+  galerie: {
+    mention: 'Captures de la version de démonstration de l’appli, données fictives.',
+    ecrans: {
+      ouverture: { legende: 'La page s’ouvre depuis le code', alt: 'Capture de l’appli : la page d’identification qui s’ouvre après le scan du code, avec les champs numéro de séjour et nom de famille.' },
+      identification: { legende: 'Séjour et nom, rien d’autre', alt: 'Capture de l’appli : le numéro de séjour 214 et le nom Martin saisis, avec le bouton Continuer.' },
+      choix: { legende: 'Il voit ce qu’il reste', alt: 'Capture de l’appli : la liste des articles disponibles, ballons et raquettes, avec le nombre d’exemplaires et un article déjà sorti grisé.' },
+      ouvert: { legende: 'Le casier s’ouvre', alt: 'Capture de l’appli : le casier 4 est ouvert, avec le ballon de football à prendre.' },
+      emprunt: { legende: 'Son emprunt, avec le rappel', alt: 'Capture de l’appli : le suivi de l’emprunt avec le casier de prise, le casier libre pour le rendre et un rappel de retour au bout de trois heures.' },
+      retour: { legende: 'Il rend', alt: 'Capture de l’appli : le casier 7 est ouvert pour déposer le ballon, avec le bouton Terminé.' },
+      plan: { legende: 'Le plan du camping', alt: 'Capture de l’appli : le plan d’un camping fictif avec ses bornes, le détail des casiers libres de la borne choisie et le journal en direct.' },
     },
-    emprunt: {
-      legende: 'Son emprunt',
-      titre: 'Votre emprunt',
-      objet: 'Ballon de football',
-      detail: 'Casier 4 · pris à 10:00',
-      sejour: 'Séjour 214',
-      rappel: 'Pensez à rendre votre article.',
-      rendre: 'Je le rends',
-    },
-    reassort: {
-      legende: 'La liste de réassort',
-      titre: 'À regarnir',
-      lignes: [
-        { borne: 'Terrain multisports', detail: 'casiers 3 et 7' },
-        { borne: 'Piscine', detail: 'casier 2' },
-      ],
-    },
-    nonRendus: {
-      legende: 'La liste des non-rendus',
-      titre: 'Non rendus',
-      lignes: [
-        { objet: 'Raquette de plage', detail: 'séjour 305 · Lefèvre · emplacement 58' },
-      ],
-    },
-  },
-  fictif: 'Écrans de démonstration, noms et chiffres fictifs. Le plan et le suivi du parc sont montrés avec des données inventées.',
-  aria: {
-    plan: 'Écran de démonstration : plan d’un camping fictif avec deux bornes et leurs casiers libres.',
-    emprunt: 'Écran de démonstration : le suivi d’un emprunt, avec un rappel de retour.',
-    reassort: 'Écran de démonstration : la liste des casiers à regarnir.',
-    nonRendus: 'Écran de démonstration : la liste des articles non rendus.',
   },
 }
 
@@ -92,47 +62,17 @@ const en: Appli = {
       { gras: 'Fleet tracking:', suite: ' the state of each kiosk, a door left open, a kiosk offline, low stock.' },
     ],
   },
-  ecrans: {
-    plan: {
-      legende: 'The campsite map',
-      titre: 'Camping Les Dunes',
-      aide: 'Tap a kiosk to see its lockers.',
-      bornes: [
-        { n: '1', nom: 'Multi-sport court', etat: '3 free lockers' },
-        { n: '2', nom: 'Swimming pool', etat: '5 free lockers' },
-      ],
+  galerie: {
+    mention: 'Screenshots of the app’s demonstration version, made-up data.',
+    ecrans: {
+      ouverture: { legende: 'The page opens from the code', alt: 'App screenshot: the identification page that opens after scanning the code, with the booking number and surname fields.' },
+      identification: { legende: 'Stay number and name, nothing else', alt: 'App screenshot: booking number 214 and surname Martin filled in, with the Continue button.' },
+      choix: { legende: 'They see what is left', alt: 'App screenshot: the list of available items, balls and rackets, with how many are left and one item already out, greyed.' },
+      ouvert: { legende: 'The locker opens', alt: 'App screenshot: locker 4 is open, with the football to take.' },
+      emprunt: { legende: 'Their loan, with the reminder', alt: 'App screenshot: loan tracking with the pick-up locker, the free locker to return it and a return reminder after three hours.' },
+      retour: { legende: 'They return it', alt: 'App screenshot: locker 7 is open to put the ball back, with the Done button.' },
+      plan: { legende: 'The campsite map', alt: 'App screenshot: the map of a fictional campsite with its kiosks, the free lockers of the chosen kiosk and the live log.' },
     },
-    emprunt: {
-      legende: 'Their loan',
-      titre: 'Your loan',
-      objet: 'Football',
-      detail: 'Locker 4 · taken at 10:00',
-      sejour: 'Stay 214',
-      rappel: 'Remember to return your item.',
-      rendre: 'I’m returning it',
-    },
-    reassort: {
-      legende: 'The restocking list',
-      titre: 'To restock',
-      lignes: [
-        { borne: 'Multi-sport court', detail: 'lockers 3 and 7' },
-        { borne: 'Swimming pool', detail: 'locker 2' },
-      ],
-    },
-    nonRendus: {
-      legende: 'The not-returned list',
-      titre: 'Not returned',
-      lignes: [
-        { objet: 'Beach racket', detail: 'stay 305 · Lefèvre · pitch 58' },
-      ],
-    },
-  },
-  fictif: 'Demonstration screens, made-up names and figures. The map and the fleet tracking are shown with invented data.',
-  aria: {
-    plan: 'Demonstration screen: the map of a fictional campsite with two kiosks and their free lockers.',
-    emprunt: 'Demonstration screen: tracking a loan, with a return reminder.',
-    reassort: 'Demonstration screen: the list of lockers to restock.',
-    nonRendus: 'Demonstration screen: the list of items not returned.',
   },
 }
 
