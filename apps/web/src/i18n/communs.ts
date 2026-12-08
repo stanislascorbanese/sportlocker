@@ -67,6 +67,17 @@ const fr = {
     menuAria: 'Menu',
     langue: { label: 'EN', aria: 'English version', titre: 'English' },
   },
+  hero: {
+    enLigne: 'En ligne · 8 casiers libres',
+    emprunt: 'Emprunt en 30 secondes',
+  },
+  finalCta: {
+    title: 'Vos terrains méritent du matériel.',
+    sub: '15 minutes pour voir si SportLocker a du sens pour votre site. Aucun engagement au-delà de la conversation.',
+    devis: 'Demander un devis',
+    comment: 'Voir comment ça marche',
+    fine: 'Devis sous 48 h ouvrées · Sans engagement · Visite offerte en Vendée, Loire-Atlantique et Charente-Maritime',
+  },
   footer: {
     resume:
       'Bornes de prêt de matériel sportif pour les hébergements de loisirs de la côte atlantique. Conçues et installées depuis la Vendée.',
@@ -369,6 +380,17 @@ const en: Communs = {
     themeTitle: 'Light / dark mode',
     menuAria: 'Menu',
     langue: { label: 'FR', aria: 'Version française', titre: 'Français' },
+  },
+  hero: {
+    enLigne: 'Online · 8 free lockers',
+    emprunt: 'Borrow in 30 seconds',
+  },
+  finalCta: {
+    title: 'Your courts deserve proper equipment.',
+    sub: '15 minutes to see whether SportLocker makes sense for your site. No commitment beyond the conversation.',
+    devis: 'Request a quote',
+    comment: 'See how it works',
+    fine: 'Quote within 48 working hours · No commitment · Free visit in Vendée, Loire-Atlantique and Charente-Maritime',
   },
   footer: {
     resume:

@@ -1,0 +1,78 @@
+---
+import Base from '@/layouts/Base.astro'
+import ContactForm from '@/components/ContactForm.astro'
+import { SITE } from '@/data/site'
+import { PAGES, type Lang } from '@/i18n'
+import { contactPage } from '@/i18n/contactpage'
+
+interface Props {
+  lang: Lang
+}
+const { lang } = Astro.props
+const t = contactPage[lang]
+
+const jsonLd = [
+  {
+    '@type': 'ContactPage',
+    name: t.titre,
+    url: `${SITE.url}${PAGES.contact[lang]}`,
+  },
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: lang === 'en' ? 'Home' : 'Accueil', item: SITE.url + (lang === 'en' ? '/en' : '/') },
+      { '@type': 'ListItem', position: 2, name: t.ariane, item: SITE.url + PAGES.contact[lang] },
+    ],
+  },
+]
+---
+
+<Base
+  variant="sport"
+  title={t.titre}
+  description={t.description}
+  noindex={false}
+  extraJsonLd={jsonLd}
+>
+  <section class="pt-32 pb-20 sm:pt-40 relative overflow-hidden min-h-screen">
+    <div class="absolute inset-0 bg-hero-glow" aria-hidden="true"></div>
+    <div class="container-x relative">
+      <div class="grid lg:grid-cols-[1fr_1.4fr] gap-12 lg:gap-16 items-start">
+        <!-- Pitch latéral -->
+        <div class="lg:sticky lg:top-32">
+          <span class="tag tag-brand inline-block mb-6" data-reveal>{t.tag}</span>
+          <h1 class="font-extrabold text-display-xl text-white mb-6" data-reveal data-reveal-delay="1">
+            {t.h1a}<br/>
+            <span class="text-brand-400">{t.h1b}</span>
+          </h1>
+          <p class="text-white/65 leading-relaxed font-light mb-9" data-reveal data-reveal-delay="2">
+            {t.intro}
+          </p>
+
+          <div class="space-y-5 text-sm" data-reveal data-reveal-delay="3">
+            {t.points.map((p) => (
+              <div class="flex gap-3 items-start">
+                <span class="text-brand-400 mt-0.5 text-base">{p.icone}</span>
+                <div>
+                  <div class="font-medium text-white mb-0.5">{p.titre}</div>
+                  <div class="text-white/60 font-light">{p.texte}</div>
+                </div>
+              </div>
+            ))}
+            <div class="flex gap-3 items-start">
+              <span class="text-brand-400 mt-0.5 text-base">✉</span>
+              <div>
+                <div class="font-medium text-white mb-0.5">{t.emailDirect}</div>
+                <a href={`mailto:${SITE.email}`} class="text-brand-400 hover:underline font-medium">{SITE.email}</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="formulaire" class="scroll-mt-28">
+          <ContactForm />
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

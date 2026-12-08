@@ -30,7 +30,7 @@ export const PAGES = {
 export type PageKey = keyof typeof PAGES
 
 /** Pages dont la jumelle anglaise est publiée. */
-export const TRADUITES: ReadonlySet<PageKey> = new Set<PageKey>(['accueil'])
+export const TRADUITES: ReadonlySet<PageKey> = new Set<PageKey>(['accueil', 'borne', 'pourQui', 'tarifs', 'installation', 'comment', 'contact', 'aPropos'])
 
 const sansSlashFinal = (p: string): string => (p.length > 1 && p.endsWith('/') ? p.slice(0, -1) : p)
 
@@ -78,3 +78,15 @@ export function alternates(pathname: string): { hreflang: string; href: string }
 
 export const HTML_LANG: Record<Lang, string> = { fr: 'fr', en: 'en' }
 export const OG_LOCALE: Record<Lang, string> = { fr: 'fr_FR', en: 'en_GB' }
+
+/**
+ * Texte avec liens internes : `[libellé](cle)` ou `[libellé](cle#ancre)`, où `cle`
+ * est une clé de `PAGES`. Rendu avec `set:html` ; les textes sont des constantes
+ * du dépôt, jamais une entrée utilisateur.
+ */
+export function riche(lang: Lang, texte: string, classe = 'lien-texte'): string {
+  return texte.replace(/\[([^\]]+)\]\((\w+)(#[\w-]+)?\)/g, (_m, libelle: string, cle: string, ancre?: string) => {
+    const href = adresse(lang, cle as PageKey, ancre ?? '')
+    return `<a href="${href}" class="${classe}">${libelle}</a>`
+  })
+}

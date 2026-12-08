@@ -1,0 +1,179 @@
+---
+import Base from '@/layouts/Base.astro'
+import '@/styles/sections-claires.css'
+import Hero from '@/components/Hero.astro'
+import Faq from '@/components/Faq.astro'
+import MiniSimulator from '@/components/MiniSimulator.tsx'
+import FinalCta from '@/components/FinalCta.astro'
+import { SITE, buildOffresSchema, produitPour, type Offre } from '@/data/site'
+import { PAGES, adresse, riche, type Lang } from '@/i18n'
+import { tarifs } from '@/i18n/tarifs'
+
+/**
+ * Page tarifs.
+ *
+ * Aucun gros fournisseur du secteur n'affiche ses prix. C'est précisément
+ * pourquoi on les affiche : un gérant qui doit demander un devis pour savoir
+ * si c'est dans son budget ne demande pas le devis. Afficher un prix qualifie
+ * les contacts entrants et évite les rendez-vous inutiles des deux côtés.
+ *
+ * Les textes viennent de src/i18n/tarifs.ts (français, anglais).
+ */
+interface Props {
+  lang: Lang
+}
+const { lang } = Astro.props
+const t = tarifs[lang]
+const OFFRES = produitPour(lang).offres as Offre[]
+const devisHref = adresse(lang, 'contact', '#formulaire')
+const borneHref = adresse(lang, 'borne')
+
+const jsonLd = [
+  // Les trois formules, avec leurs montants réels. Voir `buildOffresSchema` :
+  // c'est la page des tarifs qui doit porter les prix, pas seulement l'accueil.
+  ...buildOffresSchema(lang),
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: lang === 'en' ? 'Home' : 'Accueil', item: SITE.url + (lang === 'en' ? '/en' : '/') },
+      { '@type': 'ListItem', position: 2, name: t.ariane, item: SITE.url + PAGES.tarifs[lang] },
+    ],
+  },
+]
+---
+
+<Base
+  variant="sport"
+  title={t.titre}
+  description={t.description}
+  extraJsonLd={jsonLd}
+>
+  <Hero
+    tag={t.hero.tag}
+    title={t.hero.title}
+    highlight={t.hero.highlight}
+    desc={t.hero.desc}
+    primary={{ href: devisHref, label: t.hero.primary }}
+    secondary={{ href: borneHref, label: t.hero.secondary }}
+  />
+
+  <!-- LES TROIS FORMULES -->
+  <section class="section-alt">
+    <div class="container-x">
+      <div class="grid md:grid-cols-3 gap-5 items-stretch">
+        {OFFRES.map((offre, i) => (
+          <div
+            class:list={['price-card', offre.vedette ? 'price-card-featured' : '']}
+            data-reveal
+            data-reveal-delay={String(i + 1)}
+          >
+            {offre.vedette && <span class="tag tag-brand self-start mb-4">{t.vedette}</span>}
+            <h2 class="font-extrabold text-xl text-white">{offre.label}</h2>
+            <p class="text-sm text-white/55 font-light mt-1.5 mb-6">{offre.pitch}</p>
+
+            <div class="price-amount">{offre.prix}</div>
+            <p class="text-sm text-white/50 font-light mt-1">{offre.prixDetail}</p>
+
+            {offre.recurrent && (
+              <div class="mt-4 pt-4 border-t border-white/10">
+                <div class="font-extrabold text-lg text-white">{offre.recurrent}</div>
+                <p class="text-sm text-white/50 font-light mt-1">{offre.recurrentDetail}</p>
+              </div>
+            )}
+
+            <ul class="check-list mt-6 mb-6">
+              {offre.inclus.map((item) => <li>{item}</li>)}
+            </ul>
+
+            {offre.limite && <p class="caveat mb-6">{offre.limite}</p>}
+
+            <p class="text-xs text-white/40 font-light mt-auto mb-6">{offre.pourQui}</p>
+
+            <a href={devisHref} class:list={['btn btn-sm w-full', offre.vedette ? 'btn-primary' : 'btn-outline']}>
+              {t.devis}
+            </a>
+          </div>
+        ))}
+      </div>
+
+      <p class="text-center text-sm text-white/45 font-light mt-10 max-w-2xl mx-auto" data-reveal>
+        {t.repere} <span class="text-white/30">({t.repereSource})</span>
+        <Fragment set:html={riche(lang, t.repereSuite)} />
+      </p>
+    </div>
+  </section>
+
+  <!-- BUDGET -->
+  <section class="section">
+    <div class="container-x max-w-3xl">
+      <div class="text-center mb-10">
+        <span class="eyebrow" data-reveal>{t.budget.eyebrow}</span>
+        <h2 class="section-title mt-3 mb-4" data-reveal data-reveal-delay="1">
+          {t.budget.h2}
+        </h2>
+        <p class="section-sub mx-auto text-center" data-reveal data-reveal-delay="2">
+          <Fragment set:html={riche(lang, t.budget.sub)} />
+        </p>
+      </div>
+      <div data-reveal data-reveal-delay="3">
+        <MiniSimulator lang={lang} client:visible />
+      </div>
+    </div>
+  </section>
+
+  <!-- COMPARATIF -->
+  <section class="section-alt e-clair">
+    <div class="container-x max-w-4xl">
+      <span class="eyebrow" data-reveal>{t.comparatif.eyebrow}</span>
+      <h2 class="section-title mt-3 mb-8" data-reveal data-reveal-delay="1">
+        {t.comparatif.h2}
+      </h2>
+
+      <div class="tableau-defilant" tabindex="0" role="region" aria-label={t.comparatif.aria} data-reveal data-reveal-delay="2">
+        <table class="spec-table min-w-[38rem]">
+          <thead>
+            <tr>
+              <th scope="col" class="w-[28%]"><span class="sr-only">{t.comparatif.critere}</span></th>
+              <th scope="col" class="text-brand-400">{t.comparatif.colonnes[0]}</th>
+              <th scope="col">{t.comparatif.colonnes[1]}</th>
+              <th scope="col">{t.comparatif.colonnes[2]}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {t.comparatif.lignes.map((row) => (
+              <tr>
+                <th scope="row">{row.critere}</th>
+                <td class="font-medium">{row.pilote}</td>
+                <td>{row.achat}</td>
+                <td>{row.location}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <p class="text-xs text-white/40 font-light mt-6" data-reveal>
+        {t.comparatif.note}
+      </p>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section e-clair e-clair-2">
+    <div class="container-x max-w-3xl">
+      <div class="text-center mb-12">
+        <span class="eyebrow" data-reveal>{t.faq.eyebrow}</span>
+        <h2 class="section-title mt-3" data-reveal data-reveal-delay="1">{t.faq.h2}</h2>
+      </div>
+      <Faq items={t.faq.items} />
+    </div>
+  </section>
+
+  <FinalCta
+    title={t.cta.title}
+    sub={t.cta.sub}
+    primary={{ href: devisHref, label: t.cta.primary }}
+    secondary={{ href: borneHref, label: t.cta.secondary }}
+    fine={t.cta.fine}
+  />
+</Base>

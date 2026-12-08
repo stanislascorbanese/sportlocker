@@ -1,0 +1,205 @@
+---
+import Base from '@/layouts/Base.astro'
+import Hero from '@/components/Hero.astro'
+import FinalCta from '@/components/FinalCta.astro'
+import DemoAppli from '@/components/DemoAppli.astro'
+import DemoJouable from '@/components/DemoJouable.astro'
+import Borne from '@/components/Borne.astro'
+import { SITE, produitPour } from '@/data/site'
+import { PAGES, adresse, riche, type Lang } from '@/i18n'
+import { comment } from '@/i18n/comment'
+
+/** Comment ça marche. Les textes viennent de src/i18n/comment.ts (français, anglais). */
+interface Props {
+  lang: Lang
+}
+const { lang } = Astro.props
+const t = comment[lang]
+const vacancier = t.vacancier
+const accueil = t.accueil.etapes
+const specs = produitPour(lang).specs
+const technique = t.fiche.lignes.map((l, i) => (i === 0 ? { label: l.label, value: specs[0]?.valeur ?? t.fiche.casiersDefaut } : l))
+
+const jsonLd = [
+  {
+    '@type': 'HowTo',
+    name: t.howTo.nom,
+    description: t.howTo.description,
+    step: vacancier.map((s, i) => ({
+      '@type': 'HowToStep',
+      position: i + 1,
+      name: s.title,
+      text: s.desc,
+    })),
+  },
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: lang === 'en' ? 'Home' : 'Accueil', item: SITE.url + (lang === 'en' ? '/en' : '/') },
+      { '@type': 'ListItem', position: 2, name: t.ariane, item: SITE.url + PAGES.comment[lang] },
+    ],
+  },
+]
+---
+
+<Base
+  variant="sport"
+  title={t.titre}
+  description={t.description}
+  extraJsonLd={jsonLd}
+>
+  <Hero
+    tag={t.hero.tag}
+    title={t.hero.title}
+    highlight={t.hero.highlight}
+    desc={t.hero.desc}
+    primary={{ href: adresse(lang, 'contact', '#formulaire'), label: t.hero.primary }}
+    secondary={{ href: adresse(lang, 'tarifs'), label: t.hero.secondary }}
+  />
+
+  <!-- PARCOURS VACANCIER : la démo de l'appli, écran par écran -->
+  <section class="e-block e-demo e-clair" id="parcours-vacancier">
+    <div class="e-wrap">
+      <h2 class="e-h2">{t.parcours.h2}</h2>
+      <p class="e-lead"><Fragment set:html={riche(lang, t.parcours.lead, 'e-inline-link')} /></p>
+      <DemoJouable />
+      <h3 class="e-h2" style="font-size:1.4rem;margin-top:64px">{t.parcours.h3}</h3>
+      <DemoAppli />
+      <p class="e-note" style="margin-top:16px">{t.parcours.note}</p>
+    </div>
+  </section>
+
+  <!-- PARCOURS ACCUEIL -->
+  <section class="e-block e-clair e-clair-2" id="cote-accueil">
+    <div class="e-wrap">
+      <h2 class="e-h2">{t.accueil.h2}</h2>
+      <p class="e-lead">{t.accueil.lead}</p>
+      <ol class="cm-etapes">
+        {accueil.map((s) => (
+          <li>
+            <span class="cm-num" aria-hidden="true">{s.n}</span>
+            <div>
+              <h3>{s.title}</h3>
+              <p>{s.desc}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- FICHE TECHNIQUE -->
+  <section class="e-block e-clair" id="fiche-technique">
+    <div class="e-wrap">
+      <h2 class="e-h2">{t.fiche.h2}</h2>
+      <p class="e-lead"><Fragment set:html={riche(lang, t.fiche.lead, 'e-inline-link')} /></p>
+      <dl class="cm-fiche">
+        {technique.map((t) => (
+          <div>
+            <dt>{t.label}</dt>
+            <dd>{t.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <!-- LA BORNE, EN DESSIN -->
+  <section class="e-block" id="la-borne-en-dessin">
+    <div class="e-wrap cm-borne-grid">
+      <div>
+        <h2 class="e-h2">{t.dessin.h2}</h2>
+        <p class="e-lead">
+          {t.dessin.lead}
+        </p>
+        <p class="e-note" style="margin-top:20px">
+          <a href={adresse(lang, 'borne')} class="e-inline-link">{t.dessin.lien}</a>
+        </p>
+      </div>
+      <Borne />
+    </div>
+  </section>
+
+  <FinalCta
+    title={t.cta.title}
+    sub={t.cta.sub}
+    primary={{ href: adresse(lang, 'contact', '#formulaire'), label: t.cta.primary }}
+    secondary={{ href: adresse(lang, 'tarifs'), label: t.cta.secondary }}
+    fine={t.cta.fine}
+  />
+</Base>
+
+<style>
+  .cm-etapes {
+    list-style: none;
+    margin: 32px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 14px;
+    max-width: 52rem;
+  }
+  .cm-etapes li {
+    display: flex;
+    gap: 20px;
+    padding: 22px 24px;
+    background: #fff;
+    border: 1px solid rgba(15, 26, 39, 0.12);
+    border-radius: 18px;
+    box-shadow: 0 24px 50px -36px rgba(15, 26, 39, 0.35);
+  }
+  .cm-num {
+    flex: none;
+    width: 2.5rem;
+    font-family: var(--e-title);
+    font-weight: 800;
+    font-size: 1.9rem;
+    line-height: 1;
+    color: #0f5c45;
+    font-variant-numeric: tabular-nums;
+  }
+  .cm-etapes h3 {
+    font-family: var(--e-ui);
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--e-ink);
+  }
+  .cm-etapes p {
+    margin-top: 6px;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: var(--e-ink-2);
+  }
+  .cm-fiche {
+    margin: 32px 0 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 14px;
+  }
+  .cm-fiche div {
+    padding: 20px 22px;
+    background: #fff;
+    border: 1px solid rgba(15, 26, 39, 0.12);
+    border-radius: 16px;
+  }
+  .cm-fiche dt {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #0f5c45;
+  }
+  .cm-fiche dd {
+    margin: 6px 0 0;
+    font-size: 0.95rem;
+    line-height: 1.55;
+    color: var(--e-ink-2);
+  }
+  .cm-borne-grid {
+    display: grid;
+    gap: 40px;
+    align-items: center;
+  }
+  @media (min-width: 860px) {
+    .cm-borne-grid {
+      grid-template-columns: 1.1fr 0.9fr;
+    }
+  }
+</style>

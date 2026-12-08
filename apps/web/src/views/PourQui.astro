@@ -1,0 +1,168 @@
+---
+import Base from '@/layouts/Base.astro'
+import '@/styles/sections-claires.css'
+import FinalCta from '@/components/FinalCta.astro'
+import { AUTRES_SEGMENTS, SEGMENT_META, SITE, produitPour } from '@/data/site'
+import { PAGES, adresse, riche, type Lang } from '@/i18n'
+import { pourQui } from '@/i18n/pourqui'
+
+/**
+ * Pour qui.
+ *
+ * Le produit ne demande rien de propre au camping : une réception, un logiciel
+ * de réservation, une référence de séjour, du 230 V. Cette page le dit, et
+ * envoie chaque public vers sa page.
+ *
+ * Le camping garde la première place et pointe vers l'accueil : c'est là qu'on
+ * a la preuve, la géographie et les chiffres. Les trois autres sont servis
+ * après, pas en dessous.
+ *
+ * Les textes viennent de src/i18n/pourqui.ts (français, anglais). Les pages des
+ * trois autres publics n'existent qu'en français : en anglais, leurs liens y
+ * mènent, avec la mention « (in French) ».
+ *
+ * Les quatre prérequis : la liste seule tenait en quatre lignes, et laissait
+ * sans réponse la question qui vient juste après — « un export CSV, ça veut
+ * dire quoi, il faut que mon prestataire développe quelque chose ? » Non, et
+ * c'est précisément ce qu'il faut écrire.
+ */
+interface Props {
+  lang: Lang
+}
+const { lang } = Astro.props
+const t = pourQui[lang]
+const { dotation: DOTATION, horsCatalogue: HORS_CATALOGUE } = produitPour(lang)
+const camping = t.publics.segments.camping
+const autres = AUTRES_SEGMENTS.map((s) => ({ slug: SEGMENT_META[s].slug, ...t.publics.segments[s] }))
+
+// Une page qui n'avait ni fil d'Ariane ni type : `CollectionPage` dit ce qu'elle est.
+const jsonLd = [
+  {
+    '@type': 'CollectionPage',
+    name: t.nomPage,
+    url: `${SITE.url}${PAGES.pourQui[lang]}`,
+  },
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: lang === 'en' ? 'Home' : 'Accueil', item: SITE.url + (lang === 'en' ? '/en' : '/') },
+      { '@type': 'ListItem', position: 2, name: t.ariane, item: SITE.url + PAGES.pourQui[lang] },
+    ],
+  },
+]
+---
+
+<Base
+  variant="sport"
+  title={t.titre}
+  description={t.description}
+  extraJsonLd={jsonLd}
+>
+  <section class="section pt-36 sm:pt-40">
+    <div class="container-x max-w-4xl">
+      <span class="eyebrow" data-reveal>{t.eyebrow}</span>
+      <h1 class="section-title mt-3 mb-6" data-reveal data-reveal-delay="1">
+        {t.h1a}<br /><span class="text-brand-400">{t.h1b}</span>
+      </h1>
+      <p class="section-sub max-w-2xl" data-reveal data-reveal-delay="2">
+        <Fragment set:html={riche(lang, t.intro)} />
+      </p>
+
+      <h2 class="section-title text-[1.6rem] sm:text-[1.9rem] mt-12 mb-6" data-reveal data-reveal-delay="3">
+        {t.prerequisH2}
+      </h2>
+
+      <ul class="grid gap-4 sm:grid-cols-2" data-reveal data-reveal-delay="3">
+        {t.prerequis.map((r) => (
+          <li class="card-dark p-5">
+            <h3 class="font-semibold mb-1">{r.titre}</h3>
+            <p class="text-[0.95rem] leading-relaxed opacity-80">{r.detail}</p>
+          </li>
+        ))}
+      </ul>
+      <p class="mt-6 text-sm opacity-70 max-w-2xl" data-reveal>
+        {t.prerequisNote}
+      </p>
+    </div>
+  </section>
+
+  <!--
+    CE QUI NE CHANGE PAS D'UN PUBLIC À L'AUTRE.
+
+    La page listait les quatre prérequis puis envoyait chacun vers sa page, en
+    cinq cents mots. Or c'est ici qu'on répond à la seule question que se pose
+    quelqu'un qui n'est pas gérant de camping : « est-ce que c'est vraiment le
+    même produit, ou une version dégradée pour les autres ? » La réponse tient
+    en une dotation identique et un tarif identique — autant l'écrire.
+  -->
+  <section class="section-alt e-clair">
+    <div class="container-x max-w-4xl">
+      <span class="eyebrow" data-reveal>{t.meme.eyebrow}</span>
+      <h2 class="section-title mt-3 mb-4" data-reveal data-reveal-delay="1">
+        {t.meme.h2}
+      </h2>
+      <p class="section-sub max-w-2xl mb-8" data-reveal data-reveal-delay="2">
+        <Fragment set:html={riche(lang, t.meme.sub)} />
+      </p>
+      <div class="grid gap-4 sm:grid-cols-2" data-reveal data-reveal-delay="3">
+        {DOTATION.map((d) => (
+          <div class="card-dark p-5">
+            <h3 class="font-semibold mb-1">{d.titre}</h3>
+            <p class="text-sm opacity-75 leading-relaxed">{d.detail}</p>
+          </div>
+        ))}
+      </div>
+      <p class="text-sm opacity-60 mt-6 max-w-2xl" data-reveal>{HORS_CATALOGUE}</p>
+      <p class="text-sm opacity-70 mt-4 max-w-2xl" data-reveal>
+        <Fragment set:html={riche(lang, t.meme.suite)} />
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container-x max-w-4xl">
+      <span class="eyebrow" data-reveal>{t.publics.eyebrow}</span>
+      <h2 class="section-title mt-3 mb-10" data-reveal data-reveal-delay="1">
+        {t.publics.h2}
+      </h2>
+
+      <a href={adresse(lang, 'accueil')} class="card-dark block p-7 no-underline transition-colors hover:bg-white/[0.06]" data-reveal data-reveal-delay="1">
+        <div class="flex items-baseline justify-between gap-4 flex-wrap">
+          <h3 class="font-semibold text-xl">{camping.label}</h3>
+          <span class="text-meta uppercase tracking-wide text-brand-400">{t.publics.priorite}</span>
+        </div>
+        <p class="mt-2 text-[0.95rem] leading-relaxed opacity-80">{camping.argument}</p>
+        <p class="mt-3 text-sm font-medium text-brand-400">{t.publics.voirOffre}</p>
+      </a>
+
+      <div class="mt-5 grid gap-5 md:grid-cols-3">
+        {autres.map((s, i) => (
+          <a
+            href={`/${s.slug}`}
+            class="card-dark block p-6 no-underline transition-colors hover:bg-white/[0.06]"
+            data-reveal
+            data-reveal-delay={String(i + 1)}
+          >
+            <h3 class="font-semibold text-lg">{s.label}</h3>
+            <p class="mt-2 text-[0.95rem] leading-relaxed opacity-80">{s.argument}</p>
+            <p class="mt-3 text-sm font-medium text-brand-400">{t.publics.enSavoir}{t.publics.langueSegment}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section e-clair e-clair-2">
+    <div class="container-x max-w-3xl">
+      <span class="eyebrow" data-reveal>{t.communes.eyebrow}</span>
+      <h2 class="section-title mt-3 mb-5" data-reveal data-reveal-delay="1">
+        {t.communes.h2}
+      </h2>
+      <p class="section-sub" data-reveal data-reveal-delay="2">
+        {t.communes.texte}
+      </p>
+    </div>
+  </section>
+
+  <FinalCta />
+</Base>

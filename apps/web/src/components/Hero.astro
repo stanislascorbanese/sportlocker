@@ -1,4 +1,6 @@
 ---
+import { langDe } from '@/i18n'
+import { communs } from '@/i18n/communs'
 interface Props {
   tag?: string
   title: string
@@ -16,6 +18,8 @@ const {
   secondary = { href: '/comment-ca-marche', label: 'Voir comment ça marche' },
 } = Astro.props
 
+const lang = langDe(Astro.url.pathname)
+const badges = communs[lang].hero
 const titleWords = title.trim().split(/\s+/)
 const highlightWords = (highlight ?? '').trim().split(/\s+/).filter(Boolean)
 const totalWords = titleWords.length + highlightWords.length
@@ -102,11 +106,11 @@ const metricsDelay = (totalWords * 0.1 + 0.4).toFixed(2)
           <!-- Badges flottants -->
           <div class="hero-badge hero-badge-1">
             <span class="hero-badge-dot"></span>
-            <span>En ligne · 8 casiers libres</span>
+            <span>{badges.enLigne}</span>
           </div>
           <div class="hero-badge hero-badge-2">
             <span>⚡</span>
-            <span>Emprunt en 30 secondes</span>
+            <span>{badges.emprunt}</span>
           </div>
         </div>
       </div>

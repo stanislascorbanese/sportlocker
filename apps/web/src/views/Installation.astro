@@ -1,0 +1,150 @@
+---
+import Base from '@/layouts/Base.astro'
+import '@/styles/sections-claires.css'
+import Hero from '@/components/Hero.astro'
+import Faq from '@/components/Faq.astro'
+import FinalCta from '@/components/FinalCta.astro'
+import { SITE, produitPour } from '@/data/site'
+import { PAGES, adresse, riche, type Lang } from '@/i18n'
+import { installation } from '@/i18n/installation'
+
+/**
+ * Installation et SAV.
+ *
+ * Chez tous les fournisseurs installés du secteur, le SAV et les pièces
+ * détachées sont en rubrique de premier niveau, pas en bas de page. La raison
+ * est simple : un exploitant achète un équipement qu'il devra faire tourner tout
+ * l'été sans personne pour le réparer, et « qui vient quand ça casse » pèse
+ * autant que le prix.
+ *
+ * Un fournisseur jeune n'a pas de références. Ce qu'il peut offrir tout de
+ * suite, c'est de retirer le risque : garantie chiffrée, délai chiffré, et un
+ * dossier d'exploitation complet remis à l'installation.
+ *
+ * Les textes viennent de src/i18n/installation.ts (français, anglais).
+ */
+interface Props {
+  lang: Lang
+}
+const { lang } = Astro.props
+const t = installation[lang]
+const { engagements: ENGAGEMENTS, aVotreCharge: A_VOTRE_CHARGE, pms: PMS_MESSAGE } = produitPour(lang)
+const devisHref = adresse(lang, 'contact', '#formulaire')
+
+const jsonLd = [
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: lang === 'en' ? 'Home' : 'Accueil', item: SITE.url + (lang === 'en' ? '/en' : '/') },
+      { '@type': 'ListItem', position: 2, name: t.ariane, item: SITE.url + PAGES.installation[lang] },
+    ],
+  },
+]
+---
+
+<Base
+  variant="sport"
+  title={t.titre}
+  description={t.description}
+  extraJsonLd={jsonLd}
+>
+  <Hero
+    tag={t.hero.tag}
+    title={t.hero.title}
+    highlight={t.hero.highlight}
+    desc={t.hero.desc}
+    primary={{ href: devisHref, label: t.hero.primary }}
+    secondary={{ href: adresse(lang, 'tarifs'), label: t.hero.secondary }}
+  />
+
+  <!-- LES ÉTAPES -->
+  <section class="section-alt">
+    <div class="container-x max-w-4xl">
+      <span class="eyebrow" data-reveal>{t.etapes.eyebrow}</span>
+      <h2 class="section-title mt-3 mb-10" data-reveal data-reveal-delay="1">
+        {t.etapes.h2}
+      </h2>
+
+      <ol class="space-y-4 list-none p-0">
+        {t.etapes.liste.map((e, i) => (
+          <li class="card-dark p-6 flex gap-5" data-reveal data-reveal-delay={String((i % 3) + 1)}>
+            <div class="font-extrabold text-2xl text-brand-400 leading-none w-10 shrink-0">{e.n}</div>
+            <div>
+              <div class="flex flex-wrap items-baseline gap-x-3">
+                <span class="font-bold text-white">{e.titre}</span>
+                <span class="text-sm text-brand-400 font-medium">{e.delai}</span>
+              </div>
+              <p class="text-sm text-white/60 font-light leading-relaxed mt-1.5">{e.detail}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- ENGAGEMENTS -->
+  <section class="section e-clair">
+    <div class="container-x">
+      <div class="text-center mb-14 max-w-2xl mx-auto">
+        <span class="eyebrow" data-reveal>{t.engagements.eyebrow}</span>
+        <h2 class="section-title mt-3" data-reveal data-reveal-delay="1">
+          {t.engagements.h2}
+        </h2>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        {ENGAGEMENTS.map((e, i) => (
+          <div class="card-dark p-7" data-reveal data-reveal-delay={String((i % 3) + 1)}>
+            <h3 class="font-extrabold text-white mb-2">{e.titre}</h3>
+            <p class="text-sm text-white/55 font-light leading-relaxed">{e.detail}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- À VOTRE CHARGE -->
+  <section class="section-alt">
+    <div class="container-x max-w-3xl">
+      <span class="eyebrow" data-reveal>{t.charge.eyebrow}</span>
+      <h2 class="section-title mt-3 mb-4" data-reveal data-reveal-delay="1">
+        {t.charge.h2}
+      </h2>
+      <p class="section-sub mb-8" data-reveal data-reveal-delay="2">
+        <Fragment set:html={riche(lang, t.charge.sub)} />
+      </p>
+      <ul class="check-list" data-reveal data-reveal-delay="3">
+        {A_VOTRE_CHARGE.map((item) => <li>{item}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <!-- PMS -->
+  <section class="section e-clair e-clair-2">
+    <div class="container-x max-w-3xl text-center">
+      <span class="eyebrow" data-reveal>{t.pms.eyebrow}</span>
+      <h2 class="section-title mt-3 mb-5" data-reveal data-reveal-delay="1">{PMS_MESSAGE.titre}</h2>
+      <p class="section-sub mx-auto text-center" data-reveal data-reveal-delay="2">{PMS_MESSAGE.corps}</p>
+      <p class="text-sm text-white/45 mt-5 font-light" data-reveal data-reveal-delay="3">{PMS_MESSAGE.cite}</p>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section-alt">
+    <div class="container-x max-w-3xl">
+      <div class="text-center mb-12">
+        <span class="eyebrow" data-reveal>{t.faq.eyebrow}</span>
+        <h2 class="section-title mt-3" data-reveal data-reveal-delay="1">{t.faq.h2}</h2>
+      </div>
+      <Faq id="faq" items={t.faq.items} />
+    </div>
+  </section>
+
+  <FinalCta
+    title={t.cta.title}
+    sub={t.cta.sub}
+    primary={{ href: devisHref, label: t.cta.primary }}
+    secondary={{ href: adresse(lang, 'borne'), label: t.cta.secondary }}
+    fine={t.cta.fine}
+  />
+</Base>

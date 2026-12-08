@@ -1,0 +1,128 @@
+---
+import Base from '@/layouts/Base.astro'
+import Hero from '@/components/Hero.astro'
+import FinalCta from '@/components/FinalCta.astro'
+import '@/styles/sections-claires.css'
+import { SITE } from '@/data/site'
+import { PAGES, adresse, riche, type Lang } from '@/i18n'
+import { aPropos } from '@/i18n/apropos'
+
+/**
+ * À propos.
+ *
+ * Un gérant qui achète 4 500 € à une société inconnue n'achète pas une
+ * société : il achète une personne, et il évalue le risque qu'elle disparaisse.
+ * Cette page répond donc à quatre questions dans cet ordre — qui, pourquoi les
+ * campings, à quelle distance, et que se passe-t-il si ça s'arrête.
+ *
+ * Aucun chiffre d'usage ici : aucune borne n'a encore fait une saison. Ceux qui
+ * figuraient sur cette page en mai 2026 (34 % de renoncement, 8 % de sites
+ * équipés) n'avaient aucune source et ont été retirés.
+ *
+ * Les textes viennent de src/i18n/apropos.ts (français, anglais).
+ */
+interface Props {
+  lang: Lang
+}
+const { lang } = Astro.props
+const t = aPropos[lang]
+const reperes = t.reperes
+
+const jsonLd = [
+  {
+    '@type': 'AboutPage',
+    name: t.nomPage(SITE.name),
+    description: t.jsonDescription,
+    url: `${SITE.url}${PAGES.aPropos[lang]}`,
+  },
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: lang === 'en' ? 'Home' : 'Accueil', item: SITE.url + (lang === 'en' ? '/en' : '/') },
+      { '@type': 'ListItem', position: 2, name: t.ariane, item: SITE.url + PAGES.aPropos[lang] },
+    ],
+  },
+]
+---
+
+<Base
+  variant="sport"
+  title={t.titre}
+  description={t.description}
+  extraJsonLd={jsonLd}
+>
+  <Hero
+    tag={t.hero.tag}
+    title={t.hero.title}
+    highlight={t.hero.highlight}
+    desc={t.hero.desc}
+    primary={{ href: adresse(lang, 'contact', '#formulaire'), label: t.hero.primary }}
+    secondary={{ href: adresse(lang, 'borne'), label: t.hero.secondary }}
+  />
+
+  <!-- QUI -->
+  <section class="section-alt e-clair">
+    <div class="container-x max-w-3xl">
+      <span class="eyebrow" data-reveal>{t.qui.eyebrow}</span>
+      <h2 class="section-title mt-3 mb-6" data-reveal data-reveal-delay="1">
+        {t.qui.h2}
+      </h2>
+      <div class="space-y-5 text-white/70 font-light leading-relaxed" data-reveal data-reveal-delay="2">
+        <p><Fragment set:html={riche(lang, t.qui.p1)} /></p>
+        <p><Fragment set:html={riche(lang, t.qui.p2)} /></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- POURQUOI LES CAMPINGS -->
+  <section class="section">
+    <div class="container-x max-w-3xl">
+      <span class="eyebrow" data-reveal>{t.pourquoi.eyebrow}</span>
+      <h2 class="section-title mt-3 mb-6" data-reveal data-reveal-delay="1">
+        {t.pourquoi.h2}
+      </h2>
+      <div class="space-y-5 text-white/70 font-light leading-relaxed" data-reveal data-reveal-delay="2">
+        {t.pourquoi.ps.map((p) => <p>{p}</p>)}
+      </div>
+    </div>
+  </section>
+
+  <!-- REPÈRES -->
+  <section class="section-alt e-clair e-clair-2">
+    <div class="container-x">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-5 max-w-4xl mx-auto">
+        {reperes.map((r, i) => (
+          <div class="card-dark p-7 text-center" data-reveal data-reveal-delay={String(i + 1)}>
+            <div class="font-extrabold text-3xl text-brand-400">{r.value}</div>
+            <div class="text-sm text-white/55 font-light mt-2 leading-snug">{r.label}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- OÙ ON EN EST -->
+  <section class="section e-clair">
+    <div class="container-x max-w-3xl">
+      <span class="eyebrow" data-reveal>{t.etat.eyebrow}</span>
+      <h2 class="section-title mt-3 mb-6" data-reveal data-reveal-delay="1">
+        {t.etat.h2}
+      </h2>
+      <div class="space-y-5 text-white/70 font-light leading-relaxed" data-reveal data-reveal-delay="2">
+        {t.etat.ps.map((p) => <p>{p}</p>)}
+      </div>
+
+      <div class="caveat mt-8" data-reveal data-reveal-delay="3">
+        <strong class="text-white/85">{t.etat.caveatTitre}</strong> {t.etat.caveat}
+      </div>
+    </div>
+  </section>
+
+  <FinalCta
+    title={t.cta.title}
+    sub={t.cta.sub}
+    primary={{ href: adresse(lang, 'contact', '?intention=echange#formulaire'), label: t.cta.primary }}
+    secondary={{ href: adresse(lang, 'tarifs'), label: t.cta.secondary }}
+    fine={t.cta.fine}
+  />
+</Base>
