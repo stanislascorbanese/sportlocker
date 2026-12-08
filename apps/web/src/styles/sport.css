@@ -1680,3 +1680,15 @@ body.sport .e-clair a:focus-visible,
 body.sport .e-clair button:focus-visible {
   outline-color: #0f5c45;
 }
+
+/* Version anglaise : « €149 excl. VAT / month » est plus long que « 149 € HT / mois ».
+   Le prix peut passer à la ligne et la taille baisse un peu ; le français ne change pas. */
+.sport .e-offre-prix:lang(en) {
+  font-size: 2.2rem;
+  white-space: normal;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+@media (max-width: 520px) {
+  .sport .e-offre-prix:lang(en) { font-size: 2rem; }
+}

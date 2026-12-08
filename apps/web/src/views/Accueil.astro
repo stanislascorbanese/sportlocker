@@ -1,0 +1,116 @@
+---
+import Base from '@/layouts/Base.astro'
+import ContactForm from '@/components/ContactForm.astro'
+import Borne from '@/components/Borne.astro'
+import DemoJouable from '@/components/DemoJouable.astro'
+import { OFFRES, buildSegmentSchemas, produitPour, type Offre } from '@/data/site'
+import { accueil } from '@/i18n/accueil'
+import { adresse, type Lang } from '@/i18n'
+
+interface Props {
+  lang: Lang
+}
+const { lang } = Astro.props
+const t = accueil[lang]
+const offres = (lang === 'en' ? produitPour('en').offres : OFFRES) as Offre[]
+const frPourEn = lang === 'en' ? 'fr' : undefined
+
+// Accueil en quatre blocs (décembre 2026) : ce que c'est, comment ça marche, ce que ça
+// coûte, le contact. Le reste (engagements, installation, charge du camping) vit sur
+// ses propres pages. Les objets 3D sont dans le menu du haut, plus dans la page.
+// Les textes viennent de src/i18n/accueil.ts (français, anglais).
+---
+
+<Base
+  variant="sport"
+  title={t.titre}
+  description={t.description}
+  extraJsonLd={buildSegmentSchemas('camping', lang)}
+>
+  <!-- 1. CE QUE C'EST -->
+  <section class="e-hero">
+    <div class="e-wrap e-hero-grid">
+      <div>
+        <h1>{t.hero.h1}</h1>
+        <p class="e-hero-sub">{t.hero.sub}</p>
+        <div class="e-hero-cta">
+          <a class="e-btn e-btn-main" href="#formulaire">{t.hero.devis}</a>
+          <a class="e-btn e-btn-ghost" href={adresse(lang, 'borne')}>{t.hero.voir}</a>
+        </div>
+        <ul class="e-facts">
+          {t.hero.faits.map((f) => <li><b>{f.gras}</b>{f.suite}</li>)}
+        </ul>
+      </div>
+      <Borne />
+    </div>
+  </section>
+
+  <!-- 2. COMMENT ÇA MARCHE -->
+  <section class="e-block e-clair" id="comment">
+    <div class="e-wrap">
+      <h2 class="e-h2">{t.comment.h2}</h2>
+      <p class="e-lead">{t.comment.lead}</p>
+
+      <DemoJouable />
+
+      <p class="e-note" style="margin-top:20px">
+        {t.comment.noteAvant}
+        <a class="e-inline-link" href={adresse(lang, 'comment')}>{t.comment.lien}</a>.
+        {t.comment.noteApres}
+      </p>
+    </div>
+  </section>
+
+  <!-- 3. CE QUE ÇA COÛTE -->
+  <section class="e-block e-clair e-clair-2" id="tarifs">
+    <div class="e-wrap">
+      <h2 class="e-h2">{t.tarifs.h2}</h2>
+      <p class="e-lead">{t.tarifs.lead}</p>
+
+      <div class="e-offres">
+        {offres.map((offre) => (
+          <article class:list={['e-offre', offre.vedette ? 'e-offre-vedette' : '']}>
+            {offre.vedette && <span class="e-badge">{t.tarifs.badge}</span>}
+            <h3>{offre.label}</h3>
+            <p class="e-offre-pitch">{offre.pitch}</p>
+            <div class="e-offre-prix">{offre.prix}</div>
+            <p class="e-offre-detail">{offre.prixDetail}</p>
+            {offre.recurrent && (
+              <div class="e-offre-rec">
+                {offre.recurrent}
+                <p class="e-offre-detail" style="font-weight:400">{offre.recurrentDetail}</p>
+              </div>
+            )}
+            <ul>
+              {offre.inclus.map((item) => <li>{item}</li>)}
+            </ul>
+            {offre.limite && <p class="e-offre-limit">{offre.limite}</p>}
+            <p class="e-offre-for">{offre.pourQui}</p>
+          </article>
+        ))}
+      </div>
+
+      <p class="e-note" style="margin-top:28px">
+        <a class="e-inline-link" href={adresse(lang, 'tarifs')}>{t.tarifs.lienDetail}</a> ·
+        <a class="e-inline-link" href={adresse(lang, 'installation')}>{t.tarifs.lienInstall}</a>
+      </p>
+    </div>
+  </section>
+
+  <!-- 4. CONTACT -->
+  <section class="e-block" id="formulaire">
+    <div class="e-wrap" style="max-width:760px">
+      <h2 class="e-h2">{t.contact.h2}</h2>
+      <p class="e-lead">{t.contact.lead}</p>
+      <div style="margin-top:32px">
+        <ContactForm segment="camping" />
+      </div>
+      <p class="e-note" style="margin-top:28px">
+        {t.contact.avant}
+        <a class="e-inline-link" href="/hotels" hreflang={frPourEn}>{t.contact.hotel}</a>{t.contact.sep1}
+        <a class="e-inline-link" href="/villages-vacances" hreflang={frPourEn}>{t.contact.village}</a>
+        {t.contact.sep2} <a class="e-inline-link" href="/bases-de-loisirs" hreflang={frPourEn}>{t.contact.loisirs}</a>{t.contact.fin}
+      </p>
+    </div>
+  </section>
+</Base>

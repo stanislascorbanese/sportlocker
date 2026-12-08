@@ -2,59 +2,65 @@
 import { Image } from 'astro:assets'
 import logoMark from '@/assets/brand/logo-mark-outline.png'
 import { SITE } from '@/data/site'
+import { communs } from '@/i18n/communs'
+import { adresse, langDe } from '@/i18n'
+
+const lang = langDe(Astro.url.pathname)
+const t = communs[lang].footer
 const year = new Date().getFullYear()
+// Les pages hors périmètre de la version anglaise restent en français : on le signale au navigateur.
+const pageFr = lang === 'en' ? 'fr' : undefined
 ---
 
 <footer class="bg-navy-900 border-t border-white/10 pt-16 pb-8">
   <div class="container-x">
     <div class="grid gap-10 md:grid-cols-[2fr_1fr_1fr_1fr_1fr] mb-12">
       <div>
-        <a href="/" class="flex items-center gap-2.5 mb-5" aria-label="SportLocker — accueil">
+        <a href={adresse(lang, 'accueil')} class="flex items-center gap-2.5 mb-5" aria-label={communs[lang].base.accueilAria}>
           <Image src={logoMark} alt="" class="w-10 h-10" width={80} height={80} densities={[1, 2]} loading="lazy" />
           <span class="font-extrabold text-[1.05rem] text-white">
             Sport<span class="text-brand-400">Locker</span>
           </span>
         </a>
         <p class="text-sm text-white/60 leading-relaxed max-w-[300px] font-light">
-          Bornes de prêt de matériel sportif pour les hébergements de loisirs de la côte
-          atlantique. Conçues et installées depuis la Vendée.
+          {t.resume}
         </p>
         <p class="mt-5 text-sm text-white/45 font-light max-w-[300px]">
-          Vendée · Loire-Atlantique · Charente-Maritime
+          {t.zone}
         </p>
       </div>
 
       <div>
         <div class="text-xs font-bold uppercase tracking-[0.06em] text-white mb-4">
-          Solution
+          {t.solution}
         </div>
         <ul class="flex flex-col gap-2.5 list-none">
-          <li><a href="/la-borne" class="link-quiet text-sm">La borne</a></li>
-          <li><a href="/tarifs" class="link-quiet text-sm">Tarifs</a></li>
-          <li><a href="/installation-sav" class="link-quiet text-sm">Installation &amp; SAV</a></li>
-          <li><a href="/comment-ca-marche" class="link-quiet text-sm">Comment ça marche</a></li>
+          <li><a href={adresse(lang, 'borne')} class="link-quiet text-sm">{t.solutionLiens.borne}</a></li>
+          <li><a href={adresse(lang, 'tarifs')} class="link-quiet text-sm">{t.solutionLiens.tarifs}</a></li>
+          <li><a href={adresse(lang, 'installation')} class="link-quiet text-sm">{t.solutionLiens.installation}</a></li>
+          <li><a href={adresse(lang, 'comment')} class="link-quiet text-sm">{t.solutionLiens.comment}</a></li>
         </ul>
       </div>
 
       <div>
         <div class="text-xs font-bold uppercase tracking-[0.06em] text-white mb-4">
-          Pour qui
+          {t.pourQui}
         </div>
         <ul class="flex flex-col gap-2.5 list-none">
-          <li><a href="/" class="link-quiet text-sm">Campings</a></li>
-          <li><a href="/hotels" class="link-quiet text-sm">Hôtels et résidences</a></li>
-          <li><a href="/villages-vacances" class="link-quiet text-sm">Villages vacances</a></li>
-          <li><a href="/bases-de-loisirs" class="link-quiet text-sm">Bases de loisirs</a></li>
+          <li><a href={adresse(lang, 'accueil')} class="link-quiet text-sm">{t.pourQuiLiens.campings}</a></li>
+          <li><a href="/hotels" class="link-quiet text-sm" hreflang={pageFr}>{t.pourQuiLiens.hotels}</a></li>
+          <li><a href="/villages-vacances" class="link-quiet text-sm" hreflang={pageFr}>{t.pourQuiLiens.villages}</a></li>
+          <li><a href="/bases-de-loisirs" class="link-quiet text-sm" hreflang={pageFr}>{t.pourQuiLiens.bases}</a></li>
         </ul>
       </div>
 
       <div>
         <div class="text-xs font-bold uppercase tracking-[0.06em] text-white mb-4">
-          Société
+          {t.societe}
         </div>
         <ul class="flex flex-col gap-2.5 list-none">
-          <li><a href="/a-propos" class="link-quiet text-sm">À propos</a></li>
-          <li><a href="/contact" class="link-quiet text-sm">Contact</a></li>
+          <li><a href={adresse(lang, 'aPropos')} class="link-quiet text-sm">{t.societeLiens.aPropos}</a></li>
+          <li><a href={adresse(lang, 'contact')} class="link-quiet text-sm">{t.societeLiens.contact}</a></li>
           <li>
             <a href={`mailto:${SITE.email}`} class="link-quiet text-sm">{SITE.email}</a>
           </li>
@@ -63,20 +69,20 @@ const year = new Date().getFullYear()
 
       <div>
         <div class="text-xs font-bold uppercase tracking-[0.06em] text-white mb-4">
-          Légal
+          {t.legal}
         </div>
         <ul class="flex flex-col gap-2.5 list-none">
-          <li><a href="/mentions-legales" class="link-quiet text-sm">Mentions légales</a></li>
-          <li><a href="/confidentialite" class="link-quiet text-sm">Confidentialité</a></li>
-          <li><a href="/cgu" class="link-quiet text-sm">Conditions d’utilisation</a></li>
-          <li><a href="/cgv" class="link-quiet text-sm">Conditions de vente</a></li>
+          <li><a href="/mentions-legales" class="link-quiet text-sm" hreflang={pageFr}>{t.legalLiens.mentions}</a></li>
+          <li><a href="/confidentialite" class="link-quiet text-sm" hreflang={pageFr}>{t.legalLiens.confidentialite}</a></li>
+          <li><a href="/cgu" class="link-quiet text-sm" hreflang={pageFr}>{t.legalLiens.cgu}</a></li>
+          <li><a href="/cgv" class="link-quiet text-sm" hreflang={pageFr}>{t.legalLiens.cgv}</a></li>
         </ul>
       </div>
     </div>
 
     <div class="flex flex-wrap justify-between items-center gap-3 pt-8 border-t border-white/10">
-      <div class="text-xs text-white/60">© {year} {SITE.legalName} — Tous droits réservés</div>
-      <div class="text-xs text-white/60">Fait en France</div>
+      <div class="text-xs text-white/60">© {year} {SITE.legalName} — {t.droits}</div>
+      <div class="text-xs text-white/60">{t.france}</div>
     </div>
   </div>
 </footer>

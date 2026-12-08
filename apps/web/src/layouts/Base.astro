@@ -10,7 +10,9 @@ import '@fontsource/instrument-sans/latin-700'
 import Nav from '@/components/Nav.astro'
 import SportsCascade from '@/components/SportsCascade.astro'
 import Footer from '@/components/Footer.astro'
-import { SITE } from '@/data/site'
+import { SITE, SITE_DESCRIPTION } from '@/data/site'
+import { communs } from '@/i18n/communs'
+import { HTML_LANG, OG_LOCALE, alternates, langDe } from '@/i18n'
 
 interface Props {
   title: string
@@ -26,9 +28,11 @@ interface Props {
   variant?: 'default' | 'sport'
 }
 
+const lang = langDe(Astro.url.pathname)
+
 const {
   title,
-  description = SITE.description,
+  description = SITE_DESCRIPTION[lang],
   canonical,
   ogImage = SITE.defaultOgImage,
   noindex = false,
@@ -37,6 +41,7 @@ const {
 } = Astro.props
 const sport = variant === 'sport'
 
+const alternatesLangues = alternates(Astro.url.pathname)
 const pageTitle = title.includes(SITE.name) ? title : `${title} — ${SITE.name}`
 const canonicalUrl = canonical ?? new URL(Astro.url.pathname, SITE.url).toString()
 const ogImageUrl = new URL(ogImage, SITE.url).toString()
@@ -53,7 +58,7 @@ const orgJsonLd = {
   alternateName: SITE.name,
   url: SITE.url,
   email: SITE.email,
-  description: SITE.description,
+  description: SITE_DESCRIPTION[lang],
   logo: new URL('/favicon-v4.png', SITE.url).toString(),
   image: new URL(SITE.defaultOgImage, SITE.url).toString(),
   areaServed: {
@@ -78,8 +83,8 @@ const webSiteJsonLd = {
   name: SITE.name,
   alternateName: SITE.legalName,
   url: SITE.url,
-  description: SITE.description,
-  inLanguage: 'fr-FR',
+  description: SITE_DESCRIPTION[lang],
+  inLanguage: lang === 'en' ? 'en-GB' : 'fr-FR',
   publisher: {
     '@type': 'Organization',
     name: SITE.legalName,
@@ -94,17 +99,23 @@ const pageJsonLd = extraJsonLd.map((schema) => ({
 ---
 
 <!doctype html>
-<html lang="fr">
+<html lang={HTML_LANG[lang]}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl} />
+    {alternatesLangues.map((a) => (
+      <link rel="alternate" hreflang={a.hreflang} href={new URL(a.href, SITE.url).toString()} />
+    ))}
     {noindex && <meta name="robots" content="noindex,nofollow" />}
 
     <meta property="og:type" content="website" />
-    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:locale" content={OG_LOCALE[lang]} />
+    {alternatesLangues.length > 0 && (
+      <meta property="og:locale:alternate" content={OG_LOCALE[lang === 'fr' ? 'en' : 'fr']} />
+    )}
     <meta property="og:site_name" content={SITE.name} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
@@ -176,7 +187,7 @@ const pageJsonLd = extraJsonLd.map((schema) => ({
     ))}
   </head>
   <body class:list={[sport && 'sport']}>
-    <a href="#main" class="skip-link">Aller au contenu</a>
+    <a href="#main" class="skip-link">{communs[lang].base.aller}</a>
     {/* Décor, avant tout le reste dans le flux mais en z-index négatif : il doit
         être dans le DOM au premier rendu pour ne pas faire sauter la page quand
         il apparaît, et derrière tout pour ne jamais gêner la lecture. */}

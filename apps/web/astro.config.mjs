@@ -2,6 +2,7 @@ import { defineConfig } from 'astro/config'
 import tailwind from '@astrojs/tailwind'
 import react from '@astrojs/react'
 import sitemap from '@astrojs/sitemap'
+import { PAGES, TRADUITES } from './src/i18n/index.ts'
 
 // Pages exclues du sitemap : pages légales/utilitaires à faible valeur SEO.
 // On les laisse indexables (pas de noindex) mais hors sitemap, comme le faisait
@@ -20,6 +21,21 @@ const SITEMAP_EXCLUDE = [
   '/mairies', '/couverture', '/communes', '/faq', '/campings',
 ]
 
+// Sitemap multilingue : chaque page qui existe en français et en anglais déclare
+// ses deux versions (xhtml:link). Les adresses anglaises ne sont pas celles du
+// français (`/en/pricing`), donc le réglage `i18n` du plugin ne s'applique pas :
+// on construit les alternates à la main, depuis la même table que les pages.
+const ALTERNATES = new Map()
+for (const cle of TRADUITES) {
+  const { fr, en } = PAGES[cle]
+  const liens = [
+    { url: `https://sportlocker.fr${fr}`, lang: 'fr' },
+    { url: `https://sportlocker.fr${en}`, lang: 'en' },
+  ]
+  ALTERNATES.set(`https://sportlocker.fr${fr}`, liens)
+  ALTERNATES.set(`https://sportlocker.fr${en}`, liens)
+}
+
 export default defineConfig({
   site: 'https://sportlocker.fr',
   trailingSlash: 'never',
@@ -29,6 +45,12 @@ export default defineConfig({
     sitemap({
       filter: (page) =>
         !SITEMAP_EXCLUDE.some((path) => page === `https://sportlocker.fr${path}`),
+      serialize(item) {
+        const sans = item.url.length > 'https://sportlocker.fr/'.length ? item.url.replace(/\/$/, '') : item.url
+        const liens = ALTERNATES.get(sans)
+        if (liens) item.links = liens
+        return item
+      },
     }),
   ],
   build: {
