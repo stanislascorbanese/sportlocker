@@ -203,6 +203,21 @@ export const nl: Copy = {
     demo: 'Demonstratie',
   },
 
+  rappel: {
+    title: 'Vergeet niet uw spullen terug te brengen',
+    texte: (d) => `Het is al ${d} uitgeleend. Andere gasten wachten er misschien op.`,
+    conseil: 'Breng het terug naar de zuil als u klaar bent: er wacht een vrij kluisje.',
+  },
+
+  installer: {
+    title: 'SportLocker met één tik bij de hand',
+    texte: 'Zet de app op het beginscherm van uw telefoon. Niets te downloaden.',
+    bouton: 'Aan beginscherm toevoegen',
+    masquer: 'Later',
+    iosTitle: 'Aan beginscherm toevoegen',
+    iosTexte: 'Tik op Deel en kies “Zet op beginscherm”.',
+  },
+
   notFound: {
     title: 'Pagina niet gevonden',
     hint: 'Scan de QR-code op het uitleenpunt opnieuw, of voer de code in.',

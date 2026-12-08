@@ -21,6 +21,7 @@ export const viewport: Viewport = {
   // est déjà dimensionné pour ne pas en avoir besoin.
   maximumScale: 5,
   viewportFit: 'cover',
+  themeColor: '#157A5B',
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

@@ -199,6 +199,21 @@ export const en: Copy = {
     demo: 'Demo',
   },
 
+  rappel: {
+    title: 'Remember to return your item',
+    texte: (d) => `It has been out for ${d}. Other guests may be waiting for it.`,
+    conseil: 'Bring it back to the kiosk when you are done: a free locker is waiting.',
+  },
+
+  installer: {
+    title: 'Keep SportLocker one tap away',
+    texte: 'Add the app to your phone’s home screen. Nothing to download.',
+    bouton: 'Add to home screen',
+    masquer: 'Not now',
+    iosTitle: 'Add to home screen',
+    iosTexte: 'Tap Share, then “Add to Home Screen”.',
+  },
+
   notFound: {
     title: 'Page not found',
     hint: 'Scan the QR code on the station again, or type its code.',

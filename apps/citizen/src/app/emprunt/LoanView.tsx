@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Note, Spinner, TopBar } from '@/components/Chrome'
 import { ItemGlyph } from '@/components/ItemGlyph'
 import { LockerReveal } from '@/components/LockerReveal'
+import { RappelRetour } from '@/components/RappelRetour'
 import { SuiviEmprunt } from '@/components/SuiviEmprunt'
 import { api } from '@/lib/api'
 import { type Loan } from '@/lib/contract'
@@ -133,6 +134,8 @@ export function LoanView() {
             </div>
           </div>
         ) : null}
+
+        {loan ? <RappelRetour loan={loan} /> : null}
 
         {loan ? <SuiviEmprunt loan={loan} /> : null}
 

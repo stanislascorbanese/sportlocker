@@ -230,6 +230,23 @@ export interface Copy {
     demo: string
   }
 
+  /** Rappel affiché tant que la page d'emprunt est ouverte : ni push, ni compte. */
+  rappel: {
+    title: string
+    texte: (duree: string) => string
+    conseil: string
+  }
+
+  /** Invitation à installer l'app sur l'écran d'accueil. */
+  installer: {
+    title: string
+    texte: string
+    bouton: string
+    masquer: string
+    iosTitle: string
+    iosTexte: string
+  }
+
   notFound: { title: string; hint: string; cta: string }
   crash: { title: string; hint: string; cta: string }
 
