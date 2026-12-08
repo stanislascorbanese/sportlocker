@@ -186,9 +186,11 @@ export interface Copy {
     hint: string
     chargement: string
     erreur: string
-    /** Suffixe après le nombre : « 3 disponibles ». */
-    disponibles: string
-    /** Borne sans aucun article libre. */
+    /** « 3 articles à prendre » : ce qu'on peut emprunter. Jamais confondu avec les casiers libres. */
+    aPrendre: (n: number) => string
+    /** « 3 casiers libres » : des casiers vides, prêts à recevoir un article rendu. */
+    casiersLibres: (n: number) => string
+    /** Borne sans aucun article à prendre. */
     vide: string
     /** La carte s'affiche mais la liste des bornes n'a pas repondu. */
     bornesIndispo: string
@@ -218,9 +220,9 @@ export interface Copy {
     aucunArticle: string
     articlesIndispo: string
     chargementArticles: string
-    etats: { service: string; bas: string; horsligne: string }
+    etats: { service: string; bas: string; vide: string; horsligne: string }
     /** « 3 bornes, 12 articles » : un groupe de bornes trop proches pour être séparées. */
-    groupe: (bornes: number, articles: number) => string
+    groupe: (bornes: number, articles: number | null) => string
     /** La carte n'a pas pu se charger : les bornes restent atteignables par la liste. */
     secours: string
     aucuneBorne: string

@@ -10,6 +10,7 @@ import type { Borne } from '@/lib/bornes'
 import { useLang } from '@/lib/i18n'
 import type { EtatPosition, PositionConnue } from '@/lib/position'
 import { chercherBornes, formaterDistance } from '@/lib/recherche-bornes'
+import { libelleStock } from '@/lib/stock-bornes'
 import type { EtatBornes } from '@/lib/use-bornes'
 
 /** Sans rien de tape, on ne montre que les premieres : la carte est juste en dessous. */
@@ -32,12 +33,15 @@ const MAX_SANS_REQUETE = 5
 export function RechercheBornes({
   bornes,
   etatBornes,
+  stocks,
   position,
   etatPosition,
   onPremierGeste,
 }: {
   bornes: Borne[]
   etatBornes: EtatBornes
+  /** Ce que la carte sait de chaque borne : la liste dit la même chose qu'elle. */
+  stocks: ReadonlyMap<string, { articles: number | null; casiersLibres: number }>
   position: PositionConnue | null
   etatPosition: EtatPosition
   /** Premier focus du champ : c'est la qu'on demande la position. */
@@ -131,8 +135,8 @@ export function RechercheBornes({
                       </span>
                     </span>
                     <StockPill
-                      count={b.idleLockers}
-                      label={b.idleLockers === 0 ? t.carte.vide : `${b.idleLockers} ${t.carte.disponibles}`}
+                      count={stocks.get(b.serialNumber)?.articles ?? b.idleLockers}
+                      label={libelleStock(t.carte, stocks.get(b.serialNumber), b.idleLockers)}
                     />
                   </span>
                 </Link>

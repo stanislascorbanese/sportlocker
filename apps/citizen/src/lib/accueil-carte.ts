@@ -10,24 +10,35 @@ import { chercherBornes, type Coordonnees } from './recherche-bornes'
 /* ----------------------------------------------------------------- états */
 
 /** Ce que dit un marqueur : jamais la couleur seule, toujours une forme et un mot. */
-export type EtatMarqueur = 'service' | 'bas' | 'horsligne'
+export type EtatMarqueur = 'service' | 'bas' | 'vide' | 'horsligne'
 
 /** En dessous (ou égal), on prévient que le stock est bas. */
 export const SEUIL_STOCK_BAS = 2
 
 const HORS_LIGNE = new Set(['offline', 'maintenance', 'inactive', 'decommissioned'])
 
-export function etatDe(statut: string, compte: number): EtatMarqueur {
+/**
+ * `articles` est le nombre d'articles à prendre, ou `null` tant qu'on ne le
+ * sait pas : sans chiffre, on ne conclut ni « vide » ni « bas » (seul le statut
+ * `low_stock` de la borne le dit).
+ */
+export function etatDe(statut: string, articles: number | null): EtatMarqueur {
   if (HORS_LIGNE.has(statut)) return 'horsligne'
-  if (statut === 'low_stock' || compte <= SEUIL_STOCK_BAS) return 'bas'
+  if (articles === 0) return 'vide'
+  if (statut === 'low_stock' || (articles !== null && articles <= SEUIL_STOCK_BAS)) return 'bas'
   return 'service'
 }
 
 /** Une borne telle que l'écran la montre : liste de l'API + suivi en direct si on en a un. */
 export type BorneVue = Borne & {
   etat: EtatMarqueur
-  /** Articles à prendre : le suivi en direct l'emporte sur la liste. */
-  compte: number
+  /**
+   * Articles à prendre, ou `null` tant qu'on ne le sait pas. Ce n'est PAS
+   * `idleLockers` : un casier libre est un casier vide.
+   */
+  articles: number | null
+  /** Casiers libres, prêts à recevoir un article rendu. */
+  casiersLibres: number
   distanceKm: number | null
   parc: BorneParc | null
 }
@@ -36,18 +47,23 @@ export function composerVues(
   bornes: readonly Borne[],
   parc: Parc | null,
   position: Coordonnees | null,
+  stocks: ReadonlyMap<string, number> = new Map(),
 ): BorneVue[] {
   const direct = new Map<string, BorneParc>()
   for (const site of parc?.sites ?? []) for (const k of site.kiosks) direct.set(k.serial, k)
 
   return chercherBornes(bornes, '', position).map((b) => {
     const suivi = direct.get(b.serialNumber) ?? null
-    const compte = suivi ? suivi.available : b.idleLockers
+    const articles = suivi ? suivi.available : (stocks.get(b.serialNumber) ?? null)
+    const casiersLibres = suivi
+      ? suivi.lockers.filter((c) => c.state === 'idle' && c.kind === null).length
+      : b.idleLockers
     return {
       ...b,
-      compte,
+      articles,
+      casiersLibres,
       parc: suivi,
-      etat: etatDe(suivi ? suivi.status : b.status, compte),
+      etat: etatDe(suivi ? suivi.status : b.status, articles),
     }
   })
 }

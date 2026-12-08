@@ -26,6 +26,7 @@ import { useParc } from '@/lib/parc/use-parc'
 import { usePosition } from '@/lib/position'
 import { chercherBornes, formaterDistance } from '@/lib/recherche-bornes'
 import { getLoanId } from '@/lib/session'
+import { useStockBornes } from '@/lib/stock-bornes'
 import { useBornes } from '@/lib/use-bornes'
 
 /** Ce que le volet réduit masque en bas de la carte, pour recadrer au-dessus. */
@@ -73,9 +74,22 @@ export function AccueilCarte() {
 
   useEffect(() => setLoanId(getLoanId()), [])
 
-  const vues = useMemo(() => composerVues(bornes, parc, position), [bornes, parc, position])
+  // Le stock réel n'est pas dans la liste des bornes : on le demande aux plus
+  // proches (au plus 10), sans bloquer. Le suivi en direct, quand il existe, suffit.
+  const aInterroger = useMemo(
+    () => composerVues(bornes, parc, position)
+      .filter((v) => v.parc === null && v.etat !== 'horsligne')
+      .map((v) => v.serialNumber),
+    [bornes, parc, position],
+  )
+  const stocks = useStockBornes(aInterroger)
+  const vues = useMemo(() => composerVues(bornes, parc, position, stocks), [bornes, parc, position, stocks])
   // La liste dit la même chose que la carte : mêmes chiffres, y compris en direct.
-  const bornesAffichees = useMemo(() => vues.map((v) => ({ ...v, idleLockers: v.compte })), [vues])
+  const bornesAffichees = vues
+  const stocksAffiches = useMemo(
+    () => new Map(vues.map((v) => [v.serialNumber, { articles: v.articles, casiersLibres: v.casiersLibres }] as const)),
+    [vues],
+  )
   const plusProche = useMemo(() => bornePlusProche(vues), [vues])
   const choisie = vues.find((v) => v.serialNumber === selection) ?? null
   const affichee = choisie ?? plusProche
@@ -159,6 +173,7 @@ export function AccueilCarte() {
           </button>
           <RechercheBornes
             bornes={bornesAffichees}
+            stocks={stocksAffiches}
             etatBornes={etatBornes}
             position={position}
             etatPosition={etatPosition}

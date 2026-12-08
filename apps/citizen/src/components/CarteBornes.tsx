@@ -217,7 +217,7 @@ export function CarteBornes({
         selection,
         groupes.map((g) => [
           g.membres,
-          g.membres.map((s) => parSerial.get(s)?.compte),
+          g.membres.map((s) => parSerial.get(s)?.articles),
           g.membres.map((s) => parSerial.get(s)?.etat),
         ]),
       ])
@@ -245,13 +245,14 @@ export function CarteBornes({
           bouton.className = 'marqueur-borne'
           bouton.dataset.etat = b.etat
           bouton.dataset.marqueur = b.serialNumber
-          bouton.textContent = b.etat === 'horsligne' ? '–' : String(b.compte)
+          bouton.textContent = texteMarqueur(b)
           bouton.setAttribute('aria-pressed', String(selection === b.serialNumber))
-          bouton.setAttribute('aria-label', etiquette(b, t.accueil.etats[b.etat], t.carte.disponibles, t.carte.vide))
+          bouton.setAttribute('aria-label', etiquette(b, t.accueil.etats[b.etat], t.carte.aPrendre))
           bouton.addEventListener('click', () => onSelectRef.current(b.serialNumber))
         } else {
           const membres = g.membres.map((s) => parSerial.get(s)!)
-          const articles = membres.reduce((n, b) => n + (b.etat === 'horsligne' ? 0 : b.compte), 0)
+          const connus = membres.filter((b) => b.etat !== 'horsligne' && b.articles !== null)
+          const articles = connus.length === 0 ? null : connus.reduce((n, b) => n + (b.articles ?? 0), 0)
           bouton.className = 'marqueur-groupe'
           bouton.dataset.marqueur = `groupe:${g.membres.join('+')}`
           bouton.textContent = String(membres.length)
@@ -375,9 +376,13 @@ interface CarteVivante {
   signature: string
 }
 
-function etiquette(b: BorneVue, etat: string, dispo: string, vide: string): string {
-  if (b.etat === 'horsligne') return `${b.name} — ${etat}`
-  return b.compte === 0
-    ? `${b.name} — ${etat}, ${vide}`
-    : `${b.name} — ${etat}, ${b.compte} ${dispo}`
+/** Un tiret hors ligne, un point tant que le stock est inconnu (jamais un chiffre inventé), sinon le nombre d'articles. */
+function texteMarqueur(b: BorneVue): string {
+  if (b.etat === 'horsligne') return '–'
+  return b.articles === null ? '•' : String(b.articles)
+}
+
+function etiquette(b: BorneVue, etat: string, aPrendre: (n: number) => string): string {
+  if (b.etat === 'horsligne' || b.articles === null) return `${b.name} — ${etat}`
+  return `${b.name} — ${etat}, ${aPrendre(b.articles)}`
 }
