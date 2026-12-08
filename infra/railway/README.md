@@ -30,6 +30,13 @@
 5. (Optionnel) Importer `railway.toml` via Settings → Config-as-Code pour
    pinner le healthcheck path + politique de restart.
 
+## Service de démonstration (API simulée)
+
+Un second service, sans base ni Redis, sert le simulateur pour les rendez-vous.
+Config : [`sim.railway.json`](./sim.railway.json) ; variables et garde-fou :
+[`docs/SIMULATEUR.md`](../../docs/SIMULATEUR.md#déployer-la-démo). Ne jamais le
+brancher sur l'app de production.
+
 ## Cycle de vie d'un déploiement
 
 ```
