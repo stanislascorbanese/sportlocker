@@ -4,8 +4,8 @@
  * Une petite machine à états : scan → identification → choix → ouvert → emprunt
  * → retour → fini. Tout reste dans la page : rien n'est envoyé, rien n'est
  * stocké. Les valeurs saisies par le visiteur ne passent jamais par innerHTML.
- * Avec `prefers-reduced-motion`, les portes et les objets changent d'état d'un
- * coup, sans délai.
+ * L'état des huit casiers vit ici, en mémoire : pas de borne dessinée dans la
+ * page. Avec `prefers-reduced-motion`, les écrans changent d'état sans délai.
  */
 import { communs } from '@/i18n/communs'
 
@@ -27,14 +27,14 @@ export function demarrerDemo(racine: HTMLElement): void {
   const tous = <T extends HTMLElement>(sel: string) => Array.from(racine.querySelectorAll<T>(sel))
 
   const ecrans = tous('[data-ecran]')
-  const casiers = tous('[data-casier]')
   const live = q('[data-live]')
-  const etatBorne = q('[data-borne-etat]')
-  const qr = racine.querySelector<SVGElement>('[data-qr]')
   const viseur = q('[data-viseur]')
 
-  const casier = (n: number) => casiers.find((c) => c.dataset.casier === String(n))!
-  const initial = casiers.map((c) => c.dataset.k ?? '')
+  // Les huit casiers : numéro et contenu ('' = libre). Même plan que les écrans de l'appli.
+  type Casier = { n: number; k: Kind | '' }
+  const initial: Casier['k'][] = ['ping', 'ping', 'foot', 'foot', 'basket', '', '', '']
+  const casiers: Casier[] = initial.map((k, i) => ({ n: i + 1, k }))
+  const casier = (n: number) => casiers.find((c) => c.n === n)!
 
   let etape: Etape = 'scan'
   let occupe = false
@@ -47,8 +47,8 @@ export function demarrerDemo(racine: HTMLElement): void {
     if (live) live.textContent = texte
   }
 
-  const compter = (k: Kind) => casiers.filter((c) => c.dataset.k === k).length
-  const occupes = () => casiers.filter((c) => c.dataset.k).length
+  const compter = (k: Kind) => casiers.filter((c) => c.k === k).length
+  const occupes = () => casiers.filter((c) => c.k).length
 
   function majStocks() {
     for (const k of ['foot', 'basket', 'ping'] as Kind[]) {
@@ -105,26 +105,21 @@ export function demarrerDemo(racine: HTMLElement): void {
     if (el) el.textContent = String(n)
   }
 
-  async function ouvrir(n: number) {
-    const c = casier(n)
-    c.classList.add('is-open')
-    if (etatBorne) etatBorne.textContent = gabarit(T.porteOuverte, { n })
+  // La porte « s'ouvre » sur le téléphone : le numéro du casier prend la couleur d'une porte ouverte.
+  async function ouvrir(ecran: Etape) {
+    q(`[data-ecran="${ecran}"] .dj-porte-tel`)?.classList.add('is-ouverte')
     await attendre(650)
   }
-  async function fermer(n: number) {
-    const c = casier(n)
-    c.classList.remove('is-open', 'is-prend', 'is-depose')
-    if (etatBorne) etatBorne.textContent = T.fermes
+  async function fermer(ecran: Etape) {
+    q(`[data-ecran="${ecran}"] .dj-porte-tel`)?.classList.remove('is-ouverte')
     await attendre(550)
   }
 
   async function scanner() {
     viseur?.classList.add('is-scan')
-    qr?.classList.add('is-vise')
     annoncer(T.codeLu)
     await attendre(1100)
     viseur?.classList.remove('is-scan')
-    qr?.classList.remove('is-vise')
     aller('identif')
   }
 
@@ -146,25 +141,23 @@ export function demarrerDemo(racine: HTMLElement): void {
   }
 
   async function choisir(k: Kind) {
-    const dispo = casiers.filter((c) => c.dataset.k === k)
+    const dispo = casiers.filter((c) => c.k === k)
     if (dispo.length === 0) return
     choix = k
     // Le casier le plus loin dans la liste : même numéro que sur les écrans de l'appli.
-    numeroPris = Number(dispo[dispo.length - 1]!.dataset.casier)
+    numeroPris = dispo[dispo.length - 1]!.n
     setNum('ouvert', numeroPris)
     aller('ouvert', false)
     annoncer(gabarit(T.ouvert, { n: numeroPris }))
-    await ouvrir(numeroPris)
+    await ouvrir('ouvert')
     q<HTMLElement>('[data-ecran="ouvert"] button')?.focus({ preventScroll: true })
   }
 
   async function prendre() {
     if (!choix) return
-    const c = casier(numeroPris)
-    c.classList.add('is-prend')
     await attendre(520)
-    c.dataset.k = ''
-    await fermer(numeroPris)
+    casier(numeroPris).k = ''
+    await fermer('ouvert')
     const o = q('[data-ecran="emprunt"] [data-objet]')
     if (o) o.textContent = NOMS[choix]
     const h = q('[data-heure]')
@@ -181,21 +174,20 @@ export function demarrerDemo(racine: HTMLElement): void {
 
   async function rendre() {
     // Le casier 6 s'il est libre, comme sur l'écran de l'appli ; sinon le premier libre.
-    const libre = casiers.find((c) => c.dataset.casier === '6' && !c.dataset.k) ?? casiers.find((c) => !c.dataset.k)
+    const libre = casiers.find((c) => c.n === 6 && !c.k) ?? casiers.find((c) => !c.k)
     if (!libre || !choix) return
-    const n = Number(libre.dataset.casier)
+    const n = libre.n
     setNum('retour', n)
     aller('retour', false)
     annoncer(gabarit(T.deposez, { n }))
-    libre.dataset.k = choix
-    libre.classList.add('is-depose')
-    await ouvrir(n)
+    libre.k = choix
+    await ouvrir('retour')
     numeroPris = n
     q<HTMLElement>('[data-ecran="retour"] button')?.focus({ preventScroll: true })
   }
 
   async function deposer() {
-    await fermer(numeroPris)
+    await fermer('retour')
     majStocks()
     aller('fini')
     majGerant()
@@ -204,15 +196,14 @@ export function demarrerDemo(racine: HTMLElement): void {
 
   function rejouer() {
     casiers.forEach((c, i) => {
-      c.dataset.k = initial[i] ?? ''
-      c.classList.remove('is-open', 'is-prend', 'is-depose')
+      c.k = initial[i] ?? ''
     })
+    for (const porte of tous('.dj-porte-tel')) porte.classList.remove('is-ouverte')
     choix = null
     numeroPris = 0
     majStocks()
     aller('scan')
     majGerant()
-    if (etatBorne) etatBorne.textContent = T.fermes
     annoncer(T.remise)
   }
 

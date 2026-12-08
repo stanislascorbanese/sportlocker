@@ -1,4 +1,6 @@
 ---
+import { viewer } from '@/i18n/viewer'
+import { langDe } from '@/i18n'
 // Distributeur SportLocker en 3D interactif avec annotations.
 // Three.js (r128) chargé en lazy quand la section entre dans le viewport.
 // Les traits d'étiquettes passent en pointillés quand le point d'ancrage
@@ -7,33 +9,18 @@
 // A11y : mêmes 6 étiquettes que le tableau `LABELS` du script (titre + détail),
 // restituées en texte pour lecteurs d'écran. Les `.sl5-label` visuelles restent
 // décoratives (aria-hidden). Garder ces deux sources synchronisées.
-const labels = [
-  { t: 'Casiers matériel long', d: 'Deux grandes portes pour raquettes, cordes à sauter, plots et frisbees. Verrou électromécanique IP54.' },
-  { t: 'Casiers ballons', d: 'Six casiers 30×30×30 cm pour les ballons de football, basket et volley. Un article par casier.' },
-  { t: 'QR code de la borne', d: "Le vacancier le scanne avec son propre téléphone. Aucun écran tactile à casser, à nettoyer ni à remplacer." },
-  { t: 'Alimentation 230 V', d: 'Une prise standard, environ 30 W en veille. Onduleur intégré : la borne survit à une coupure de courant.' },
-  { t: '4G intégrée', d: 'Carte SIM fournie. Aucun raccordement à votre réseau, aucun accès à votre wifi, aucun câble à tirer.' },
-  { t: 'Capteur de fermeture', d: "Sur chaque porte. Le retour est détecté tout seul, sans que le vacancier ait quoi que ce soit à valider." },
-]
+const v = viewer[langDe(Astro.url.pathname)]
+const labels = v.a11y
+const I18N = JSON.stringify(v.js).replace(/</g, '\\u003c')
 ---
 
 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
-  <div class="card-dark px-4 py-3">
-    <div class="text-[0.7rem] uppercase tracking-wider text-white/60">Borne</div>
-    <div class="text-sm font-medium text-white mt-1">Terrain multisports</div>
-  </div>
-  <div class="card-dark px-4 py-3">
-    <div class="text-[0.7rem] uppercase tracking-wider text-white/60">État</div>
-    <div class="text-sm font-medium text-brand-400 mt-1">En ligne</div>
-  </div>
-  <div class="card-dark px-4 py-3">
-    <div class="text-[0.7rem] uppercase tracking-wider text-white/60">Alimentation</div>
-    <div class="text-sm font-medium text-white mt-1">230 V · 4G</div>
-  </div>
-  <div class="card-dark px-4 py-3">
-    <div class="text-[0.7rem] uppercase tracking-wider text-white/60">Casiers</div>
-    <div class="text-sm font-medium text-white mt-1">8</div>
-  </div>
+  {v.cartes.map((c) => (
+    <div class="card-dark px-4 py-3">
+      <div class="text-[0.7rem] uppercase tracking-wider text-white/60">{c.k}</div>
+      <div class:list={['text-sm font-medium mt-1', c.accent ? 'text-brand-400' : 'text-white']}>{c.v}</div>
+    </div>
+  ))}
 </div>
 
 <div
@@ -41,7 +28,7 @@ const labels = [
   class="card-dark relative overflow-hidden"
   style="height:500px;cursor:grab"
   role="img"
-  aria-label="Rendu 3D interactif annoté d'une borne SportLocker à huit casiers : deux grandes portes pour le matériel long, six casiers à ballons, et la plaque QR code que le vacancier scanne avec son téléphone. Des étiquettes reliées par des lignes de repère désignent les composants principaux."
+  aria-label={v.aria}
 ></div>
 
 <!-- A11y : contenu des 6 étiquettes 3D restitué en texte pour lecteurs d'écran. -->
@@ -52,25 +39,28 @@ const labels = [
 </ul>
 
 <div class="flex flex-wrap gap-2 items-center mt-4 mb-3">
-  <button id="sl5-open" class="btn btn-outline btn-sm" type="button">Ouvrir toutes les portes</button>
-  <button id="sl5-rotate" class="btn btn-outline btn-sm" type="button">Rotation auto</button>
-  <button id="sl5-labels" class="btn btn-outline btn-sm" type="button">Masquer les étiquettes</button>
-  <button id="sl5-reset" class="btn btn-outline btn-sm" type="button">Réinitialiser la vue</button>
+  <button id="sl5-open" class="btn btn-outline btn-sm" type="button">{v.boutons.ouvrir}</button>
+  <button id="sl5-rotate" class="btn btn-outline btn-sm" type="button">{v.boutons.rotation}</button>
+  <button id="sl5-labels" class="btn btn-outline btn-sm" type="button">{v.boutons.masquer}</button>
+  <button id="sl5-reset" class="btn btn-outline btn-sm" type="button">{v.boutons.reinit}</button>
 </div>
 
 <div class="flex flex-wrap gap-x-4 gap-y-2 items-center text-[0.78rem] text-white/55">
-  <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full" style="background:#1D9E75"></span>Disponible</span>
-  <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full" style="background:#3A86DD"></span>Emprunté</span>
-  <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full" style="background:#EFA12B"></span>À regarnir</span>
-  <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full" style="background:#E24B4A"></span>Maintenance</span>
+  <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full" style="background:#1D9E75"></span>{v.legende[0]}</span>
+  <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full" style="background:#3A86DD"></span>{v.legende[1]}</span>
+  <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full" style="background:#EFA12B"></span>{v.legende[2]}</span>
+  <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full" style="background:#E24B4A"></span>{v.legende[3]}</span>
 </div>
 
 <p class="text-[0.78rem] text-white/75 mt-3">
-  Glissez pour pivoter · molette pour zoomer · cliquez une porte pour l'ouvrir · survolez (ou touchez) une étiquette pour en lire le détail. Les couleurs sont celles de votre tableau de bord : vert disponible, bleu emprunté, orange casier vide à regarnir.
+  {v.aide}
 </p>
+
+<script type="application/json" id="sl5-i18n" set:html={I18N} />
 
 <script is:inline>
   (function () {
+    var I = JSON.parse(document.getElementById('sl5-i18n').textContent);
     var stage = document.getElementById('sl5-stage');
     if (!stage) return;
 
@@ -93,14 +83,14 @@ const labels = [
       // matériel de plage, accessoires de terrain. Pas de rugby, pas de cônes
       // de chantier — on montre ce qu'on livre vraiment.
       var DOORS_DATA = [
-        { n: 1, x: -1.0, y: 4.05, w: 0.92, h: 3.2, label: 'Raquettes', status: 'idle', word: 'Disponible', item: 'racket' },
-        { n: 2, x: 0.0, y: 4.05, w: 0.92, h: 3.2, label: 'Plage', status: 'idle', word: 'Disponible', item: 'cones' },
-        { n: 3, x: -1.0, y: 1.95, w: 0.92, h: 0.92, label: 'Football', status: 'idle', word: 'Disponible', item: 'ball', color: 0xf2f2ee },
-        { n: 4, x: 0.0, y: 1.95, w: 0.92, h: 0.92, label: 'Basket', status: 'active', word: 'Emprunté', item: null },
-        { n: 5, x: 1.0, y: 1.95, w: 0.92, h: 0.92, label: 'Volley', status: 'idle', word: 'Disponible', item: 'ball', color: 0xe8e4d8 },
-        { n: 6, x: -1.0, y: 0.95, w: 0.92, h: 0.92, label: 'Frisbee', status: 'idle', word: 'Disponible', item: 'disk', color: 0x3a86dd },
-        { n: 7, x: 0.0, y: 0.95, w: 0.92, h: 0.92, label: 'Mölkky', status: 'refill', word: 'À regarnir', item: null },
-        { n: 8, x: 1.0, y: 0.95, w: 0.92, h: 0.92, label: 'Boules', status: 'active', word: 'Emprunté', item: null },
+        { n: 1, x: -1.0, y: 4.05, w: 0.92, h: 3.2, label: I.portes[0], status: 'idle', word: I.etats.idle, item: 'racket' },
+        { n: 2, x: 0.0, y: 4.05, w: 0.92, h: 3.2, label: I.portes[1], status: 'idle', word: I.etats.idle, item: 'cones' },
+        { n: 3, x: -1.0, y: 1.95, w: 0.92, h: 0.92, label: I.portes[2], status: 'idle', word: I.etats.idle, item: 'ball', color: 0xf2f2ee },
+        { n: 4, x: 0.0, y: 1.95, w: 0.92, h: 0.92, label: I.portes[3], status: 'active', word: I.etats.active, item: null },
+        { n: 5, x: 1.0, y: 1.95, w: 0.92, h: 0.92, label: I.portes[4], status: 'idle', word: I.etats.idle, item: 'ball', color: 0xe8e4d8 },
+        { n: 6, x: -1.0, y: 0.95, w: 0.92, h: 0.92, label: I.portes[5], status: 'idle', word: I.etats.idle, item: 'disk', color: 0x3a86dd },
+        { n: 7, x: 0.0, y: 0.95, w: 0.92, h: 0.92, label: I.portes[6], status: 'refill', word: I.etats.refill, item: null },
+        { n: 8, x: 1.0, y: 0.95, w: 0.92, h: 0.92, label: I.portes[7], status: 'active', word: I.etats.active, item: null },
       ];
 
       var scene = new THREE.Scene();
@@ -125,9 +115,9 @@ const labels = [
         e.preventDefault();
         stage.innerHTML =
           '<div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0.75rem;padding:2rem;text-align:center">' +
-          '<p style="color:rgba(255,255,255,0.85);font-size:0.95rem;margin:0">Aperçu 3D temporairement interrompu</p>' +
-          '<p style="color:rgba(255,255,255,0.5);font-size:0.8rem;margin:0;max-width:32ch;line-height:1.45">Safari a fermé le contexte graphique. Rechargez la page pour relancer le rendu.</p>' +
-          '<button type="button" onclick="window.location.reload()" style="margin-top:0.25rem;padding:0.5rem 1rem;border-radius:9999px;background:#1D9E75;color:#0D1B2A;font-weight:600;font-size:0.85rem;border:0;cursor:pointer">Recharger la page</button>' +
+          '<p style="color:rgba(255,255,255,0.85);font-size:0.95rem;margin:0">' + I.interrompu + '</p>' +
+          '<p style="color:rgba(255,255,255,0.5);font-size:0.8rem;margin:0;max-width:32ch;line-height:1.45">' + I.interrompuAide + '</p>' +
+          '<button type="button" onclick="window.location.reload()" style="margin-top:0.25rem;padding:0.5rem 1rem;border-radius:9999px;background:#1D9E75;color:#0D1B2A;font-weight:600;font-size:0.85rem;border:0;cursor:pointer">' + I.recharger + '</button>' +
           '</div>';
       }, false);
 
@@ -501,10 +491,10 @@ const labels = [
         g.fillText('SportLocker', w / 2, 31);
         g.fillStyle = '#1C2833';
         g.font = '600 26px sans-serif';
-        g.fillText('Scannez ce QR code', w / 2, 96);
+        g.fillText(I.scan1, w / 2, 96);
         g.fillStyle = '#5E7080';
         g.font = '19px sans-serif';
-        g.fillText('avec votre téléphone', w / 2, 126);
+        g.fillText(I.scan2, w / 2, 126);
         // Mini QR sérigraphié
         var qx = w / 2 - 60,
           qy = 148,
@@ -555,7 +545,7 @@ const labels = [
         g.fillText('SportLocker', 28, 62);
         g.fillStyle = '#5b6165';
         g.font = '19px sans-serif';
-        var rows = ['Borne 8 casiers', 'S/N  SL-0000', '230 V ~ 50 Hz', '30 W en veille', '4G intégrée', 'IP54  ·  CE'];
+        var rows = I.plaque;
         for (var r = 0; r < rows.length; r++) g.fillText(rows[r], 28, 106 + r * 34);
         g.strokeStyle = '#7f868a';
         g.lineWidth = 2;
@@ -690,12 +680,12 @@ const labels = [
       }
 
       var LABELS = [
-        { icon: 'lock', t: 'Casiers matériel long', d: 'Deux portes de 1 m pour raquettes, cordes à sauter, plots et frisbees. Verrou électromécanique IP54.', a: new THREE.Vector3(-1.0, 4.6, 0.9), side: 'left', ly: 0.12 },
-        { icon: 'lock', t: 'Casiers ballons', d: 'Six casiers 30×30×30 cm : football, basket, volley. Un article par casier, rien à trier au retour.', a: new THREE.Vector3(0.0, 1.95, 0.9), side: 'left', ly: 0.5 },
-        { icon: 'plug', t: 'Alimentation 230 V', d: 'Une prise standard, environ 30 W en veille. Onduleur intégré : la borne survit à une coupure de courant.', a: new THREE.Vector3(-1.0, 0.46, 0.9), side: 'left', ly: 0.86 },
-        { icon: 'signal', t: '4G intégrée', d: 'Carte SIM fournie. Aucun raccordement à votre réseau, aucun accès à votre wifi, aucun câble à tirer.', a: new THREE.Vector3(0.95, 6.5, -0.3), side: 'right', ly: 0.1 },
-        { icon: 'qr', t: 'QR code de la borne', d: "Le vacancier le scanne avec son propre téléphone. Aucun écran tactile à casser, à nettoyer ni à remplacer.", a: new THREE.Vector3(1.0, 4.45, 0.9), side: 'right', ly: 0.46 },
-        { icon: 'sensor', t: 'Capteur de fermeture', d: "Sur chaque porte. Le retour est détecté tout seul, sans que le vacancier ait quoi que ce soit à valider.", a: new THREE.Vector3(1.0, 0.95, 0.9), side: 'right', ly: 0.86 },
+        { icon: 'lock', t: I.etiquettes[0].t, d: I.etiquettes[0].d, a: new THREE.Vector3(-1.0, 4.6, 0.9), side: 'left', ly: 0.12 },
+        { icon: 'lock', t: I.etiquettes[1].t, d: I.etiquettes[1].d, a: new THREE.Vector3(0.0, 1.95, 0.9), side: 'left', ly: 0.5 },
+        { icon: 'plug', t: I.etiquettes[2].t, d: I.etiquettes[2].d, a: new THREE.Vector3(-1.0, 0.46, 0.9), side: 'left', ly: 0.86 },
+        { icon: 'signal', t: I.etiquettes[3].t, d: I.etiquettes[3].d, a: new THREE.Vector3(0.95, 6.5, -0.3), side: 'right', ly: 0.1 },
+        { icon: 'qr', t: I.etiquettes[4].t, d: I.etiquettes[4].d, a: new THREE.Vector3(1.0, 4.45, 0.9), side: 'right', ly: 0.46 },
+        { icon: 'sensor', t: I.etiquettes[5].t, d: I.etiquettes[5].d, a: new THREE.Vector3(1.0, 0.95, 0.9), side: 'right', ly: 0.86 },
       ];
       if (!narrow) LABELS.forEach(function (L) {
         var d = document.createElement('div');
@@ -854,7 +844,7 @@ const labels = [
         doors.forEach(function (d) {
           d.target = anyClosed ? -1.95 : 0;
         });
-        this.textContent = anyClosed ? 'Fermer toutes les portes' : 'Ouvrir toutes les portes';
+        this.textContent = anyClosed ? I.fermer : I.ouvrir;
       });
       btnRotate.addEventListener('click', function () {
         autoR = !autoR;
@@ -898,7 +888,7 @@ const labels = [
       btnLabels.addEventListener('click', function () {
         showLabels = !showLabels;
         overlay.style.display = svg.style.display = showLabels ? '' : 'none';
-        this.textContent = showLabels ? 'Masquer les étiquettes' : 'Afficher les étiquettes';
+        this.textContent = showLabels ? I.masquer : I.afficher;
       });
       btnReset.addEventListener('click', function () {
         rad = R0;
@@ -910,7 +900,7 @@ const labels = [
         doors.forEach(function (d, i) {
           d.target = i === 0 || i === 2 ? -1.95 : 0;
         });
-        btnOpen.textContent = 'Ouvrir toutes les portes';
+        btnOpen.textContent = I.ouvrir;
         place();
       });
 
@@ -1001,7 +991,7 @@ const labels = [
       s.onload = init;
       s.onerror = function () {
         stage.innerHTML =
-          '<div style="padding:2rem;color:rgba(255,255,255,0.55);font-size:14px">Le moteur 3D n\'a pas pu se charger.</div>';
+          '<div style="padding:2rem;color:rgba(255,255,255,0.55);font-size:14px">' + I.moteur + '</div>';
       };
       document.head.appendChild(s);
     }

@@ -1,16 +1,11 @@
 /*
  * La démo jouable (src/components/DemoJouable.astro).
- * Une borne dessinée à gauche, un téléphone à droite : la porte du casier
- * s'ouvre en pivotant, comme sur la vraie. Le reste (légende, accueil, parc)
- * est calme, pour que la porte soit la seule chose qui bouge.
- * Tout est scopé sous `.sport`. Le téléphone et la borne gardent leurs couleurs
- * sombres dans une section claire.
+ * La légende à gauche, un téléphone à droite : le numéro du casier s'allume quand
+ * la porte s'ouvre. Le reste (légende, accueil, parc) est calme.
+ * Tout est scopé sous `.sport`. Le téléphone garde ses couleurs sombres dans une
+ * section claire.
  */
 .sport .dj {
-  --dj-nuit: #0f1a27;
-  --dj-corps: #1b2a3c;
-  --dj-porte: #2b3f58;
-  --dj-trait: #42607f;
   --dj-lime: #d6f23a;
   margin-top: 40px;
   display: grid;
@@ -56,157 +51,6 @@
   font-size: 0.88rem;
   color: var(--e-ink);
   font-weight: 600;
-}
-
-/* La borne. */
-.sport .dj-borne {
-  margin: 0;
-  width: 100%;
-  max-width: 420px;
-  padding: 12px;
-  border-radius: 22px;
-  background: var(--dj-corps);
-  border: 2px solid var(--dj-trait);
-  box-shadow: 0 34px 60px -30px rgba(15, 26, 39, 0.7);
-  color: #e8eef3;
-}
-.sport .dj-tete {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 8px 12px;
-  margin-bottom: 10px;
-  border-radius: 12px;
-  background: #0b141f;
-}
-.sport .dj-nom {
-  display: block;
-  font: 800 1.5rem/1 var(--e-title);
-  letter-spacing: 0.02em;
-  color: var(--dj-lime);
-}
-.sport .dj-sous {
-  display: block;
-  margin-top: 4px;
-  font-size: 0.78rem;
-  color: #9fb2c4;
-}
-.sport .dj-qr {
-  flex: none;
-  width: 44px;
-  height: 44px;
-  border-radius: 4px;
-  transition: box-shadow 0.25s ease;
-}
-.sport .dj-qr.is-vise {
-  box-shadow: 0 0 0 4px var(--dj-lime);
-}
-.sport .dj-casiers {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
-}
-.sport .dj-casier {
-  position: relative;
-  height: 54px;
-  perspective: 520px;
-  border-radius: 10px;
-}
-.sport .dj-int,
-.sport .dj-porte {
-  position: absolute;
-  inset: 0;
-  border-radius: 10px;
-}
-.sport .dj-int {
-  display: grid;
-  place-items: center;
-  background: #070d14;
-  border: 1px solid var(--dj-trait);
-  overflow: hidden;
-}
-.sport .dj-casier.is-open .dj-int {
-  box-shadow: inset 0 0 0 2px var(--dj-lime), 0 0 22px -4px rgba(214, 242, 58, 0.55);
-}
-.sport .dj-obj {
-  width: 74%;
-  max-width: 44px;
-  aspect-ratio: 1;
-  transition: transform 0.5s cubic-bezier(0.3, 0.7, 0.2, 1), opacity 0.4s ease;
-}
-.sport .dj-g {
-  display: none;
-  width: 100%;
-  height: 100%;
-}
-.sport .dj-casier[data-k='foot'] .dj-obj .dj-g-foot,
-.sport .dj-casier[data-k='basket'] .dj-obj .dj-g-basket,
-.sport .dj-casier[data-k='ping'] .dj-obj .dj-g-ping {
-  display: block;
-}
-.sport .dj-casier.is-prend .dj-obj {
-  transform: translateY(-34px) scale(1.12);
-  opacity: 0;
-}
-.sport .dj-casier.is-depose.is-open .dj-obj {
-  animation: dj-depose 0.55s cubic-bezier(0.3, 0.7, 0.2, 1) both;
-}
-@keyframes dj-depose {
-  from {
-    transform: translateY(-34px) scale(1.12);
-    opacity: 0;
-  }
-  to {
-    transform: none;
-    opacity: 1;
-  }
-}
-
-.sport .dj-porte {
-  display: grid;
-  place-items: center;
-  background: var(--dj-porte);
-  border: 1.5px solid var(--dj-trait);
-  transform-origin: left center;
-  transition: transform 0.65s cubic-bezier(0.3, 0.7, 0.2, 1);
-  backface-visibility: hidden;
-}
-.sport .dj-casier.is-open .dj-porte {
-  transform: rotateY(-78deg);
-}
-.sport .dj-n {
-  position: absolute;
-  top: 5px;
-  left: 8px;
-  font: 800 0.95rem/1 var(--e-title);
-  color: #9fb2c4;
-}
-.sport .dj-pict {
-  display: none;
-  width: 38%;
-  max-width: 28px;
-  margin-top: 8px;
-}
-.sport .dj-casier[data-k='foot'] .dj-pict.dj-g-foot,
-.sport .dj-casier[data-k='basket'] .dj-pict.dj-g-basket,
-.sport .dj-casier[data-k='ping'] .dj-pict.dj-g-ping {
-  display: block;
-}
-.sport .dj-poignee {
-  position: absolute;
-  right: 8px;
-  bottom: 9px;
-  width: 16px;
-  height: 5px;
-  border-radius: 3px;
-  background: var(--dj-lime);
-}
-.sport .dj-borne figcaption {
-  margin-top: 12px;
-  font-size: 0.82rem;
-  color: #9fb2c4;
-  text-align: center;
 }
 
 /* Le téléphone. */
@@ -375,6 +219,12 @@
   border-radius: 14px;
   background: rgba(43, 194, 149, 0.12);
   border: 1px solid rgba(43, 194, 149, 0.5);
+  transition: background 0.3s ease, box-shadow 0.3s ease;
+}
+/* La porte est ouverte : le casier s'allume. */
+.sport .dj-porte-tel.is-ouverte {
+  background: rgba(214, 242, 58, 0.16);
+  box-shadow: 0 0 0 3px var(--dj-lime);
 }
 .sport .dj-porte-tel small {
   font-size: 0.74rem;
@@ -517,14 +367,9 @@
   transform: rotate(45deg);
 }
 
-@media (min-width: 560px) {
-  .sport .dj-casier {
-    height: 70px;
-  }
-}
 @media (min-width: 900px) {
   .sport .dj {
-    grid-template-columns: minmax(0, 1.05fr) 300px minmax(0, 320px);
+    grid-template-columns: minmax(0, 1fr) 320px;
     align-items: start;
     gap: 32px 36px;
   }
@@ -534,20 +379,9 @@
     grid-column: 1;
     grid-row: 1;
   }
-  .sport .dj-borne {
+  .sport .dj-phone {
     grid-column: 2;
     grid-row: 1;
-    max-width: 300px;
-  }
-  .sport .dj-phone {
-    grid-column: 3;
-    grid-row: 1;
-  }
-  .sport .dj-casiers {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .sport .dj-casier {
-    height: 78px;
   }
   .sport .dj-gerant {
     grid-column: 1 / -1;
@@ -556,13 +390,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sport .dj-porte,
-  .sport .dj-obj,
   .sport .dj-btn,
-  .sport .dj-qr {
+  .sport .dj-porte-tel {
     transition: none;
   }
-  .sport .dj-casier.is-depose.is-open .dj-obj,
   .sport .dj-viseur.is-scan .dj-balayage {
     animation: none;
   }

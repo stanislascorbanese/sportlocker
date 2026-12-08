@@ -2,8 +2,9 @@
 /**
  * La démo jouable : le visiteur fait lui-même le parcours d'un vacancier.
  * Il vise le code de la borne, s'identifie (numéro de séjour et nom fictifs,
- * préremplis), choisit un ballon ; la porte du casier s'ouvre sur la borne
- * dessinée à côté, il prend le ballon, puis le rend dans un casier libre.
+ * préremplis), choisit un ballon ; le téléphone annonce le casier ouvert, il
+ * prend le ballon, puis le rend dans un casier libre. Pas de borne dessinée :
+ * le parcours se joue sur le téléphone seul.
  * Pendant ce temps, l'écran de l'accueil montre ce que le gérant voit.
  *
  * Tout est fictif et reste dans la page : rien n'est envoyé, rien n'est
@@ -18,85 +19,15 @@ import { langDe } from '@/i18n'
 const d = communs[langDe(Astro.url.pathname)].demo
 const e = d.ecrans
 const g = d.gerant
-
-const casiers: { n: number; k: 'foot' | 'basket' | 'ping' | '' }[] = [
-  { n: 1, k: 'ping' },
-  { n: 2, k: 'ping' },
-  { n: 3, k: 'foot' },
-  { n: 4, k: 'foot' },
-  { n: 5, k: 'basket' },
-  { n: 6, k: '' },
-  { n: 7, k: '' },
-  { n: 8, k: '' },
-]
-const glyphes = ['foot', 'basket', 'ping'] as const
 ---
 
 <div class="dj" data-demo-jouable>
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-    <defs>
-      <symbol id="dj-g-foot" viewBox="0 0 40 40">
-        <circle cx="20" cy="20" r="17" fill="#f4f7f9" />
-        <path d="M20 9 l8 6 -3 9 h-10 l-3 -9z" fill="#1b2a3c" />
-        <path d="M20 9 v-5 M28 15 l6 -2 M25 24 l4 6 M15 24 l-4 6 M12 15 l-6 -2" stroke="#1b2a3c" stroke-width="1.6" fill="none" />
-      </symbol>
-      <symbol id="dj-g-basket" viewBox="0 0 40 40">
-        <circle cx="20" cy="20" r="17" fill="#e87b2a" />
-        <path d="M3 20 h34 M20 3 v34 M8 8 q12 12 0 24 M32 8 q-12 12 0 24" stroke="#6b2d08" stroke-width="1.8" fill="none" />
-      </symbol>
-      <symbol id="dj-g-ping" viewBox="0 0 40 40">
-        <ellipse cx="20" cy="15" rx="12" ry="13" fill="#f4f7f9" />
-        <ellipse cx="20" cy="15" rx="9" ry="10" fill="#c0392b" />
-        <rect x="17" y="27" width="6" height="11" rx="2" fill="#c8a36a" />
-      </symbol>
-    </defs>
-  </svg>
-
   <div class="dj-legende" data-legende>
     <span class="dj-atout" data-legende-atout>{d.legende.atout}</span>
     <h3 data-legende-titre>{d.legende.titre}</h3>
     <p data-legende-texte>{d.legende.texte}</p>
     <p class="dj-aide">{d.legende.aide}</p>
   </div>
-
-  <figure class="dj-borne" aria-label={d.ariaBorne}>
-    <div class="dj-tete">
-      <div>
-        <b class="dj-nom">{d.borne.nom}</b>
-        <span class="dj-sous">{d.borne.legende}</span>
-      </div>
-      <svg class="dj-qr" viewBox="0 0 30 30" aria-hidden="true" data-qr>
-        <rect width="30" height="30" rx="3" fill="#fff" />
-        <g fill="#0f1a27">
-          <rect x="3" y="3" width="8" height="8" /><rect x="19" y="3" width="8" height="8" /><rect x="3" y="19" width="8" height="8" />
-          <rect x="5" y="5" width="4" height="4" fill="#fff" /><rect x="21" y="5" width="4" height="4" fill="#fff" /><rect x="5" y="21" width="4" height="4" fill="#fff" />
-          <rect x="14" y="4" width="3" height="3" /><rect x="14" y="10" width="3" height="3" /><rect x="19" y="14" width="3" height="3" /><rect x="24" y="16" width="3" height="3" />
-          <rect x="14" y="17" width="3" height="3" /><rect x="14" y="23" width="3" height="3" /><rect x="20" y="21" width="3" height="3" /><rect x="24" y="24" width="3" height="3" /><rect x="4" y="14" width="3" height="3" />
-        </g>
-      </svg>
-    </div>
-    <div class="dj-casiers">
-      {casiers.map((c) => (
-        <div class="dj-casier" data-casier={c.n} data-k={c.k}>
-          <div class="dj-int">
-            <span class="dj-obj">
-              {glyphes.map((g) => (
-                <svg class={`dj-g dj-g-${g}`} viewBox="0 0 40 40" aria-hidden="true"><use href={`#dj-g-${g}`} /></svg>
-              ))}
-            </span>
-          </div>
-          <div class="dj-porte">
-            <span class="dj-n">{c.n}</span>
-            {glyphes.map((g) => (
-              <svg class={`dj-pict dj-g-${g}`} viewBox="0 0 40 40" aria-hidden="true"><use href={`#dj-g-${g}`} /></svg>
-            ))}
-            <i class="dj-poignee"></i>
-          </div>
-        </div>
-      ))}
-    </div>
-    <figcaption data-borne-etat>{d.borne.fermes}</figcaption>
-  </figure>
 
   <div class="e-phone dj-phone" role="group" aria-label={d.ariaPhone}>
     <div class="e-ph-bar"><i></i>SportLocker</div>

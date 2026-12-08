@@ -4,7 +4,6 @@ import Hero from '@/components/Hero.astro'
 import FinalCta from '@/components/FinalCta.astro'
 import DemoAppli from '@/components/DemoAppli.astro'
 import DemoJouable from '@/components/DemoJouable.astro'
-import Borne from '@/components/Borne.astro'
 import { SITE, produitPour } from '@/data/site'
 import { PAGES, adresse, riche, type Lang } from '@/i18n'
 import { comment } from '@/i18n/comment'
@@ -104,22 +103,6 @@ const jsonLd = [
     </div>
   </section>
 
-  <!-- LA BORNE, EN DESSIN -->
-  <section class="e-block" id="la-borne-en-dessin">
-    <div class="e-wrap cm-borne-grid">
-      <div>
-        <h2 class="e-h2">{t.dessin.h2}</h2>
-        <p class="e-lead">
-          {t.dessin.lead}
-        </p>
-        <p class="e-note" style="margin-top:20px">
-          <a href={adresse(lang, 'borne')} class="e-inline-link">{t.dessin.lien}</a>
-        </p>
-      </div>
-      <Borne />
-    </div>
-  </section>
-
   <FinalCta
     title={t.cta.title}
     sub={t.cta.sub}
@@ -191,15 +174,5 @@ const jsonLd = [
     font-size: 0.95rem;
     line-height: 1.55;
     color: var(--e-ink-2);
-  }
-  .cm-borne-grid {
-    display: grid;
-    gap: 40px;
-    align-items: center;
-  }
-  @media (min-width: 860px) {
-    .cm-borne-grid {
-      grid-template-columns: 1.1fr 0.9fr;
-    }
   }
 </style>

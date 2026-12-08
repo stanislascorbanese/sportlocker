@@ -3,7 +3,6 @@ import Base from '@/layouts/Base.astro'
 import '@/styles/sections-claires.css'
 import Hero from '@/components/Hero.astro'
 import FinalCta from '@/components/FinalCta.astro'
-import Borne from '@/components/Borne.astro'
 import LockerDistributor3D from '@/components/LockerDistributor3D.astro'
 import { SITE, buildBorneSchema, produitPour, recommendBornes, type SpecLine } from '@/data/site'
 import { PAGES, adresse, riche, type Lang } from '@/i18n'
@@ -73,7 +72,7 @@ const jsonLd = [
   <section class="section-alt">
     <div class="container-x">
       <div class="max-w-5xl mx-auto" data-reveal>
-        {lang === 'fr' ? <LockerDistributor3D /> : <div class="max-w-md mx-auto"><Borne /></div>}
+        <LockerDistributor3D />
       </div>
     </div>
   </section>
