@@ -202,6 +202,21 @@ export const de: Copy = {
     demo: 'Demonstration',
   },
 
+  rappel: {
+    title: 'Bitte denken Sie an die Rückgabe',
+    texte: (d) => `Der Artikel ist seit ${d} ausgeliehen. Andere Gäste warten vielleicht darauf.`,
+    conseil: 'Bringen Sie ihn zur Säule zurück, wenn Sie fertig sind: Ein freies Fach wartet.',
+  },
+
+  installer: {
+    title: 'SportLocker mit einem Fingertipp',
+    texte: 'Legen Sie die App auf den Startbildschirm Ihres Handys. Nichts herunterzuladen.',
+    bouton: 'Zum Startbildschirm hinzufügen',
+    masquer: 'Später',
+    iosTitle: 'Zum Startbildschirm hinzufügen',
+    iosTexte: 'Tippen Sie auf Teilen und dann auf „Zum Home-Bildschirm“.',
+  },
+
   notFound: {
     title: 'Seite nicht gefunden',
     hint: 'Scannen Sie den QR-Code an der Station erneut, oder geben Sie den Code ein.',
