@@ -22,6 +22,7 @@ import {
   ShieldCheck,
   Stethoscope,
   Bot,
+  Radio,
   LogOut,
   type LucideIcon,
 } from 'lucide-react'
@@ -63,6 +64,7 @@ const GROUPS: Group[] = [
   {
     titleKey: 'groupParc',
     items: [
+      { href: '/parc',         labelKey: 'navParc',         icon: Radio },
       { href: '/distributors', labelKey: 'navDistributors', icon: Server },
       { href: '/items',        labelKey: 'navItems',        icon: Package },
       { href: '/maintenance',  labelKey: 'navMaintenance',  icon: Wrench },

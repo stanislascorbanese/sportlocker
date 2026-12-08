@@ -11,7 +11,7 @@ import type { Lang } from './lang'
 
 type SidebarKey =
   | 'consoleSubtitle'
-  | 'navHome' | 'navReassort' | 'navUnreturned' | 'navStays' | 'navMap' | 'navDistributors'
+  | 'navHome' | 'navReassort' | 'navUnreturned' | 'navStays' | 'navMap' | 'navParc' | 'navDistributors'
   | 'navHealth' | 'navItems' | 'navCommunes' | 'navUsers' | 'navReservations'
   | 'navMaintenance' | 'navStats' | 'navReports' | 'navAudit'
   | 'navTenants' | 'navAgentOffice'
@@ -28,6 +28,7 @@ const STRINGS: Record<Lang, Record<SidebarKey, string>> = {
     navUnreturned:    'Non rendus',
     navStays:         'Séjours',
     navMap:           'Carte',
+    navParc:          'Suivi du parc',
     navDistributors:  'Bornes',
     navHealth:        'État des bornes',
     navItems:         'Matériel',
@@ -59,6 +60,7 @@ const STRINGS: Record<Lang, Record<SidebarKey, string>> = {
     navUnreturned:    'Not returned',
     navStays:         'Stays',
     navMap:           'Map',
+    navParc:          'Fleet tracking',
     navDistributors:  'Kiosks',
     navHealth:        'Kiosk status',
     navItems:         'Gear',

@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { CarteBornes } from '@/components/CarteBornes'
 import { Note, TopBar } from '@/components/Chrome'
@@ -53,6 +54,10 @@ export default function Home() {
           etatPosition={etatPosition}
           onPremierGeste={demander}
         />
+
+        <Link href="/plan" className="btn-secondary">
+          {t.plan.title}
+        </Link>
 
         <section aria-label={t.carte.title} className="flex flex-col gap-2">
           <p className="text-meta font-semibold uppercase tracking-wide text-ink-muted">
