@@ -1,0 +1,572 @@
+/*
+ * La démo jouable (src/components/DemoJouable.astro).
+ * Une borne dessinée à gauche, un téléphone à droite : la porte du casier
+ * s'ouvre en pivotant, comme sur la vraie. Le reste (légende, accueil, parc)
+ * est calme, pour que la porte soit la seule chose qui bouge.
+ * Tout est scopé sous `.sport`. Le téléphone et la borne gardent leurs couleurs
+ * sombres dans une section claire.
+ */
+.sport .dj {
+  --dj-nuit: #0f1a27;
+  --dj-corps: #1b2a3c;
+  --dj-porte: #2b3f58;
+  --dj-trait: #42607f;
+  --dj-lime: #d6f23a;
+  margin-top: 40px;
+  display: grid;
+  gap: 28px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Légende : ce que l'étape en cours apporte au camping. */
+.sport .dj-legende {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 34rem;
+}
+.sport .dj-atout {
+  align-self: flex-start;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-family: var(--e-ui);
+  font-weight: 600;
+  font-size: 0.8rem;
+  background: rgba(21, 122, 91, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(21, 122, 91, 0.4);
+  color: #0f5c45;
+}
+.sport .dj-legende h3 {
+  margin: 0;
+  font-family: var(--e-title);
+  font-weight: 800;
+  font-size: clamp(1.6rem, 4.2vw, 2.2rem);
+  line-height: 1.08;
+  text-transform: uppercase;
+  color: var(--e-ink);
+}
+.sport .dj-legende p {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--e-ink-2);
+}
+.sport .dj-legende .dj-aide {
+  margin-top: 6px;
+  font-size: 0.88rem;
+  color: var(--e-ink);
+  font-weight: 600;
+}
+
+/* La borne. */
+.sport .dj-borne {
+  margin: 0;
+  width: 100%;
+  max-width: 420px;
+  padding: 12px;
+  border-radius: 22px;
+  background: var(--dj-corps);
+  border: 2px solid var(--dj-trait);
+  box-shadow: 0 34px 60px -30px rgba(15, 26, 39, 0.7);
+  color: #e8eef3;
+}
+.sport .dj-tete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  margin-bottom: 10px;
+  border-radius: 12px;
+  background: #0b141f;
+}
+.sport .dj-nom {
+  display: block;
+  font: 800 1.5rem/1 var(--e-title);
+  letter-spacing: 0.02em;
+  color: var(--dj-lime);
+}
+.sport .dj-sous {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.78rem;
+  color: #9fb2c4;
+}
+.sport .dj-qr {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 4px;
+  transition: box-shadow 0.25s ease;
+}
+.sport .dj-qr.is-vise {
+  box-shadow: 0 0 0 4px var(--dj-lime);
+}
+.sport .dj-casiers {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.sport .dj-casier {
+  position: relative;
+  height: 54px;
+  perspective: 520px;
+  border-radius: 10px;
+}
+.sport .dj-int,
+.sport .dj-porte {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+}
+.sport .dj-int {
+  display: grid;
+  place-items: center;
+  background: #070d14;
+  border: 1px solid var(--dj-trait);
+  overflow: hidden;
+}
+.sport .dj-casier.is-open .dj-int {
+  box-shadow: inset 0 0 0 2px var(--dj-lime), 0 0 22px -4px rgba(214, 242, 58, 0.55);
+}
+.sport .dj-obj {
+  width: 74%;
+  max-width: 44px;
+  aspect-ratio: 1;
+  transition: transform 0.5s cubic-bezier(0.3, 0.7, 0.2, 1), opacity 0.4s ease;
+}
+.sport .dj-g {
+  display: none;
+  width: 100%;
+  height: 100%;
+}
+.sport .dj-casier[data-k='foot'] .dj-obj .dj-g-foot,
+.sport .dj-casier[data-k='basket'] .dj-obj .dj-g-basket,
+.sport .dj-casier[data-k='ping'] .dj-obj .dj-g-ping {
+  display: block;
+}
+.sport .dj-casier.is-prend .dj-obj {
+  transform: translateY(-34px) scale(1.12);
+  opacity: 0;
+}
+.sport .dj-casier.is-depose.is-open .dj-obj {
+  animation: dj-depose 0.55s cubic-bezier(0.3, 0.7, 0.2, 1) both;
+}
+@keyframes dj-depose {
+  from {
+    transform: translateY(-34px) scale(1.12);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+.sport .dj-porte {
+  display: grid;
+  place-items: center;
+  background: var(--dj-porte);
+  border: 1.5px solid var(--dj-trait);
+  transform-origin: left center;
+  transition: transform 0.65s cubic-bezier(0.3, 0.7, 0.2, 1);
+  backface-visibility: hidden;
+}
+.sport .dj-casier.is-open .dj-porte {
+  transform: rotateY(-78deg);
+}
+.sport .dj-n {
+  position: absolute;
+  top: 5px;
+  left: 8px;
+  font: 800 0.95rem/1 var(--e-title);
+  color: #9fb2c4;
+}
+.sport .dj-pict {
+  display: none;
+  width: 38%;
+  max-width: 28px;
+  margin-top: 8px;
+}
+.sport .dj-casier[data-k='foot'] .dj-pict.dj-g-foot,
+.sport .dj-casier[data-k='basket'] .dj-pict.dj-g-basket,
+.sport .dj-casier[data-k='ping'] .dj-pict.dj-g-ping {
+  display: block;
+}
+.sport .dj-poignee {
+  position: absolute;
+  right: 8px;
+  bottom: 9px;
+  width: 16px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--dj-lime);
+}
+.sport .dj-borne figcaption {
+  margin-top: 12px;
+  font-size: 0.82rem;
+  color: #9fb2c4;
+  text-align: center;
+}
+
+/* Le téléphone. */
+.sport .dj-phone {
+  width: 100%;
+  max-width: 320px;
+  min-height: 400px;
+  margin: 0;
+  gap: 12px;
+}
+.sport .dj-ecran {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.sport .dj-ecran[hidden] {
+  display: none;
+}
+.sport .dj-phone .e-ph-field {
+  cursor: text;
+}
+.sport .dj-phone .e-ph-field input {
+  width: 100%;
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--e-ink);
+  font: 600 1rem var(--e-ui);
+}
+.sport .dj-phone .e-ph-field input:focus-visible {
+  outline-offset: 6px;
+}
+.sport .dj-form {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.sport .dj-erreur {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: #ffb4a0;
+}
+.sport .dj-btn {
+  margin-top: auto;
+  min-height: 46px;
+  padding: 11px 16px;
+  border: 0;
+  border-radius: 999px;
+  font: 700 0.92rem var(--e-ui);
+  color: #0c1408;
+  background: var(--dj-lime);
+  cursor: pointer;
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+.sport .dj-btn:hover {
+  filter: brightness(1.06);
+}
+.sport .dj-btn:active {
+  transform: scale(0.98);
+}
+.sport .dj-btn-2 {
+  color: var(--e-ink);
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.35);
+}
+.sport .dj.is-occupe .dj-btn,
+.sport .dj.is-occupe .dj-choix {
+  pointer-events: none;
+}
+
+.sport .dj-viseur {
+  position: relative;
+  min-height: 150px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: #070d14;
+  overflow: hidden;
+}
+.sport .dj-viseur-txt {
+  font-size: 0.8rem;
+  color: #9fb2c4;
+}
+.sport .dj-coin {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  border: 0 solid var(--dj-lime);
+}
+.sport .dj-c1 { top: 16px; left: 16px; border-top-width: 3px; border-left-width: 3px; border-top-left-radius: 8px; }
+.sport .dj-c2 { top: 16px; right: 16px; border-top-width: 3px; border-right-width: 3px; border-top-right-radius: 8px; }
+.sport .dj-c3 { bottom: 16px; left: 16px; border-bottom-width: 3px; border-left-width: 3px; border-bottom-left-radius: 8px; }
+.sport .dj-c4 { bottom: 16px; right: 16px; border-bottom-width: 3px; border-right-width: 3px; border-bottom-right-radius: 8px; }
+.sport .dj-balayage {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  top: 18px;
+  height: 2px;
+  background: var(--dj-lime);
+  opacity: 0;
+}
+.sport .dj-viseur.is-scan .dj-balayage {
+  opacity: 1;
+  animation: dj-balayage 1s ease-in-out both;
+}
+.sport .dj-viseur.is-scan .dj-viseur-txt {
+  color: var(--dj-lime);
+}
+@keyframes dj-balayage {
+  from { transform: translateY(0); }
+  to { transform: translateY(112px); }
+}
+
+.sport .dj-liste {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+}
+.sport .dj-choix {
+  width: 100%;
+  min-height: 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--e-ink);
+  font-family: var(--e-ui);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.sport .dj-choix b {
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+.sport .dj-choix span {
+  font-size: 0.72rem;
+  color: #2bc295;
+}
+.sport .dj-choix:hover:not(:disabled) {
+  border-color: var(--dj-lime);
+  background: rgba(214, 242, 58, 0.08);
+}
+.sport .dj-choix:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.sport .dj-choix:disabled span {
+  color: var(--e-ink-2);
+}
+.sport .dj-porte-tel {
+  display: grid;
+  place-items: center;
+  padding: 14px;
+  border-radius: 14px;
+  background: rgba(43, 194, 149, 0.12);
+  border: 1px solid rgba(43, 194, 149, 0.5);
+}
+.sport .dj-porte-tel small {
+  font-size: 0.74rem;
+  color: #2bc295;
+}
+.sport .dj-porte-tel span {
+  font: 800 3.4rem/1 var(--e-title);
+  color: #2bc295;
+}
+.sport .dj-emprunt {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.sport .dj-emprunt b {
+  font-size: 1.05rem;
+}
+.sport .dj-emprunt span {
+  font-size: 0.8rem;
+  color: var(--e-ink-2);
+}
+
+/* Le côté gérant : accueil et parc. */
+.sport .dj-gerant {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.sport .dj-carte {
+  padding: 22px;
+  border-radius: 18px;
+  background: #fff;
+  border: 1px solid rgba(15, 26, 39, 0.12);
+  box-shadow: 0 24px 50px -32px rgba(15, 26, 39, 0.35);
+  color: #0f1a27;
+}
+.sport .dj-carte h3 {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  font: 800 1.35rem/1.1 var(--e-title);
+  text-transform: uppercase;
+}
+.sport .dj-carte-sub {
+  margin: 8px 0 14px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: #46586b;
+}
+.sport .dj-fictif {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font: 600 0.72rem var(--e-ui);
+  text-transform: none;
+  color: #7c2d12;
+  background: #ffedd5;
+  box-shadow: inset 0 0 0 1px #fdba74;
+}
+.sport .dj-nonrendus {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sport .dj-rien,
+.sport .dj-ligne {
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 0.92rem;
+}
+.sport .dj-rien {
+  background: #eef3f1;
+  color: #46586b;
+}
+.sport .dj-ligne {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: #fffbe0;
+  box-shadow: inset 4px 0 0 #c4d62a, inset 0 0 0 1px rgba(196, 214, 42, 0.5);
+}
+.sport .dj-ligne[hidden],
+.sport .dj-rien[hidden] {
+  display: none;
+}
+.sport .dj-ligne span {
+  font-size: 0.84rem;
+  color: #46586b;
+}
+.sport .dj-compte {
+  margin: 14px 0 0;
+  font-size: 0.84rem;
+  color: #46586b;
+  font-variant-numeric: tabular-nums;
+}
+.sport .dj-plan {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+}
+.sport .dj-lieu {
+  font: 600 9px var(--e-ui);
+  fill: #46586b;
+}
+.sport .dj-pin {
+  font: 800 11px var(--e-ui);
+  fill: #fff;
+}
+.sport .dj-parc {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+  font-size: 0.88rem;
+}
+.sport .dj-parc li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sport .dj-parc i {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+.sport .dj-ok {
+  background: #15805f;
+}
+.sport .dj-alerte {
+  background: #c2410c;
+  border-radius: 3px !important;
+  transform: rotate(45deg);
+}
+
+@media (min-width: 560px) {
+  .sport .dj-casier {
+    height: 70px;
+  }
+}
+@media (min-width: 900px) {
+  .sport .dj {
+    grid-template-columns: minmax(0, 1.05fr) 300px minmax(0, 320px);
+    align-items: start;
+    gap: 32px 36px;
+  }
+  .sport .dj-legende {
+    position: sticky;
+    top: 110px;
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .sport .dj-borne {
+    grid-column: 2;
+    grid-row: 1;
+    max-width: 300px;
+  }
+  .sport .dj-phone {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .sport .dj-casiers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sport .dj-casier {
+    height: 78px;
+  }
+  .sport .dj-gerant {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sport .dj-porte,
+  .sport .dj-obj,
+  .sport .dj-btn,
+  .sport .dj-qr {
+    transition: none;
+  }
+  .sport .dj-casier.is-depose.is-open .dj-obj,
+  .sport .dj-viseur.is-scan .dj-balayage {
+    animation: none;
+  }
+  .sport .dj-viseur.is-scan .dj-balayage {
+    top: 60px;
+  }
+}

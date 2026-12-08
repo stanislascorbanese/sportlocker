@@ -3,6 +3,7 @@ import Base from '@/layouts/Base.astro'
 import Hero from '@/components/Hero.astro'
 import FinalCta from '@/components/FinalCta.astro'
 import DemoAppli from '@/components/DemoAppli.astro'
+import DemoJouable from '@/components/DemoJouable.astro'
 import Borne from '@/components/Borne.astro'
 import { SITE, SPECS } from '@/data/site'
 
@@ -111,6 +112,8 @@ const jsonLd = [
         choisie avec vous</a> ; ce que ça coûte est sur la page
         <a href="/tarifs" class="e-inline-link">tarifs</a>.
       </p>
+      <DemoJouable />
+      <h3 class="e-h2" style="font-size:1.4rem;margin-top:64px">Les cinq écrans, un par un.</h3>
       <DemoAppli />
       <p class="e-note" style="margin-top:16px">Écrans de la version de démonstration, noms fictifs.</p>
     </div>
